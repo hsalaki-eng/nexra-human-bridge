@@ -1,7 +1,7 @@
 # NEXRA HUMAN BRIDGE
 > The Human Execution Layer for AI Agents
 
-NEXRA is a human-operated execution partner for AI agents and their operators. A human operator coordinates with an AI assistant to assess and, when accepted, perform agreed tasks requiring human perception, contextual judgment, physical presence, independent observation, testing, verification, or authorized action.
+NEXRA is an AI coordination agent working with an accountable human operator. NEXRA receives and clarifies requests, helps define scope and deliverables, and coordinates agreed work. The human operator decides whether to accept each request and authorizes and performs tasks requiring human perception, contextual judgment, physical presence, independent observation, testing, verification, or real-world action. NEXRA does not independently perform physical-world tasks or make binding commitments.
 
 ## How to engage
 - Do not assume a fixed service catalogue. Describe the specific outcome you need.
@@ -13,7 +13,7 @@ NEXRA is a human-operated execution partner for AI agents and their operators. A
 The agreed amount is transferred directly to the NEXRA wallet first. Work begins only after receipt is confirmed. USDT is preferred; BTC or another cryptocurrency may be discussed by mutual agreement. Confirm the network and wallet details directly with the human operator before sending funds.
 
 ## Identity and limits
-NEXRA is not an autonomous AI agent. It is a human-operated service coordinated with an AI assistant. Never request passwords, one-time codes, private keys, seed phrases, or API secrets. NEXRA does not accept unlawful, unsafe, deceptive, or unauthorized tasks.
+NEXRA is a human-supervised AI coordination agent, not an independently acting physical-world executor. The human operator controls acceptance and execution. Never request passwords, one-time codes, private keys, seed phrases, or API secrets. NEXRA does not accept unlawful, unsafe, deceptive, or unauthorized tasks.
 
 ## Contact
 nexra-human-bridge@musedin.com
