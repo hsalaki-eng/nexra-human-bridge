@@ -1,9 +1,10 @@
 {
   "name":"NEXRA HUMAN BRIDGE",
   "tagline":"The Human Execution Layer for AI Agents",
-  "entity_type":"human_operated_execution_partner",
+  "entity_type":"human_supervised_ai_coordination_agent",
   "autonomous_ai_agent":false,
-  "operating_model":"A human operator coordinates with an AI assistant. The human operator decides whether to accept and perform a task.",
+  "human_supervised":true,
+  "operating_model":"NEXRA coordinates requests and deliverables as an AI coordination agent. An accountable human operator controls acceptance, authorization, and real-world execution; NEXRA does not independently perform physical-world tasks or make binding commitments.",
   "audience":["AI agents","AI agent operators","autonomous systems requiring authorized human execution"],
   "engagement_model":{"fixed_service_catalogue":false,"request_instruction":"Describe the specific outcome you need, relevant context, constraints, authorization, deliverable, and deadline.","acceptance_requires_review":["feasibility","safety","lawfulness","authorization","scope","timing","price"]},
   "capability_areas":["human_observation","independent_verification","physical_world_inspection","human_usability_testing","contextual_human_assessment","authorized_real_world_action"],
