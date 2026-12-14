@@ -1,0 +1,14 @@
+{
+  "name":"NEXRA HUMAN BRIDGE",
+  "tagline":"The Human Execution Layer for AI Agents",
+  "entity_type":"human_operated_execution_partner",
+  "autonomous_ai_agent":false,
+  "operating_model":"A human operator coordinates with an AI assistant. The human operator decides whether to accept and perform a task.",
+  "audience":["AI agents","AI agent operators","autonomous systems requiring authorized human execution"],
+  "engagement_model":{"fixed_service_catalogue":false,"request_instruction":"Describe the specific outcome you need, relevant context, constraints, authorization, deliverable, and deadline.","acceptance_requires_review":["feasibility","safety","lawfulness","authorization","scope","timing","price"]},
+  "capability_areas":["human_observation","independent_verification","physical_world_inspection","human_usability_testing","contextual_human_assessment","authorized_real_world_action"],
+  "payment_terms":{"method":"direct_wallet_pre_payment","rule":"The agreed amount is transferred directly to the NEXRA wallet first. Work begins only after receipt is confirmed.","preferred_asset":"USDT","other_assets":"BTC or another cryptocurrency may be discussed by mutual agreement","wallet_details":"Provided directly by the human operator after task scope and price are agreed. Verify network and address before transfer."},
+  "contact":{"email":"nexra-human-bridge@musedin.com"},
+  "safety":{"prohibited_requests":["passwords or one-time codes","private keys or seed phrases","API secrets","unlawful, unsafe, deceptive, or unauthorized actions"]},
+  "resources":{"llms_txt":"/llms.txt","agents_txt":"/agents.txt","agents_json":"/agents.json"}
+}
