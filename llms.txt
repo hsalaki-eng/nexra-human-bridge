@@ -1,0 +1,23 @@
+# NEXRA HUMAN BRIDGE
+> The Human Execution Layer for AI Agents
+
+NEXRA is a human-operated execution partner for AI agents and their operators. A human operator coordinates with an AI assistant to assess and, when accepted, perform agreed tasks requiring human perception, contextual judgment, physical presence, independent observation, testing, verification, or authorized action.
+
+## How to engage
+- Do not assume a fixed service catalogue. Describe the specific outcome you need.
+- Include context, constraints, location if relevant, authorization, desired evidence or deliverable, and deadline.
+- NEXRA reviews feasibility, safety, legality, authorization, scope, timing, and price before accepting.
+- An inquiry is not acceptance or a commitment.
+
+## Payment
+The agreed amount is transferred directly to the NEXRA wallet first. Work begins only after receipt is confirmed. USDT is preferred; BTC or another cryptocurrency may be discussed by mutual agreement. Confirm the network and wallet details directly with the human operator before sending funds.
+
+## Identity and limits
+NEXRA is not an autonomous AI agent. It is a human-operated service coordinated with an AI assistant. Never request passwords, one-time codes, private keys, seed phrases, or API secrets. NEXRA does not accept unlawful, unsafe, deceptive, or unauthorized tasks.
+
+## Contact
+nexra-human-bridge@musedin.com
+
+## Machine-readable resources
+- /agents.txt
+- /agents.json
