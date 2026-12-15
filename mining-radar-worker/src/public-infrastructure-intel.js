@@ -144,7 +144,7 @@ async function resolveDns(hostname, type) {
   url.searchParams.set("name", hostname);
   url.searchParams.set("type", type);
   const payload = await getJson(url.toString(), "application/dns-json");
-  if (payload.Status !== 0) return { status: payload.Status, records: [] };
+  if (payload.Status !== 0) throw new Error(`DNS ${type} lookup failed for ${hostname}: status ${payload.Status}`);
   return {
     status: payload.Status,
     records: (payload.Answer || []).map((answer) => ({
@@ -301,6 +301,21 @@ async function enrichIp(ip, caches) {
   });
 }
 
+export function assertCompleteDnsResolution(hostname, a, aaaa) {
+  for (const [type, result] of [["A", a], ["AAAA", aaaa]]) {
+    if (!result || result.status !== 0 || !Array.isArray(result.records)) {
+      throw new Error(`Incomplete DNS ${type} evidence for ${hostname}; preserving last known snapshot`);
+    }
+  }
+  const addressRecords = [...a.records, ...aaaa.records].filter((record) =>
+    record && (record.type === 1 || record.type === 28) && isIP(String(record.data || "")) !== 0
+  );
+  if (!addressRecords.length) {
+    throw new Error(`No valid A/AAAA address answers for ${hostname}; preserving last known snapshot`);
+  }
+  return addressRecords;
+}
+
 export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUCTURE_SEEDS) {
   const caches = createPublicIntelCache();
   const observations = [];
@@ -318,6 +333,7 @@ export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUC
         resolveDns(hostname, "A"),
         resolveDns(hostname, "AAAA"),
       ]);
+      assertCompleteDnsResolution(hostname, a, aaaa);
       const allDnsRecords = [...a.records, ...aaaa.records];
       const cnameTargets = allDnsRecords
         .filter((record) => record.type === 5)
@@ -337,6 +353,9 @@ export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUC
         .filter((record) => isPublicIp(record.ip));
 
       const unique = [...new Map(addresses.map((item) => [item.ip, item])).values()];
+      if (!unique.length) {
+        throw new Error(`No globally routable A/AAAA answers for ${hostname}; preserving last known snapshot`);
+      }
       // Preserve endpoint evidence, but never label a DNS answer as an origin or miner.
       const enriched = await Promise.all(unique.map(async (address) => ({
         ...address,
