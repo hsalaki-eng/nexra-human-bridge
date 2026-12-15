@@ -60,3 +60,49 @@ The cited public tutorial does not provide region-specific hostnames. Keep the p
 For each hostname, DNS resolution (A/AAAA/CNAME), TTL, resolver, RDAP holder, BGP origin ASN, CDN/anycast classification and observation timestamp remain separate evidence records. Provider region labels are routing/service claims, not proof of server placement or miner/customer location. Public endpoint documentation is not proof that a port is currently reachable or that a specific miner is connected.
 
 No private worker APIs, credential attempts, broad port scans, subscriber identification, wallet-to-IP attribution, or outreach to Iranian organizations.
+
+
+## Live DNS recheck — 2026-12-15 19:16 UTC
+
+Resolver-backed DNS Inspector observations (A/AAAA/CNAME; these are DNS answers, not port-reachability tests):
+
+| Hostname | A / AAAA | CNAME / interpretation |
+|---|---|---|
+| `btc.viabtc.io` | A `172.65.24.253`; no AAAA returned | CNAME `2cddb48050f840aba73f826849829d84.pacloudflare.com`; Cloudflare front door |
+| `ss.antpool.com` | A `172.65.175.9`; AAAA `2606:4700:90:0:da97:3578:3919:3771` | CNAME `ap-eu.apvipabc.com.cdn.cloudflare.net`; Cloudflare edge |
+ 
+No NS/SOA answers were returned by this resolver for these names; that is a resolver observation, not evidence that the DNS zones lack authoritative records.
+
+## Cross-provider regional DNS observations — 2026-12-15 19:16 UTC
+
+| Provider endpoint | A records | CNAME | Evidence interpretation |
+|---|---|---|---|
+| Kryptex EU `btc-eu.kryptex.network` | `142.132.135.164`, `57.129.64.37` | none returned in this lookup | Two hosting-network addresses; region label does not prove customer/miner geography |
+| Kryptex Singapore `btc-sg.kryptex.network` | `57.129.64.37`, `142.132.135.164` | `btc.kryptex.network` | Shared global address set in this observation |
+| Kryptex Hong Kong `btc-hk.kryptex.network` | `154.81.14.114`, `47.238.135.69` | `edge-hk.kryptex.network` | Region-specific edge alias; two A records |
+| Kryptex Russia `btc-ru.kryptex.network` | `158.255.5.205`, `5.180.174.162`, `158.255.5.154` | `edge-ru.kryptex.network` | Region-specific edge alias; three A records |
+| SpiderPool EU `btc-eu.spiderpool.com` | `52.28.105.80`, `3.64.120.210`, `63.181.206.8` | AWS ELB `eu-central-1` | AWS regional load-balancer front end |
+| SpiderPool US `btc-us.spiderpool.com` | `54.241.30.190`, `50.18.58.32` | AWS ELB `us-west-1` | AWS regional load-balancer front end |
+| SpiderPool Africa `btc-af.spiderpool.com` | no A/AAAA returned | AWS ELB `af-south-1` | CNAME exists but this resolver returned no address records |
+| CloverPool EU `eu.ss.cloverpool.com` | `172.65.255.162` | none returned | Cloudflare-range address; not origin attribution |
+| CloverPool SG `sg.ss.cloverpool.com` | `172.65.255.162` | none returned | Same edge address as EU in this observation |
+| SECPOOL RU `ru.secpool.com`, `ru2.secpool.com` | `165.154.215.213`, `165.154.215.49` | none returned | Shared A set for both published hostnames |
+| PECPool alternate `btc.pecpool.cc` | `176.65.243.253` | none returned | Matches previously observed AsiaTech AS43754 / Iran-registered prefix evidence |
+
+### Limited IP intelligence enrichment
+
+Three lookups returned basic location and ASN data before the IPGeolocation developer allowance was exhausted:
+
+- `154.81.14.114`: UCloud Information Technology (HK) Limited, AS135377; GeoIP estimate Hong Kong.
+- `63.181.206.8`: Amazon.com, Inc., AS16509; GeoIP estimate Frankfurt, Germany.
+- `50.18.58.32`: Amazon.com, Inc., AS16509; GeoIP estimate San Jose, United States.
+
+These observations are consistent with provider edge/hosting infrastructure, not proof of physical Stratum process placement. The tool did not provide security or detailed network fields under the current developer allowance. Other IPs in the batch were not enriched; no inference is made for them.
+
+### Data-quality and privacy guardrails
+
+- Resolver output is timestamped but did not expose TTL or resolver identity; do not treat it as a complete authoritative DNS trace.
+- A missing A/AAAA answer alongside a CNAME can reflect resolver behavior, transient state or DNS response handling; retain the raw status.
+- Cloudflare and AWS ELB addresses are front doors. Do not assign their GeoIP locations to the pool origin or mining devices.
+- Provider region labels describe the intended service endpoint, not the physical location of a miner.
+- Keep `pool_infrastructure_location`, `tunnel_or_proxy_exit_location`, and `mining_device_location` separate; set device location to `unknown` absent lawful independent evidence.
