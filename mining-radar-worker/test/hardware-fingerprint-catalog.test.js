@@ -14,6 +14,7 @@ test("hardware reference catalog has unique model keys and source provenance",()
 test("public listing observations retain direct URLs and ad-area-only semantics",()=>{
  assert.ok(catalog.public_listing_observations.length>=10);
  assert.ok(catalog.public_listing_observations.every(x=>x.source==="Divar"&&x.listing_url&&x.location_confidence==="ad_area_only"));
+ assert.equal(new Set(keys).size,keys.length);
 });
 
 test("service ads remain separate from device listing observations",()=>{
