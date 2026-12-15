@@ -1,0 +1,44 @@
+# NEXRA Hardware Fingerprint Catalog — 2026-12-16
+
+## Purpose
+This is a model-reference and public-listing seed catalog for the NEXRA Mining Radar. It does **not** identify operating miners or infer a miner's physical location from a classified ad.
+
+## Data separation
+- `model_reference`: manufacturer/reference catalog values, algorithm family, variant-specific hashrate/power/efficiency and source URL.
+- `public_listing_observations`: seller-declared claims, ad display area, relative age, asking price and public search URL.
+- Never overwrite a seller claim with a reference value. Compare them and preserve the mismatch.
+
+## Current findings
+- Re-fetched Divar result for Qarchak exposed an underspecified listing: “ماینر 92 100 108 تراهش”, near-new, 55,000,000 toman, shown in Mahdieh, “the day before yesterday”. No manufacturer/model in the title.
+- Other earlier observed local leads: Varamin “Miner m50s” (500,000 toman; anomalously low/placeholder-like), Pakdasht M50? / S9j / L3+, and Damavand Z15. Most current direct page fetches returned Divar's retry/error screen; do not treat those pages as a successful refresh. Historical observed results are explicitly retained as observations, not live verification.
+- Tehran examples provide useful model claims: M50S++ 160 TH/s, M50S 130 TH/s, M30S++ 108 TH/s, M31+ 82 TH/s, M32 68/70 TH/s, and S19 variants. Exact ad pages were not individually verified in this pass; the search-page URL is retained.
+- Model/algorithm separation matters: Whatsminer M-series and Antminer S-series are SHA-256 families; L3+ is Scrypt; Z15 is Equihash. Do not mix their hashrates or treat all as Bitcoin miners.
+
+## Reference comparisons
+- BITMAIN S19 official specifications include several variants from 82 to 95 TH/s, around 2.829–3.250 kW, and RJ45 Ethernet.
+- BITMAIN S21 base official specification: SHA-256, 200 TH/s, 3.5 kW, 17.5 J/TH, RJ45 Ethernet.
+- Braiins supported-model catalog lists Whatsminer M50S variants at 126/128 TH/s and M50S++ variants up to 160 TH/s. Thus an ad claiming M50S 130 TH/s is a mismatch to the listed standard variants; do not automatically label it false.
+- Braiins reference lists M30S++ variants including 108 TH/s and M61 variants 202–206 TH/s. A listing claiming M61 182 TH/s needs clarification rather than normalization.
+
+## Important limits
+1. Divar ad location is where an ad is displayed, not a verified installation site.
+2. An ad may be a reseller, repair shop, buyer request, or inactive/expired offer.
+3. Asking prices can be placeholders, stale, or anomalous; do not calculate market prices from this sample.
+4. A model family does not uniquely identify the ASIC chip revision, controller board, serial number, or current operational state.
+5. Public pool endpoint IPs, VPN exits, ASN/RDAP, and ad location cannot be combined to deanonymize or geolocate a private miner.
+6. Only owner-consented telemetry can add device-level model, hashboard, ASIC family, hashrate, accepted-share, temperature, fan and verified coarse/site evidence.
+
+## Source URLs
+- BITMAIN S19: https://support.bitmain.com/hc/en-us/articles/900000253583-S19-Specifications
+- BITMAIN S21: https://support.bitmain.com/hc/en-us/articles/23794895251609-S21-Specification
+- Braiins supported models (133 models / 337 variants; page says updated 2026-10-21): https://academy.braiins.com/braiins-manager/supported-models
+- MicroBT M50 series announcement: https://whatsminer.com/src/views/news_detail.html?id=252&title=Staying%20Power%20in%202XJ/T%20Era%20%7C%20MicroBT%20released%20WhatsMiner%20M50%20Series
+- Divar Qarchak search: https://divar.ir/s/qarchak?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
+- Divar Varamin search: https://divar.ir/s/varamin?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
+- Divar Pakdasht search: https://divar.ir/s/pakdasht?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
+- Divar Pishva search: https://divar.ir/s/pishva?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
+- Divar Damavand search: https://divar.ir/s/damavand?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
+- Divar Tehran search: https://divar.ir/s/tehran?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
+
+## Next engineering step
+Add a deterministic normalizer that extracts model tokens, algorithm family and seller-claimed hashrate from public listing text while preserving raw claim, then computes a reference-match status (`exact`, `within_variant_range`, `mismatch`, `unknown`). Do not allow listing-derived data into local-miner scoring.
