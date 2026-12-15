@@ -57,3 +57,16 @@ Primary operator documentation:
 - f2pool mining support: https://f2pool.io/mining/support/
 
 The inventory is intentionally representative rather than exhaustive. Regional aliases and backup endpoints can be added after independent source verification. DNS answers are time-dependent and must be treated as observations with TTL and timestamp, not permanent host-to-IP mappings.
+
+
+## Live DNS spot-check and proxy classification (2026-12-15)
+
+A public Google DNS-over-HTTPS A-record spot-check returned successful answers for all 10 checked hostnames. Examples from that observation:
+- `pool.rabidmining.com` → `158.220.102.184` (TTL 900 seconds in this later lookup; DNS TTL is time-varying).
+- `stratum.zeropointpool.com` → `192.99.246.184` (TTL 300).
+- `eu.emcd.network` and `us.emcd.network` returned CNAME chains through `*.pacloudflare.com`, ending at Cloudflare edge addresses `172.65.193.243` and `172.65.170.54`.
+- `eu.litecoinpool.org` returned four A records; `xmr-eu1.nanopool.org` returned multiple A records.
+
+This confirms why DNS answers must be role-labelled: a Cloudflare edge address is an intermediary/front door, not a verified origin server. The collector now marks addresses reached through recognized proxy/CDN CNAME aliases as `cdn_or_proxy_edge`; other DNS addresses remain `pool_endpoint_address_unverified`. Neither role implies a miner/client IP. The database persists this distinction in `address_role`.
+
+The DNS snapshot is point-in-time evidence only. No port scans were performed, and no origin IP was inferred from CDN records.
