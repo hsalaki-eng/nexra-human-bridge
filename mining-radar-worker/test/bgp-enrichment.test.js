@@ -119,6 +119,18 @@ test("infrastructure snapshots detect meaningful DNS, address-role and BGP chang
   assert.equal(events.length, 1);
   assert.equal(events[0].eventType, "infrastructure_snapshot_changed");
   assert.deepEqual(events[0].changedFields, ["dnsRecords", "addresses"]);
+
+  const originOnlyChange = buildInfrastructureSnapshot({
+    ...baseObservation,
+    publicAddresses: [{
+      ip: "203.0.113.10",
+      addressRole: "pool_endpoint_address_unverified",
+      routing: { prefix: "203.0.113.0/24", asns: [64500], holder: "Example Hosting" },
+      bgp: { status: { currentOrigins: [64501] } },
+    }],
+  });
+  const originEvents = diffInfrastructureSnapshots(first, originOnlyChange);
+  assert.deepEqual(originEvents[0].changedFields, ["addresses"]);
 });
 
 test("identical infrastructure snapshots do not create repeated events", () => {
