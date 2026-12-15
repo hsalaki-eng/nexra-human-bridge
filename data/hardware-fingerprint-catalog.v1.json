@@ -456,13 +456,12 @@
       "listing_url": "https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-z15-420-%D8%B3%D9%86%D8%AF-%D8%AF%D8%A7%D8%B1-%D9%82%D8%A7%D9%86%D9%88%D9%86%DB%8C/waOgKOQ6",
       "claim_status": "unverified_non_sha256",
       "location_confidence": "ad_area_only",
-      "notes": "Full ad confirms a Z15 420 model claim and mentions a silent box, immediate power cut-off and a 1,800 W Bitmain PSU. The PSU rating is not the miner's measured consumption; manufacturer Z15 specification is 420 KSol/s Equihash and 1,510 W.",
-      "seller_claim_hashrate_ksol_s": [
-        420
-      ],
+      "notes": "Full ad confirms a Z15 420 model claim and mentions a silent box, immediate power cut-off and a 1,800 W Bitmain PSU. The ad does not state the hashrate unit; manufacturer Z15 specification is 420 KSol/s Equihash and 1,510 W. The PSU rating is not the miner's measured consumption.",
+      "seller_claim_hashrate_ksol_s": null,
       "seller_claim_psu_rating_w": 1800,
       "silent_box_included": true,
-      "breaker_included": true
+      "breaker_included": true,
+      "seller_claim_variant_token": "420"
     },
     {
       "source": "Divar",
