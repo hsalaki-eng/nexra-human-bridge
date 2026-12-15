@@ -37,6 +37,23 @@ The explorer confirms these are Bitcoin mainnet transactions. The first is a bat
 
 Only a small sample has been inspected. No input-wallet cluster has been attributed to PECPool, no recipient has been attributed to a person or location, and no exchange cash-out has been established from these samples.
 
+## Transaction-to-IP attribution: hard technical boundary
+
+A confirmed on-chain Bitcoin transaction does not contain the sender's IP address, recipient's IP address, or a reliable geographic field. The blockchain records transaction and script data; IP addresses are not carried as transaction metadata. Therefore:
+- Never populate an IP field from a TXID, wallet address, output script, block-miner label, or exchange label.
+- Never describe a wallet-to-IP association as established from blockchain data alone.
+- Keep wallet/entity clustering separate from network observations and from geographic attribution.
+- Historical transaction propagation research describes probabilistic network-level inference based on observing P2P relay timing and topology. The first peer seen by an observer is not necessarily the originator; relay delays, trickling, NAT, VPNs, Tor, wallet-provider broadcasting, and network topology can confound attribution.
+- NEXRA's permitted scope is public infrastructure intelligence: identify and classify public pool endpoints, mining-service hosts, publicly documented Stratum infrastructure, and independently observable service infrastructure. Do not build a system to identify or track private individuals' IP addresses from their wallet activity or transaction broadcasts.
+
+For any future network evidence, use a separate record with source, collection method, timestamp, vantage limitations, and confidence. It must not be joined to a wallet or person unless there is a lawful, explicit, independently verified basis and a legitimate need. A public node's IP is evidence about that node, not automatically about the wallet owner.
+
+References on the technical boundary:
+- Bitcoin Optech, transaction origin privacy: https://bitcoinops.org/en/topics/transaction-origin-privacy/
+- Bitcoin.org explanation of relay ambiguity and IP logging: https://bitcoin.org/en/protect-your-privacy
+- Research on limits and caveats of IP/transaction correlation: https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2020.600596/full
+- Research on privacy-preserving Bitcoin transaction relay: https://link.springer.com/article/10.1007/s12083-021-01241-z
+
 ## Wider Iran-linked mining-to-exchange evidence
 
 Independent public blockchain-analytics research confirms that mining-pool payout flows can sometimes be connected to Iranian exchange clusters when the analyst has reliable entity labels:
