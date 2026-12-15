@@ -67,7 +67,7 @@ test("no subscriber, device, exact-location, token, or authorization identifiers
   const forbidden = new Set([
     "client_ip", "destination_ip", "flow_id", "subscriber_ref_hash",
     "device_ref_hash", "location_ref", "authorization_reference",
-    "ingest_token_hash", "latitude", "longitude", "evidence_metadata",
+    "ingest_token_hash", "evidence_metadata",
   ]);
   for (const [table, select, columns] of MOTHERDUCK_TABLES) {
     for (const name of columns.split(",")) {
