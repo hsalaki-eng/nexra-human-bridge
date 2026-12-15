@@ -1,0 +1,192 @@
+name: NEXRA public BTC Stratum protocol discovery
+
+on:
+  push:
+    branches:
+      - research/pecpool-stratum-handshake-probe
+    paths:
+      - .github/workflows/nexra-pecpool-stratum-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  public-stratum-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: One-shot unauthenticated Stratum V1 subscribe checks
+        shell: bash
+        run: |
+          python3 - <<'PY' | tee stratum-public-discovery.jsonl
+          import socket, ssl, json, time, hashlib
+          # Fixed allowlist of publicly advertised pool endpoints.
+          # One mining.subscribe only; deliberately no authorize, submit, shares,
+          # credentials, account APIs, scanning, or repeated polling.
+          targets = [
+            ("PECPool", "btc-tls.pecpool.com", 443, "tls"),
+            ("PECPool", "btc-as.pecpool.com", 443, "plain"),
+            ("PECPool", "btc-ir.pecpool.com", 443, "plain"),
+            ("ViaBTC", "btc.viabtc.io", 3333, "plain"),
+            ("ViaBTC", "btc.viabtc.io", 443, "plain"),
+            ("ViaBTC", "btc-ssl.viabtc.io", 551, "tls"),
+            ("AntPool", "ss.antpool.com", 3333, "plain"),
+            ("AntPool", "ss.antpool.com", 443, "plain"),
+            ("F2Pool", "btc.f2pool.com", 1314, "plain"),
+            ("F2Pool", "btc-asia.f2pool.com", 3333, "plain"),
+            ("Braiins", "stratum.braiins.com", 3333, "plain"),
+            ("Braiins", "stratum.braiins.com", 443, "plain"),
+            ("EMCD", "gate.emcd.network", 3333, "plain"),
+            ("EMCD", "eu.emcd.network", 13339, "tls"),
+            ("Luxor", "btc.global.luxor.tech", 700, "plain"),
+            ("OCEAN", "mine.ocean.xyz", 3334, "plain"),
+            ("TrustPool", "btc.trustpool.cc", 3333, "plain"),
+            ("Kryptex", "btc.kryptex.network", 7014, "plain"),
+            ("SpiderPool", "btc-as.spiderpool.com", 3333, "plain"),
+            ("CloverPool", "us.ss.cloverpool.com", 3333, "plain"),
+            ("CloverPool", "eu.ss.cloverpool.com", 3333, "plain"),
+          ]
+          for pool, host, port, transport in targets:
+            row={"pool":pool,"host":host,"port":port,"transport":transport,
+                 "observed_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),
+                 "probe":"single unauthenticated mining.subscribe; no mining.authorize/submit"}
+            conn=None
+            try:
+              infos=socket.getaddrinfo(host,port,type=socket.SOCK_STREAM)
+              ips=sorted(set(x[4][0] for x in infos))
+              row["dns_answers"]=ips
+              last_error=None
+              for ip in ips[:2]:
+                try:
+                  raw=socket.create_connection((ip,port),timeout=5)
+                  conn=ssl.create_default_context().wrap_socket(raw,server_hostname=host) if transport=="tls" else raw
+                  row["connected_ip"]=ip
+                  row["tcp_connect"]="connected"
+                  if transport=="tls":
+                    cert=conn.getpeercert(binary_form=True)
+                    row["tls_version"]=conn.version()
+                    row["certificate_sha256"]=hashlib.sha256(cert).hexdigest() if cert else None
+                  req={"id":1,"method":"mining.subscribe","params":["NEXRA-public-probe/0.2"]}
+                  conn.sendall((json.dumps(req,separators=(",",":"))+"\n").encode())
+                  conn.settimeout(4)
+                  buf=b""
+                  msgs=[]
+                  deadline=time.monotonic()+4
+                  while time.monotonic()<deadline and len(buf)<8192:
+                    try:
+                      chunk=conn.recv(2048)
+                      if not chunk: break
+                      buf+=chunk
+                      for line in buf.decode("utf-8","replace").splitlines():
+                        try:
+                          m=json.loads(line)
+                          if m not in msgs: msgs.append(m)
+                        except Exception: pass
+                      if any(isinstance(m,dict) and m.get("id")==1 for m in msgs): break
+                    except socket.timeout: break
+                  reply=next((m for m in msgs if isinstance(m,dict) and m.get("id")==1),None)
+                  row["jsonrpc_messages"]=msgs
+                  row["jsonrpc_id"]=reply.get("id") if reply else None
+                  row["jsonrpc_result_present"]=bool(reply and "result" in reply and reply.get("result") is not None)
+                  row["jsonrpc_error"]=reply.get("error") if reply else None
+                  row["protocol_confirmed"]="stratum_v1_subscribe_reply" if reply and ("result" in reply or "error" in reply) else "unconfirmed"
+                  break
+                except Exception as e:
+                  last_error=type(e).__name__+": "+str(e)[:250]
+                  if conn:
+                    try: conn.close()
+                    except Exception: pass
+                    conn=None
+              if not conn and last_error: row["error"]=last_error
+            except Exception as e:
+              row["error"]=type(e).__name__+": "+str(e)[:250]
+            finally:
+              if conn:
+                try: conn.close()
+                except Exception: pass
+            print(json.dumps(row,ensure_ascii=False))
+          PY
+      - name: Bounded DNS RRset fanout checks
+        shell: bash
+        run: |
+          python3 - <<'PY' | tee dns-rrset-stratum.jsonl
+          import socket, ssl, json, time
+          targets = [
+            ("PECPool", "btc-ir.pecpool.com", 8443, "plain"),
+            ("PECPool", "btc-as.pecpool.com", 8443, "plain"),
+            ("TrustPool", "btc.trustpool.cc", 3333, "plain"),
+            ("Kryptex", "btc.kryptex.network", 7014, "plain"),
+            ("OCEAN", "mine.ocean.xyz", 3334, "plain"),
+            ("Luxor", "btc-tls.global.luxor.tech", 443, "tls"),
+            ("SpiderPool", "btc-as.spiderpool.com", 3333, "plain"),
+          ]
+          for pool, host, port, transport in targets:
+            row = {"pool": pool, "host": host, "port": port, "transport": transport,
+                   "observed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "scope": "provider_public_dns_rrset", "attempts": []}
+            try:
+              ips = sorted(set(x[4][0] for x in socket.getaddrinfo(
+                host, port, family=socket.AF_INET, type=socket.SOCK_STREAM)))
+              row["dns_a_answers"] = ips
+              for ip in ips[:3]:
+                attempt = {"ip": ip}
+                conn = None
+                try:
+                  raw = socket.create_connection((ip, port), timeout=5)
+                  conn = ssl.create_default_context().wrap_socket(raw, server_hostname=host) if transport == "tls" else raw
+                  attempt["tcp_connect"] = "connected"
+                  if transport == "tls":
+                    attempt["tls_version"] = conn.version()
+                  req = {"id": 1, "method": "mining.subscribe", "params": ["NEXRA-rrset/0.1"]}
+                  conn.sendall((json.dumps(req, separators=(",", ":")) + "\n").encode())
+                  conn.settimeout(4)
+                  buf, messages = b"", []
+                  deadline = time.monotonic() + 4
+                  while time.monotonic() < deadline and len(buf) < 8192:
+                    try:
+                      chunk = conn.recv(2048)
+                      if not chunk:
+                        break
+                      buf += chunk
+                      for line in buf.decode("utf-8", "replace").splitlines():
+                        try:
+                          msg = json.loads(line)
+                          if msg not in messages:
+                            messages.append(msg)
+                        except Exception:
+                          pass
+                      if any(isinstance(m, dict) and m.get("id") == 1 for m in messages):
+                        break
+                    except socket.timeout:
+                      break
+                  reply = next((m for m in messages if isinstance(m, dict) and m.get("id") == 1), None)
+                  attempt["jsonrpc_id"] = reply.get("id") if reply else None
+                  attempt["result_present"] = bool(reply and reply.get("result") is not None)
+                  attempt["error"] = reply.get("error") if reply else None
+                  attempt["protocol"] = "stratum_v1_subscribe_reply" if reply and ("result" in reply or "error" in reply) else "unconfirmed"
+                  attempt["notifications_seen"] = sorted(set(m.get("method") for m in messages if isinstance(m, dict) and m.get("method")))
+                except Exception as e:
+                  attempt["error"] = type(e).__name__ + ": " + str(e)[:200]
+                finally:
+                  if conn:
+                    try:
+                      conn.close()
+                    except Exception:
+                      pass
+                row["attempts"].append(attempt)
+            except Exception as e:
+              row["error"] = type(e).__name__ + ": " + str(e)[:200]
+            print(json.dumps(row, ensure_ascii=False))
+          PY
+      - name: Preserve DNS RRset evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexra-dns-rrset-stratum
+          path: dns-rrset-stratum.jsonl
+          retention-days: 7
+      - name: Preserve machine-readable evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexra-public-btc-stratum-discovery
+          path: stratum-public-discovery.jsonl
+          retention-days: 7
