@@ -39,6 +39,30 @@ Use the current ITU-T E.212 allocation material and ITU Operational Bulletins as
 
 For any cell dataset, retain the original publisher, licensing/terms, cell record timestamp, coordinate precision, and whether the data is operator-published or crowdsourced. A crowdsourced cell coordinate is an estimate, not authoritative tower surveying. TAC is an area-level identifier and must not be plotted as if it were one cell. ECI/ECGI and NCI/NCGI can identify a cell within a PLMN, but their geographic coordinates still require an independent, sourced cell-location record.
 
+#### Iran MCC/MNC seed reference — dated, not assumed current
+
+ITU Operational Bulletin No. 1260 (2023), reproducing a CRA notification dated 28 August 2022, published the following Iran MCC/MNC assignments. This is a dated seed dataset for discovery and parser tests, not a guarantee that every assignment remains active today. The importer must preserve the bulletin identifier and date and reconcile later bulletins before marking a code current.
+
+| MCC-MNC | Network name in ITU bulletin |
+|---|---|
+| 432-11 | MCI (Mobile Communications of Iran) |
+| 432-20 | RIGHTEL |
+| 432-32 | TCI (Telecommunication Company of Iran) |
+| 432-35 | IRANCELL |
+| 432-70 | TCI (Telecommunication Company of Iran) |
+| 432-52 | ASIATECH |
+| 432-44 | ERTEBATAT MOBIN NET |
+| 432-45 | FARABORD DADEHAYE IRANIAN |
+| 432-50 | SHATEL |
+| 432-51 | PISHGAMAN TOSE-E ERTEBATAT |
+| 432-71 | ERTEBATAT KOOHE NOOR |
+| 432-93 | ERTEBATAT FARZANEGAN PARS |
+| 432-01 through 432-09, 432-12 through 432-14, 432-46, 432-49 | Additional entries listed in the same bulletin; retain exact per-code names from the source rather than collapsing them into a single operator |
+
+Source: ITU Operational Bulletin No. 1260, Iran MNC update, https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1260-2023-OAS-PDF-E.pdf#page=9 ; corroborating annex: ITU OB No. 1280, https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1280-2023-OAS-PDF-E.pdf#page=45
+
+Do not assume that a SIM's home PLMN necessarily equals the visited radio network or the ISP carrying a particular public IP. Roaming, MVNO arrangements, private APNs, multi-access routing, VPNs and carrier-grade NAT can all break a naive one-to-one mapping.
+
 ## Permitted data inputs
 
 1. Public ITU allocation records and bulletins for MCC/MNC.
@@ -116,6 +140,7 @@ Keep this table separate from `radar_local_miner_detections` and from pool/chain
 ## Research references
 
 - ITU-T E.212 (06/2024), in force: https://www.itu.int/rec/T-REC-E.212/en
-- ITU Operational Bulletins: https://www.itu.int/ituob/
+- ITU Operational Bulletin No. 1260, Iran MNC update: https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1260-2023-OAS-PDF-E.pdf#page=9
+- ITU Operational Bulletin No. 1280: https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1280-2023-OAS-PDF-E.pdf#page=45
 - RFC 5687, https://www.rfc-editor.org/rfc/rfc5687.html
 - ETSI TS 123 003 / 3GPP TS 23.003 (LTE ECI/ECGI structure): https://www.etsi.org/deliver/etsi_ts/123000_123099/123003/15.07.00_60/ts_123003v150700p.pdf
