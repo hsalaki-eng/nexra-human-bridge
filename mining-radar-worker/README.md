@@ -35,7 +35,7 @@ An optional MotherDuck mirror is implemented for 13 operational tables. It uses 
 Required Railway variables:
 - `MOTHERDUCK_TOKEN`: secret read/write token for the dedicated NEXRA sync service account.
 - `MOTHERDUCK_HOST`: regional MotherDuck PostgreSQL endpoint.
-- `MOTHERDUCK_DATABASE`: existing target database name.
+- `MOTHERDUCK_DATABASE`: target database name. The target must be owned by `nexra_radar_sync`; the configured default is `nexra_analytics`.
 
 The mirror is not considered active until the token is configured, the first connection/write succeeds, and source/destination row counts are reconciled. Until then PostgreSQL remains the only operational source of truth and the collector continues without failing when the mirror is unavailable.
 
