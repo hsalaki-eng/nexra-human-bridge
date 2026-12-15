@@ -44,7 +44,7 @@ function normalizeObservation(item, catalog = CATALOG) {
     : reference?.algorithm || "unknown";
   const claimPayload = {
     condition: item.ad_condition || null,
-    askingPriceToman: Number.isFinite(Number(item.asking_price_toman)) ? Number(item.asking_price_toman) : null,
+    askingPriceToman: item.asking_price_toman != null && Number.isFinite(Number(item.asking_price_toman)) ? Number(item.asking_price_toman) : null,
     priceBasis: item.price_basis || null,
     sellerClaimModel: item.seller_claim_model || null,
     sellerClaimHashrateThS: item.seller_claim_hashrate_th_s || null,
