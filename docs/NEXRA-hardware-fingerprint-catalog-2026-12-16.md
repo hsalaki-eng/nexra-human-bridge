@@ -40,5 +40,14 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - Divar Damavand search: https://divar.ir/s/damavand?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
 - Divar Tehran search: https://divar.ir/s/tehran?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
 
-## Next engineering step
-Add a deterministic normalizer that extracts model tokens, algorithm family and seller-claimed hashrate from public listing text while preserving raw claim, then computes a reference-match status (`exact`, `within_variant_range`, `mismatch`, `unknown`). Do not allow listing-derived data into local-miner scoring.
+## Implemented engineering step
+A deterministic normalizer is now committed:
+- `mining-radar-worker/src/hardware-fingerprint-normalizer.js`
+- `mining-radar-worker/test/hardware-fingerprint-normalizer.test.js`
+- CI syntax check added to `.github/workflows/nexra-public-infra-check.yml`.
+
+It extracts known model tokens (longest suffix first), algorithm family and seller-claimed hashrate; preserves the raw title/description; compares claims with reference variants using `exact`, `within_variant_range`, `mismatch` or `unknown`; and explicitly returns `eligibleForLocalMinerScoring: false` plus `locationMeaning: ad_display_area_only`.
+
+Five Node.js tests passed locally on Node 22: suffix disambiguation (M50S vs M50S++), mismatched 130 TH/s M50S claim, ambiguous 92/100/108 TH/s listing, Scrypt/Equihash separation, and exclusion of ad-derived evidence from local scoring. The GitHub Actions run could not be confirmed from the available run lookup, so this is not represented as a green remote CI result.
+
+Next, wire the normalizer to a bounded public listing-ingest path with source freshness and deduplication, then keep the resulting observations in a separate lead table—not in local miner scoring.
