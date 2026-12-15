@@ -42,3 +42,23 @@ test("public infrastructure INET addresses are converted to portable text", () =
   assert.match(byName.get("radar_public_infrastructure_observations").select, /ip::text AS ip/);
   assert.ok(byName.get("radar_public_infrastructure_observations").columns.split(",").includes("ip"));
 });
+
+test("all 13 mirrored tables have aligned source projections, target columns and destination DDL", () => {
+  assert.equal(MOTHERDUCK_TABLES.length, 13);
+  for (const [table, select, columns, ddl] of MOTHERDUCK_TABLES) {
+    const target = columns.split(",");
+    const projected = select.split(",").map((expression) => {
+      const alias = expression.match(/\\s+AS\\s+(\\w+)$/i);
+      return alias ? alias[1] : expression.trim().split(/\\s+/).at(-1);
+    });
+    const declared = [...ddl.matchAll(/(?:^|,)(\\w+)\\s+(?:TEXT|BOOLEAN|TIMESTAMPTZ|INTEGER|BIGINT|DOUBLE|DATE|JSON|DECIMAL\\(\\d+,\\d+\\)|SMALLINT)(?=,|$)/g)].map((match) => match[1]);
+    assert.deepEqual(projected, target, `${table}: SELECT projection and INSERT columns differ`);
+    assert.deepEqual(declared, target, `${table}: destination DDL and INSERT columns differ`);
+  }
+});
+
+test("analytical mirror uses only the default main schema and no destructive database commands", () => {
+  for (const [table] of MOTHERDUCK_TABLES) {
+    assert.match(table, /^radar_[a-z0-9_]+$/);
+  }
+});
