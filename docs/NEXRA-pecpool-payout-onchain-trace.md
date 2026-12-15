@@ -241,3 +241,49 @@ Never copy an edge IP's city into the provider's server location. Never resolve 
 - EMCD BTC setup: https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-bitcoin-btc
 - Google Public DNS: https://dns.google/resolve
 - IP network intelligence lookups recorded above (checked 2026-12-15 UTC).
+
+
+## EMCD gate endpoint: multi-ASN hosting footprint
+
+A RIPEstat network-info lookup was performed for all eight remaining addresses in the DNS RRset after the first four were sampled with the IP intelligence service. Combined with the four selected GeoIP/network reports, the 12-address `gate.emcd.io` RRset maps to five origin ASNs:
+
+| IP address | RIPEstat origin ASN | Registered holder | Prefix |
+|---|---:|---|---|
+| `79.141.78.18` | AS61976 | SELECTEL-NSK JSC Selectel | `79.141.64.0/20` |
+| `79.141.78.19` | AS61976 | SELECTEL-NSK JSC Selectel | `79.141.64.0/20` |
+| `185.161.64.44` | AS50340 | SELECTEL-MSK JSC Selectel | `185.161.64.0/22` |
+| `185.161.64.42` | AS50340 | SELECTEL-MSK JSC Selectel | `185.161.64.0/22` |
+| `161.104.58.162` | AS50340 | SELECTEL-MSK JSC Selectel | `161.104.56.0/21` |
+| `91.210.170.31` | AS9123 | TimeWeb-AS JSC "TIMEWEB" | `91.210.170.0/24` |
+| `81.17.154.237` | AS9123 | TimeWeb-AS JSC "TIMEWEB" | `81.17.154.0/24` |
+| `92.255.77.246` | AS9123 | TimeWeb-AS JSC "TIMEWEB" | `92.255.77.0/24` |
+| `46.229.213.33` | AS9123 | TimeWeb-AS JSC "TIMEWEB" | `46.229.213.0/24` |
+| `130.193.56.79` | AS200350 | YandexCloud Yandex.Cloud LLC | `130.193.32.0/19` |
+| `147.45.185.147` | AS9123 | TimeWeb-AS JSC "TIMEWEB" | `147.45.185.0/24` |
+| `2.59.81.70` | AS44677 | MTS-NGCLOUD-AS MTS PJSC | `2.59.80.0/22` |
+
+### What this establishes
+
+- The provider's officially published `gate.emcd.network` Russia Stratum hostname currently aliases to `gate.emcd.io` and returns a 12-address A RRset.
+- RIPEstat identifies five announced origin ASNs behind that RRset: Selectel (AS61976 and AS50340), TimeWeb (AS9123), Yandex.Cloud (AS200350), and MTS NGCLOUD (AS44677).
+- This is a multi-provider hosting footprint for the public endpoint's DNS answers. It is not proof that all 12 addresses run independent Stratum daemons; load balancing, failover, proxying, and shared front-end behavior remain possible.
+- The four sampled IP geolocation records estimated three Selectel/TimeWeb locations in Novosibirsk, Moscow, and Saint Petersburg; these are hosting-IP estimates, not definitive physical server coordinates. No location claim is made for the other eight IPs.
+- The provider labels this endpoint "Russia". The ASN evidence is consistent with Russian hosting networks, but does not locate any mining customer or hardware.
+
+### Reproducible RIPEstat sources
+
+- https://stat.ripe.net/data/network-info/data.json?resource=79.141.78.19
+- https://stat.ripe.net/data/network-info/data.json?resource=161.104.58.162
+- https://stat.ripe.net/data/network-info/data.json?resource=130.193.56.79
+- https://stat.ripe.net/data/network-info/data.json?resource=147.45.185.147
+- https://stat.ripe.net/data/network-info/data.json?resource=2.59.81.70
+- https://stat.ripe.net/data/network-info/data.json?resource=81.17.154.237
+- https://stat.ripe.net/data/network-info/data.json?resource=92.255.77.246
+- https://stat.ripe.net/data/network-info/data.json?resource=46.229.213.33
+- https://stat.ripe.net/data/as-overview/data.json?resource=AS61976
+- https://stat.ripe.net/data/as-overview/data.json?resource=AS50340
+- https://stat.ripe.net/data/as-overview/data.json?resource=AS200350
+- https://stat.ripe.net/data/as-overview/data.json?resource=AS9123
+- https://stat.ripe.net/data/as-overview/data.json?resource=AS44677
+
+The full 12-address set comes from the Google Public DNS A response for `gate.emcd.network` captured in the preceding section. All observations are time-bound to 2026-12-15 UTC.
