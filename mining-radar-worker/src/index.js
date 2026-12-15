@@ -152,7 +152,7 @@ async function ensureSchema(client) {
   await client.query(
     `INSERT INTO radar_admin_divisions
       (source_year, source_id, parent_source_id, province, county, locality, code, division_type, metadata)
-     SELECT 1404, x.id, x."parentId", 'تهران', x.county, x.name, x.code, x.type,
+     SELECT 1404, x.id, x."parentId", 'تهران', COALESCE(x.county, x.name), x.name, x.code, x.type,
             jsonb_build_object('dataset','IranCountryDivisions','sourceYear',1404,'license','MIT')
        FROM jsonb_to_recordset($1::jsonb)
          AS x(id BIGINT, "parentId" BIGINT, name TEXT, code TEXT, type INTEGER, county TEXT)
