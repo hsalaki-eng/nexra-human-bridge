@@ -106,6 +106,7 @@ async function ensureSchema(client) {
         ('netflow_v5','netflow_v9','ipfix','endpoint_agent','dhcp_radius_nat_mapping')),
       operator_label TEXT NOT NULL,
       authorization_reference TEXT NOT NULL,
+      ingest_token_hash TEXT,
       authorization_verified BOOLEAN NOT NULL DEFAULT FALSE,
       enabled BOOLEAN NOT NULL DEFAULT FALSE,
       last_seen_at TIMESTAMPTZ,
@@ -114,6 +115,8 @@ async function ensureSchema(client) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CHECK (length(trim(authorization_reference)) > 0)
     );
+    ALTER TABLE radar_authorized_telemetry_sources
+      ADD COLUMN IF NOT EXISTS ingest_token_hash TEXT;
     CREATE TABLE IF NOT EXISTS radar_authorized_flow_evidence (
       id BIGSERIAL PRIMARY KEY,
       source_id TEXT NOT NULL REFERENCES radar_authorized_telemetry_sources(source_id),
