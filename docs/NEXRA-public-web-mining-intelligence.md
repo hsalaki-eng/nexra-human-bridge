@@ -30,6 +30,15 @@ Potential asset classes:
 
 ### 3. Passive web and domain intelligence
 
+Shodan's public InternetDB can return a limited, keyless IP summary (ports, hostnames, CPEs, tags, vulnerability IDs), but its official documentation states that the free API is for non-commercial use. It must not be embedded in a commercial NEXRA collection pipeline unless a suitable commercial license is obtained. The main Shodan search UI requires login for filtered searches; Censys search was not usable in the current unauthenticated browser session.
+
+One-off passive lookup of the two PECPool endpoint IPs on 2026-12-15:
+- `176.65.243.252`: Shodan InternetDB listed hostname `srv5.pecservers.com` and port 25.
+- `176.65.243.253`: Shodan InternetDB listed hostname `srv6.pecservers.com` and ports 25 and 53.
+- These records did not show a Stratum port in the returned summary. This is not proof the Stratum service is absent; InternetDB is a reduced, weekly-updated summary and is not a complete service inventory.
+- The reverse-DNS hostnames are pivot leads only; they are not added as confirmed pool hosts.
+
+
 Correlate:
 - Certificate Transparency hostnames and certificate SANs.
 - Public DNS and historical/passive DNS where legally accessible.
