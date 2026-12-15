@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 /**
  * Privacy-preserving feature extraction for authorized NetFlow/IPFIX mining analysis.
  * This module does not classify on ports, ASN, GeoIP or pool IP alone. It emits
@@ -12,7 +14,11 @@ function finiteNonNegative(value, field) {
 function percentile(values, p) {
   if (!values.length) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p))];
+  const position = (sorted.length - 1) * p;
+  const lower = Math.floor(position);
+  const upper = Math.ceil(position);
+  if (lower === upper) return sorted[lower];
+  return sorted[lower] + ((sorted[upper] - sorted[lower]) * (position - lower));
 }
 
 function coefficientOfVariation(values) {
@@ -42,6 +48,9 @@ export function extractMiningFlowFeatures(records = []) {
       String(record.destinationPort ?? ""), String(record.transport || ""),
     ];
     if (keyParts.some((part) => !part)) throw new Error("flow session key fields are required");
+    if (!["tcp", "udp"].includes(keyParts[3])) throw new Error("transport must be tcp or udp");
+    if (!Number.isInteger(Number(keyParts[2])) || Number(keyParts[2]) < 1 || Number(keyParts[2]) > 65535) throw new Error("destinationPort must be between 1 and 65535");
+    if (isIP(keyParts[0]) === 0 || isIP(keyParts[1]) === 0) throw new Error("flow IP addresses must be valid");
     const start = Date.parse(record.observedStart);
     const end = Date.parse(record.observedEnd);
     if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
