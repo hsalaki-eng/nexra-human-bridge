@@ -37,15 +37,24 @@ The explorer confirms these are Bitcoin mainnet transactions. The first is a bat
 
 Only a small sample has been inspected. No input-wallet cluster has been attributed to PECPool, no recipient has been attributed to a person or location, and no exchange cash-out has been established from these samples.
 
+## Wider Iran-linked mining-to-exchange evidence
+
+Independent public blockchain-analytics research confirms that mining-pool payout flows can sometimes be connected to Iranian exchange clusters when the analyst has reliable entity labels:
+- TRM Labs reports more than USD 154 million across approximately 4.47 million transfers from ViaBTC-linked mining payout flows to Nobitex-linked wallets since 2018. It also describes later wallet consolidation activity. This is a methodological precedent for tracing mining payouts into exchange-labelled clusters, not evidence about PECPool or Varamin: https://www.trmlabs.com/resources/blog/how-coinex-became-irans-primary-gateway-to-global-cryptocurrency-markets
+- TRM Labs separately describes mining-linked wallets whose funds were consolidated into a Nobitex hot wallet, with upstream sources including EMCD and ViaBTC: https://www.trmlabs.com/resources/blog/understanding-nobitex-irans-largest-crypto-exchange
+- Chainalysis' 2022 Crypto Crime Report visualized flows from multiple mining pools to Nobitex and onward to mainstream exchange deposit addresses. Its figures are historical and must not be treated as current: https://www.chainalysis.com/blog/iran-crypto-sanctions-evasion-2022/
+- CoinGlass publishes a pool-attributed Bitcoin miner-to-exchange inflows series for selected major pools. Its own methodology notes that an exchange deposit is not proof of a sale and may represent custody, collateral or settlement: https://www.coinglass.com/pro/onchain/bitcoin-miner-exchange-inflows-by-pool
+
+These sources establish that the pool → wallet → exchange pathway is analytically viable at aggregate/entity-cluster level. They do not establish that the public PECPool payout transactions inspected here flow to any Iranian exchange.
+
 ## Next analysis steps
 
 1. Poll the public API at a restrained interval and store immutable snapshots with fetch time, provider timestamps, response hash, aggregate stats, endpoint list, and payout TXIDs. Deduplicate TXIDs.
 2. Validate every payout TXID with a public Bitcoin explorer API: confirmation status, block time, input/output counts, total input/output values, fee, and script types. Keep explorer block-miner labels in a separate field.
 3. Examine repeated input-side funding patterns across multiple PECPool-listed payout transactions. Treat common-input clustering as a heuristic, not proof of common ownership; CoinJoin, custodial wallets, batching services and wallet consolidation can invalidate naive attribution.
 4. Follow recipient outputs only to publicly labelled exchange/service clusters from reputable, cited analytics sources. Record the label source, confidence, observation date and alternative explanations. An exchange deposit is not proof of a completed sale or fiat cash-out.
-5. Compare this with public reports on Iran-linked mining payout flows (e.g. TRM Labs' published ViaBTC-to-Nobitex analysis) as a methodological precedent, not as evidence about PECPool or Varamin: https://www.trmlabs.com/resources/blog/how-coinex-became-irans-primary-gateway-to-global-cryptocurrency-markets
-6. Search other providers' public APIs and payout archives for Iran-designated endpoints, using provider-published evidence and the same separation of pool, wallet, exchange and geography.
-7. Do not infer city or county from a wallet, exchange deposit, IP GeoIP, pool endpoint, or exchange's registration address. A local geographic claim requires an independent lawful locality binding.
+5. Search other providers' public APIs and payout archives for Iran-designated endpoints, using provider-published evidence and the same separation of pool, wallet, exchange and geography.
+6. Do not infer city or county from a wallet, exchange deposit, IP GeoIP, pool endpoint, or exchange's registration address. A local geographic claim requires an independent lawful locality binding.
 
 ## Proposed storage model
 
@@ -63,3 +72,6 @@ Every row must carry `evidence_scope='Pool-level'` or `'Public-on-chain'` and `m
 - PECPool professional API overview (authenticated farm data): https://pecpool.com/updates/76-pecpool-professional-api-is-now-available-for-mining-operations/
 - Mempool transaction pages linked above.
 - TRM Labs research on ViaBTC/Nobitex flows: https://www.trmlabs.com/resources/blog/how-coinex-became-irans-primary-gateway-to-global-cryptocurrency-markets
+- TRM Labs research on Nobitex and mining-linked wallets: https://www.trmlabs.com/resources/blog/understanding-nobitex-irans-largest-crypto-exchange
+- Chainalysis 2022 Crypto Crime Report: https://www.chainalysis.com/blog/iran-crypto-sanctions-evasion-2022/
+- CoinGlass miner-to-exchange flow data: https://www.coinglass.com/pro/onchain/bitcoin-miner-exchange-inflows-by-pool
