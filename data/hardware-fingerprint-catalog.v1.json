@@ -246,7 +246,7 @@
       "efficiency_j_th": null,
       "cooling": "air",
       "reference_type": "model-family identification",
-      "source_url": "https://www.braiins.com/",
+      "source_url": null,
       "source_note": "Non-SHA256 family. Exact reference values intentionally omitted in this initial catalog."
     },
     {
@@ -261,7 +261,7 @@
       "efficiency_j_th": null,
       "cooling": "air",
       "reference_type": "model-family identification",
-      "source_url": "https://www.braiins.com/",
+      "source_url": null,
       "source_note": "Not a Bitcoin SHA-256 miner; exact variant/specification not validated in this initial catalog."
     }
   ],
