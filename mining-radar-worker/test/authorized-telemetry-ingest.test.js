@@ -72,6 +72,7 @@ test("verified local classification requires time-aligned subscriber, device and
       verified: true,
       referenceHash: "device_hash_01",
       locationRef: "site-varamin-01",
+      authorizationReference: "SITE-APPROVAL-01",
       validFrom: "2026-12-15T09:30:00Z",
       validTo: "2026-12-15T10:30:00Z",
     },
