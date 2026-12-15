@@ -74,8 +74,8 @@ test("no subscriber, device, exact-location, token, or authorization identifiers
       assert.ok(!forbidden.has(name), `${table} mirrors restricted field ${name}`);
     }
     for (const expression of select.split(",")) {
-      const alias = expression.match(/\\s+AS\\s+(\\w+)$/i);
-      const name = alias ? alias[1] : expression.trim().split(/\\s+/).at(-1);
+      const alias = expression.match(/\s+AS\s+(\w+)$/i);
+      const name = alias ? alias[1] : expression.trim().split(/\s+/).at(-1);
       assert.ok(!forbidden.has(name), `${table} selects restricted field ${name}`);
     }
   }
