@@ -56,6 +56,20 @@ Recommended candidate seeds for a future reviewed collector update:
 
 These are public pool service endpoints, not miner-client addresses. The .251-.254 addresses are associated with prefix `176.65.243.0/24`, origin AS43754, and RIPE RDAP registration `IR-ASIATECH-NET`. This is infrastructure attribution only.
 
+#### Live DNS recheck
+
+A separate Google Public DNS lookup revalidated the five A records:
+
+| Hostname | A record | TTL at observation |
+|---|---|---:|
+| `btc-ir.pecpool.com` | `176.65.243.252` | 295 s |
+| `btc-as.pecpool.com` | `176.65.243.251` | 300 s |
+| `btc-tls.pecpool.com` | `176.65.243.254` | 290 s |
+| `btc.pecpool.cc` | `176.65.243.253` | 21,600 s |
+| `btc.pecpool.com` | `84.16.240.212` | 300 s |
+
+RIPEstat network-info recheck returned prefix `176.65.243.0/24`, origin ASN `43754`. The response was marked cached and timestamped `2026-12-15T20:56:26Z`; it is a routing attribution, not a physical rack or miner location.
+
 ### 3. Public PECPool API timestamp quality is inconsistent
 
 A fresh public API response was retrieved from `https://api.pecpool.com/public/v1/pool/stats`.
@@ -69,7 +83,7 @@ The response contains account/worker-style public fields in addition to aggregat
 
 ### 4. Pool ranking is not geography
 
-The public mempool.space 24-hour pool endpoint returned a current pool-level block distribution including F2Pool, Foundry USA, AntPool, ViaBTC, SpiderPool, MARA Pool, SECPOOL, Luxor, OCEAN, Braiins Pool and Poolin. This is useful for selecting infrastructure research targets, but block attribution does not reveal the physical locations of miners or pool clients.
+The public mempool.space 24-hour pool endpoint returned a pool-level block distribution including F2Pool, Foundry USA, AntPool, ViaBTC, SpiderPool, MARA Pool, SECPOOL, Luxor, OCEAN, Braiins Pool and Poolin. This is useful for selecting infrastructure research targets, but block attribution does not reveal the physical locations of miners or pool clients.
 
 ### 5. RIPE Atlas can add network-path context, not client location
 
