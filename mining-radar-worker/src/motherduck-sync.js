@@ -4,7 +4,7 @@ import { MOTHERDUCK_TABLES } from "./motherduck-schema.js";
 const { Client } = pg;
 const token = process.env.MOTHERDUCK_TOKEN;
 const host = process.env.MOTHERDUCK_HOST || "pg.ap-southeast-2-aws.motherduck.com";
-const database = process.env.MOTHERDUCK_DATABASE || "Nexra _analytics";
+const database = process.env.MOTHERDUCK_DATABASE || "nexra_analytics";
 
 function chunks(items, size = 200) {
   const out = [];
