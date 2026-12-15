@@ -6,6 +6,7 @@ import {
   buildInfrastructureSnapshot,
   diffInfrastructureSnapshots,
 } from "./public-infrastructure-intel.js";
+import { syncPublicHardwareListingLeads } from "./hardware-listing-ingest.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -524,6 +525,17 @@ async function main() {
       "INSERT INTO radar_collection_runs(status) VALUES ('running') RETURNING id"
     );
     runId = started.rows[0].id;
+
+    try {
+      const hardwareLeads = await syncPublicHardwareListingLeads(client);
+      success += 1;
+      details.push({ source:"public_hardware_listing_leads", status:"ok", ...hardwareLeads });
+      console.log(JSON.stringify({ publicHardwareListingLeads:hardwareLeads }));
+    } catch (error) {
+      failure += 1;
+      details.push({ source:"public_hardware_listing_leads", status:"error", error:String(error.message || error).slice(0,300) });
+      console.error("Public hardware listing lead sync failed:",error);
+    }
 
     try {
       const infra = await collectPublicInfrastructureIntel();
