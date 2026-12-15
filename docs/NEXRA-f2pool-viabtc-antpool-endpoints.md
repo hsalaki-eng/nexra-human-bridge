@@ -106,3 +106,23 @@ These observations are consistent with provider edge/hosting infrastructure, not
 - Cloudflare and AWS ELB addresses are front doors. Do not assign their GeoIP locations to the pool origin or mining devices.
 - Provider region labels describe the intended service endpoint, not the physical location of a miner.
 - Keep `pool_infrastructure_location`, `tunnel_or_proxy_exit_location`, and `mining_device_location` separate; set device location to `unknown` absent lawful independent evidence.
+
+
+## Additional live DNS recheck — 2026-12-15 19:16:56 UTC
+
+| Hostname | A | AAAA | CNAME | Interpretation |
+|---|---|---|---|---|
+| `btc.f2pool.com` | `172.65.196.131` | `2606:4700:90:0:dfdc:ec63:837f:96af` | `btc.sr.f2pool.com` | Cloudflare edge |
+| `btc-asia.f2pool.com` | `172.65.196.131` | same as global | `btc.sr.f2pool.com` | Same edge/alias as global in this observation |
+| `btc-euro.f2pool.com` | `172.65.196.131` | same as global | `btc.sr.f2pool.com` | Same edge/alias as global in this observation |
+| `btc-na.f2pool.com` | `172.65.196.131` | same as global | `btc.sr.f2pool.com` | Same edge/alias as global in this observation |
+| `btc-africa.f2pool.com` | `172.65.196.131` | same as global | `btc.sr.f2pool.com` | Same edge/alias as global in this observation |
+| `btc-latin.f2pool.com` | `172.65.196.131` | same as global | `btc.f2pool.com` | Same edge/alias as global in this observation |
+| `btcssl.f2pool.com` | `172.65.194.186` | `2606:4700:90:0:353e:fe49:316a:738e` | `btcssl.f2pool.com.cdn.cloudflare.net` | Cloudflare edge |
+| `btc.global.luxor.tech` | `34.117.46.215` | none returned | none returned | Public A answer; hosting/origin attribution not established in this lookup |
+| `btc-tls.global.luxor.tech` | `34.36.110.93` | none returned | none returned | Public A answer; hosting/origin attribution not established in this lookup |
+| `mine.ocean.xyz` | `20.157.66.196` | none returned | none returned | Public A answer; previous network evidence associates address with Microsoft hosting ASN, not miner location |
+
+F2Pool's regional BTC hostnames all converged on the same Cloudflare A/AAAA and canonical alias in this resolver snapshot. This does **not** prove that the pool has a single backend or that regional routing is absent; Cloudflare edge routing can conceal origin and region selection. No TTL was exposed.
+
+DNS Inspector returned no NS answers and SOA lookup errors for these names. These resolver-level results are retained as observations only, not as evidence of absent authoritative DNS records.
