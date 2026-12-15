@@ -99,6 +99,11 @@ test("pool/proxy infrastructure is excluded and invalid addresses are rejected",
   assert.throws(() => prepareAuthorizedFlowEvidence(source, { ...baseFlow, clientIp: "not-an-ip" }), /valid IP addresses/);
 });
 
+test("malformed repeated-session counts and out-of-range ports are rejected", () => {
+  assert.throws(() => prepareAuthorizedFlowEvidence(source, { ...baseFlow, repeatedSessionCount: -1 }), /non-negative integer/);
+  assert.throws(() => prepareAuthorizedFlowEvidence(source, { ...baseFlow, destinationPort: 70000 }), /between 1 and 65535/);
+});
+
 test("batch preparation enforces a bounded array", () => {
   assert.equal(prepareAuthorizedFlowBatch(source, [baseFlow]).length, 1);
   assert.throws(() => prepareAuthorizedFlowBatch(source, "not-an-array"), /array/);
