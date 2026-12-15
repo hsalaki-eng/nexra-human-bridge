@@ -91,6 +91,29 @@ Keep the following independent fields:
 - `timestamp_quality`: `valid`, `stale`, `future_dated`, or `conflicting`
 - `confidence`, `limitations`, `source_url`, `observed_at`
 
+
+## Bounded DNS RRset protocol recheck — workflow run #6
+
+Workflow: https://github.com/hsalaki-eng/nexra-human-bridge/actions/runs/49640308173
+Observation window: 2026-12-15 20:30:55–20:31:28 UTC
+Result: workflow completed successfully; the second-stage fanout made 9 bounded TCP attempts across 7 hostnames.
+
+| Hostname | IP attempted | Port | TCP | Stratum response |
+|---|---|---:|---|---|
+| btc-ir.pecpool.com | 176.65.243.252 | 8443 | Connected | Unconfirmed |
+| btc-as.pecpool.com | 176.65.243.251 | 8443 | Connected | Unconfirmed |
+| btc.trustpool.cc | 109.73.195.243 | 3333 | Connected | Unconfirmed |
+| btc.trustpool.cc | 136.234.14.160 | 3333 | Connected | Unconfirmed |
+| btc.kryptex.network | 142.132.135.164 | 7014 | Connected | Unconfirmed |
+| btc.kryptex.network | 57.129.64.37 | 7014 | Connected | Unconfirmed |
+| mine.ocean.xyz | 20.157.66.196 | 3334 | Connected | Unconfirmed |
+| btc-tls.global.luxor.tech | 34.36.110.93 | 443 | Connected; TLS 1.3 | Unconfirmed |
+| btc-as.spiderpool.com | 202.170.88.6 | 3333 | Connected | Unconfirmed |
+
+The fanout established TCP reachability to all nine addresses, but none returned a parseable JSON-RPC reply during this immediate second pass. This is not a negative Stratum finding. The same workflow's first stage had already received valid Stratum V1 subscribe replies from the provider endpoints, including TrustPool, Kryptex, OCEAN, Luxor, and SpiderPool. Possible explanations include provider-side rate limiting, connection policy, or behavior triggered by the immediate repeat; the cause is not established. Do not repeatedly retry. Keep the second-pass result as `tcp_reachable_protocol_unconfirmed`.
+
+A notable resolver-vantage difference was reproduced: the DNS Inspector returned OCEAN `mine.ocean.xyz -> 44.205.75.83` (AS14618), while the GitHub Actions runner resolved `mine.ocean.xyz -> 20.157.66.196` (AS8069) in the same general observation window. This supports a multi-vantage DNS observation model; it does not prove a specific origin or facility.
+
 ## Sources
 
 - RIPEstat network-info API: https://stat.ripe.net/docs/data_api
