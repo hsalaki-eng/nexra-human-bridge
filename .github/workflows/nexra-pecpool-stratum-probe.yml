@@ -1,4 +1,4 @@
-name: NEXRA PECPool Stratum handshake probe
+name: NEXRA PECPool Stratum endpoint expansion probe
 
 on:
   push:
@@ -15,15 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Run one-shot Stratum V1 subscribe checks
+      - name: Run one-shot Stratum V1 subscribe checks on advertised alternate ports
         shell: bash
         run: |
-          python3 - <<'PY' | tee stratum-probe.jsonl
+          python3 - <<'PY' | tee stratum-expansion.jsonl
           import socket, ssl, json, hashlib, time
           targets = [
-              ("btc-tls.pecpool.com", "176.65.243.254", 443, "tls"),
-              ("btc-as.pecpool.com",  "176.65.243.251", 443, "plain"),
-              ("btc-ir.pecpool.com",  "176.65.243.252", 443, "plain"),
+              ("btc-as.pecpool.com", "176.65.243.251", 8443, "plain"),
+              ("btc-ir.pecpool.com", "176.65.243.252", 8443, "plain"),
+              ("btc.pecpool.cc", "176.65.243.253", 8443, "plain"),
+              ("btc.pecpool.cc", "176.65.243.253", 443, "plain"),
+              ("btc.pecpool.com", "84.16.240.212", 3333, "plain"),
+              ("btc.pecpool.com", "84.16.240.212", 443, "plain"),
           ]
           for host, ip, port, transport in targets:
               row = {"host": host, "ip": ip, "port": port, "transport_tested": transport,
@@ -32,19 +35,7 @@ jobs:
               try:
                   raw = socket.create_connection((ip, port), timeout=5)
                   row["tcp_connect"] = "connected"
-                  if transport == "tls":
-                      ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-                      ctx.check_hostname = False
-                      ctx.verify_mode = ssl.CERT_NONE
-                      conn = ctx.wrap_socket(raw, server_hostname=host)
-                      row["tls"] = "handshake_ok"
-                      row["tls_version"] = conn.version()
-                      row["cipher"] = conn.cipher()[0] if conn.cipher() else None
-                      cert = conn.getpeercert(binary_form=True)
-                      row["certificate_sha256"] = hashlib.sha256(cert).hexdigest() if cert else None
-                  else:
-                      conn = raw
-                      row["tls"] = "not_attempted_plain_stratum_test"
+                  conn = raw
                   request = {"id": 1, "method": "mining.subscribe", "params": ["NEXRA/0.1"]}
                   conn.sendall((json.dumps(request, separators=(",", ":")) + chr(10)).encode())
                   conn.settimeout(4)
@@ -86,6 +77,6 @@ jobs:
       - name: Preserve probe evidence
         uses: actions/upload-artifact@v4
         with:
-          name: nexra-pecpool-stratum-probe
-          path: stratum-probe.jsonl
+          name: nexra-pecpool-stratum-expansion
+          path: stratum-expansion.jsonl
           retention-days: 3
