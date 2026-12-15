@@ -76,7 +76,8 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
   const subscriberMapping = verifiedMapping(flow.subscriberMapping, startMs, endMs) &&
     typeof flow.subscriberMapping.referenceHash === "string" && flow.subscriberMapping.referenceHash.trim().length > 0;
   const deviceMapping = verifiedMapping(flow.deviceMapping, startMs, endMs) &&
-    typeof flow.deviceMapping.referenceHash === "string" && flow.deviceMapping.referenceHash.trim().length > 0;
+    typeof flow.deviceMapping.referenceHash === "string" && flow.deviceMapping.referenceHash.trim().length > 0 &&
+    typeof flow.deviceMapping.locationRef === "string" && flow.deviceMapping.locationRef.trim().length > 0;
   if (flow.destinationPort != null && (!Number.isInteger(flow.destinationPort) || flow.destinationPort < 1 || flow.destinationPort > 65535)) {
     throw new Error("destinationPort must be an integer between 1 and 65535");
   }
