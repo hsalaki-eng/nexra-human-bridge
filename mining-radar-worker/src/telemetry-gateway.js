@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { hashIngestToken, tokenMatches } from "./telemetry-auth.js";
 import { createServer } from "node:http";
 import pg from "pg";
 import { persistAuthorizedFlowBatch } from "./authorized-telemetry-ingest.js";
@@ -28,17 +28,6 @@ const headers = {
 function send(response, status, payload) {
   response.writeHead(status, headers);
   response.end(JSON.stringify(payload));
-}
-
-export function hashIngestToken(token) {
-  return createHash("sha256").update(String(token), "utf8").digest("hex");
-}
-
-export function tokenMatches(providedToken, storedHash) {
-  if (typeof providedToken !== "string" || !providedToken || typeof storedHash !== "string") return false;
-  const actual = Buffer.from(hashIngestToken(providedToken), "hex");
-  const expected = Buffer.from(storedHash, "hex");
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
 function allowed(sourceId) {
