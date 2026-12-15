@@ -152,6 +152,38 @@ test("persistence requires a matching registered authorization and stores normal
   assert.equal(calls[1].params.length, 21);
 });
 
+test("verified-local persistence requires a registered authorized in-scope location", async () => {
+  const localFlow = {
+    ...baseFlow,
+    subscriberMapping: {
+      verified: true, referenceHash: "sub_hash",
+      validFrom: "2026-12-15T09:00:00Z", validTo: "2026-12-15T11:00:00Z",
+    },
+    deviceMapping: {
+      verified: true, referenceHash: "device_hash", locationRef: "site-varamin-01",
+      authorizationReference: "SITE-APPROVAL-01",
+      validFrom: "2026-12-15T09:00:00Z", validTo: "2026-12-15T11:00:00Z",
+    },
+    endpointEvidence: { verified: true, reference: "endpoint-attestation" },
+  };
+  const makeClient = (locationRows) => ({
+    async query(sql) {
+      if (sql.includes("SELECT source_type")) return { rows: [{
+        source_type: "ipfix", authorization_reference: source.authorizationReference,
+        authorization_verified: true, enabled: true,
+      }] };
+      if (sql.includes("SELECT location_ref")) return { rows: locationRows };
+      return { rowCount: 1, rows: [{ id: 1 }] };
+    },
+  });
+  const result = await persistAuthorizedFlowBatch(makeClient([{ location_ref: "site-varamin-01" }]), source, [localFlow]);
+  assert.equal(result.verifiedLocalMiners, 1);
+  await assert.rejects(
+    () => persistAuthorizedFlowBatch(makeClient([]), source, [localFlow]),
+    /registered, authorized, in-scope location/,
+  );
+});
+
 test("persistence refuses unregistered telemetry sources", async () => {
   const client = { async query() { return { rows: [] }; } };
   await assert.rejects(
