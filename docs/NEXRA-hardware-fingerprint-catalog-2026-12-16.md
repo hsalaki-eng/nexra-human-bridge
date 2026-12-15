@@ -75,6 +75,17 @@ Eight Node.js tests passed locally on Node 22: suffix disambiguation, mismatched
 
 The structured catalog now contains 13 model references, 11 unique listing observations and 2 separate service-market signals, plus five component-level fingerprints (ASIC chip family / controller board) with explicit evidence confidence and limitations.
 
+## Collector ingestion and live summary
+- Added `mining-radar-worker/src/hardware-listing-ingest.js` and packaged the seed catalog under `mining-radar-worker/data/hardware-fingerprint-catalog.v1.json`.
+- PostgreSQL tables: `radar_public_hardware_listing_leads` and `radar_public_hardware_service_signals`. Upserts are idempotent; records expire after 90 days from the original observation date. No seller identity, phone, IP, wallet, or exact coordinates are stored.
+- Hard database guardrails: listing evidence is always `public_listing_lead`, location semantics are always `ad_area_only`, and `eligible_for_local_scoring` is constrained to FALSE.
+- Collector deployed with the new ingestion module at Railway deployment `efe5974c-bdc6-483e-b7eb-c30af0f51298` (commit `9501de33cfc5513f44089724959a1e3ef7f995db`). A pre-existing admin-division import guard was added after the earlier run exposed a null-county row; the new deployment itself succeeded, but the next scheduled collector run is needed to verify the complete hourly run.
+- Gateway deployed with aggregate-only read endpoint at deployment `84485771-40a6-4e25-95a8-7a01ddd71c81` (commit `72324a520ee8f7abc793c8ea04c7fccc1f2248cf`). On startup it seeds the catalog idempotently and ensures the schema.
+- Live endpoint: https://nexra-authorized-telemetry-gateway-production.up.railway.app/v1/hardware-leads/summary
+- Verified live response: 11 listing leads, 1 farm-liquidation claim, 2 service-market signals; algorithms: 8 SHA-256, 1 Equihash, 1 Scrypt, 1 unknown. Areas include Qarchak/Mahdieh, Pakdasht/Mamazand, Damavand/Gilavand and Varamin. The endpoint explicitly reports `minerAttribution=not_established`, `localScoring=excluded`, and `ad_area_only_not_verified_device_site`.
+- CI run #198 passed all 67 tests with 0 failures.
+- The separate local-detection API still reports 0 authorized telemetry sources, 0 retained flow records, 0 miner candidates and 0 verified local miners. The ad catalog is not counted as local mining evidence.
+
 The latest fully green GitHub Actions run for the normalizer code was run #158: syntax checks and the then-current 57-test suite passed. A later PR run #166 found a catalog-test harness error (a test-local variable was undefined); that test was corrected in commit `94d0f84050175b761cac528f710650547c287041`. A follow-up CI result for the latest catalog and KSol/s changes was not available at the time of this report. The seven catalog integrity/privacy assertions were executed directly against the committed JSON and all passed; this direct check is not represented as a green CI run.
 
 Next, wire the normalizer to a bounded public listing-ingest path with source freshness and deduplication, then keep the resulting observations in a separate lead table—not in local miner scoring.
