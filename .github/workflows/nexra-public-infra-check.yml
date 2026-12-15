@@ -24,3 +24,5 @@ jobs:
         run: |
           node --check mining-radar-worker/src/index.js
           node --check mining-radar-worker/src/public-infrastructure-intel.js
+          node --check mining-radar-worker/src/miner-candidate-scoring.js
+          node --test mining-radar-worker/test/*.test.js
