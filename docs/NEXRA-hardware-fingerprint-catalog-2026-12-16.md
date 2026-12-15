@@ -9,7 +9,12 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - Never overwrite a seller claim with a reference value. Compare them and preserve the mismatch.
 
 ## Current findings
-- Re-fetched Divar result for Qarchak exposed an underspecified listing: “ماینر 92 100 108 تراهش”, near-new, 55,000,000 toman, shown in Mahdieh, “the day before yesterday”. No manufacturer/model in the title.
+- Qarchak: “ماینر 92 100 108 تراهش”, near-new, 55,000,000 toman, shown in Mahdieh; no manufacturer/model in the title.
+- Pakdasht L3+: full listing says normal output 560 MH/s (title says 580 MH/s) and seller claims 600–700 MH/s overclocked; power supply and original fans included, with fan/box optionally separate. Manufacturer family is Scrypt, not Bitcoin SHA-256.
+- Pakdasht S9j: full listing claims overclock up to 16 TH/s, 6 A, and mentions two 48-port switches. BITMAIN's S9j reference specifies 14/14.5 TH/s, 1,320/1,350 W, 3 hashboards and 189 ASIC chips. The seller's 16 TH/s is therefore an overclock claim, not a nominal factory rating. Amperage alone cannot establish power without voltage and other electrical details.
+- Tehran S19 Hydro listing claims 184–198 TH/s, hydro cooling and three-phase power. BITMAIN's **base S19 Hydro** variants are 132–158 TH/s; 184–198 TH/s maps to **S19 Pro+ Hydro** variants. This is a material model-suffix mismatch worth preserving for review, not silently correcting.
+- Tehran M30S++ listing says 100 TH/s and 106 TH/s variants. MicroBT's official shop page identifies an M30S++ 108 TH/s, 3,224 W SKU; the 100/106 variants need exact SKU verification.
+- Varamin: two service-market ads describe miner installation/farm preparation, dedicated electrical wiring, silent boxes, hot-air exhaust/cooling, buying/selling and hashboard/PSU repair. These are service ecosystem signals only—not proof of operating devices.
 - Other earlier observed local leads: Varamin “Miner m50s” (500,000 toman; anomalously low/placeholder-like), Pakdasht M50? / S9j / L3+, and Damavand Z15. Most current direct page fetches returned Divar's retry/error screen; do not treat those pages as a successful refresh. Historical observed results are explicitly retained as observations, not live verification.
 - Tehran examples provide useful model claims: M50S++ 160 TH/s, M50S 130 TH/s, M30S++ 108 TH/s, M31+ 82 TH/s, M32 68/70 TH/s, and S19 variants. Exact ad pages were not individually verified in this pass; the search-page URL is retained.
 - Model/algorithm separation matters: Whatsminer M-series and Antminer S-series are SHA-256 families; L3+ is Scrypt; Z15 is Equihash. Do not mix their hashrates or treat all as Bitcoin miners.
@@ -17,6 +22,8 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 ## Reference comparisons
 - BITMAIN S19 official specifications include several variants from 82 to 95 TH/s, around 2.829–3.250 kW, and RJ45 Ethernet.
 - BITMAIN S21 base official specification: SHA-256, 200 TH/s, 3.5 kW, 17.5 J/TH, RJ45 Ethernet.
+- BITMAIN S9j official specification: 14/14.5 TH/s, 1,320/1,350 W, 3 hashboards and 189 chips.
+- BITMAIN base S19 Hydro official variants: 132, 138.5, 145, 151.3 and 158 TH/s; Pro+ Hydro variants: 170, 177, 184, 191 and 198 TH/s.
 - Braiins supported-model catalog lists Whatsminer M50S variants at 126/128 TH/s and M50S++ variants up to 160 TH/s. Thus an ad claiming M50S 130 TH/s is a mismatch to the listed standard variants; do not automatically label it false.
 - Braiins reference lists M30S++ variants including 108 TH/s and M61 variants 202–206 TH/s. A listing claiming M61 182 TH/s needs clarification rather than normalization.
 
@@ -31,6 +38,10 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 ## Source URLs
 - BITMAIN S19: https://support.bitmain.com/hc/en-us/articles/900000253583-S19-Specifications
 - BITMAIN S21: https://support.bitmain.com/hc/en-us/articles/23794895251609-S21-Specification
+- BITMAIN S9j: https://support.bitmain.com/hc/en-us/articles/360020079754-S9j-Specifications
+- BITMAIN S19 Hydro: https://support.bitmain.com/hc/en-us/articles/8240690910233-S19-Hydro-Specifications
+- BITMAIN S19 Pro+ Hydro: https://support.bitmain.com/hc/en-us/articles/8240119889305-S19-Pro-Hyd-Specifications
+- MicroBT M30S++ official shop SKU: https://shop.whatsminer.com/products/details/52?skuId=107
 - Braiins supported models (133 models / 337 variants; page says updated 2026-10-21): https://academy.braiins.com/braiins-manager/supported-models
 - MicroBT M50 series announcement: https://whatsminer.com/src/views/news_detail.html?id=252&title=Staying%20Power%20in%202XJ/T%20Era%20%7C%20MicroBT%20released%20WhatsMiner%20M50%20Series
 - Divar Qarchak search: https://divar.ir/s/qarchak?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
