@@ -78,6 +78,43 @@ async function ensureSchema(client) {
     ON CONFLICT (source_key) DO UPDATE SET
       source_name=EXCLUDED.source_name, source_url=EXCLUDED.source_url, evidence_scope=EXCLUDED.evidence_scope;
   `);
+
+  // Persist the configured counties, towns, and village-coverage targets.
+  for (const county of GEOGRAPHIC_SCOPE.counties) {
+    await client.query(
+      `INSERT INTO radar_geographic_scope
+        (scope_id, province, county, locality, locality_type, boundary_status, metadata)
+       VALUES ($1,$2,$3,$4,'county','configured_admin_scope',$5::jsonb)
+       ON CONFLICT (scope_id, county, locality) DO UPDATE SET
+         province=EXCLUDED.province, boundary_status=EXCLUDED.boundary_status,
+         metadata=EXCLUDED.metadata, updated_at=NOW()`,
+      [GEOGRAPHIC_SCOPE.id, GEOGRAPHIC_SCOPE.province, county.name, county.name,
+       JSON.stringify({ scopeLabel: GEOGRAPHIC_SCOPE.label })]
+    );
+    for (const town of county.towns) {
+      await client.query(
+        `INSERT INTO radar_geographic_scope
+          (scope_id, province, county, locality, locality_type, boundary_status, metadata)
+         VALUES ($1,$2,$3,$4,'city','configured_city_list',$5::jsonb)
+         ON CONFLICT (scope_id, county, locality) DO UPDATE SET
+           province=EXCLUDED.province, boundary_status=EXCLUDED.boundary_status,
+           metadata=EXCLUDED.metadata, updated_at=NOW()`,
+        [GEOGRAPHIC_SCOPE.id, GEOGRAPHIC_SCOPE.province, county.name, town,
+         JSON.stringify({ scopeLabel: GEOGRAPHIC_SCOPE.label })]
+      );
+    }
+    await client.query(
+      `INSERT INTO radar_geographic_scope
+        (scope_id, province, county, locality, locality_type, boundary_status, metadata)
+       VALUES ($1,$2,$3,$4,'all_villages',$5,$6::jsonb)
+       ON CONFLICT (scope_id, county, locality) DO UPDATE SET
+         province=EXCLUDED.province, boundary_status=EXCLUDED.boundary_status,
+         metadata=EXCLUDED.metadata, updated_at=NOW()`,
+      [GEOGRAPHIC_SCOPE.id, GEOGRAPHIC_SCOPE.province, county.name, 'تمام روستاها و آبادی‌های تابعه',
+       GEOGRAPHIC_SCOPE.villageBoundaryStatus,
+       JSON.stringify({ includeAllVillages: true, scopeLabel: GEOGRAPHIC_SCOPE.label })]
+    );
+  }
 }
 
 
