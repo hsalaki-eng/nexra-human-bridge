@@ -1,4 +1,4 @@
-import { hashIngestToken, tokenMatches } from "./telemetry-auth.js";
+import { tokenMatches } from "./telemetry-auth.js";
 import { createServer } from "node:http";
 import pg from "pg";
 import { persistAuthorizedFlowBatch } from "./authorized-telemetry-ingest.js";
