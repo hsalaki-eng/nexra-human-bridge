@@ -67,7 +67,11 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
   if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) {
     throw new Error("classifierConfidence must be between 0 and 1");
   }
-  const repeatedSessions = Number(flow.repeatedSessionCount || 0) >= 2;
+  const repeatedSessionCount = Number(flow.repeatedSessionCount || 0);
+  if (!Number.isInteger(repeatedSessionCount) || repeatedSessionCount < 0) {
+    throw new Error("repeatedSessionCount must be a non-negative integer");
+  }
+  const repeatedSessions = repeatedSessionCount >= 2;
   const acceptedShares = Number(flow.acceptedShareCount || 0);
   if (!Number.isInteger(acceptedShares) || acceptedShares < 0) {
     throw new Error("acceptedShareCount must be a non-negative integer");
@@ -117,7 +121,7 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     transport: flow.transport,
     protocolSignature,
     classifierConfidence: confidence,
-    repeatedSessionCount: Number(flow.repeatedSessionCount || 0),
+    repeatedSessionCount,
     acceptedShareCount: acceptedShares,
     subscriberRefHash: subscriberMapping ? String(flow.subscriberMapping.referenceHash || "") || null : null,
     deviceRefHash: deviceMapping ? String(flow.deviceMapping.referenceHash || "") || null : null,
