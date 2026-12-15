@@ -35,6 +35,26 @@ The DNS Inspector returned no AAAA records for the six non-PECPool domains in th
 | 130.193.56.79 | EMCD gate endpoint | AS200350 | 130.193.32.0/19 |
 | 176.65.243.251–254 | PECPool IR/Asia/TLS endpoint family | AS43754 | 176.65.243.0/24 |
 
+
+## BGP route-visibility cross-check (RIPE RIS)
+
+RIPEstat `routing-status` returned a last-seen origin and RIS visibility at query time 2026-12-15 16:00 UTC:
+
+| Prefix | Last-seen origin | RIS peers seeing | Route objects |
+|---|---:|---:|---|
+| 176.65.243.0/24 (PECPool) | AS43754 | 322/323 | RADB, RIPE |
+| 109.73.195.0/24 (TrustPool) | AS9123 | 323/323 | RIPE |
+| 142.132.128.0/17 (Kryptex) | AS24940 | 322/323 | RIPE |
+| 57.129.0.0/17 (Kryptex) | AS16276 | 323/323 | RIPE |
+| 44.192.0.0/11 (OCEAN current DNS IP) | AS14618 | 323/323 | RADB |
+| 34.116.0.0/14 (Luxor global IP) | AS396982 | 322/323 | RADB |
+
+RIPEstat notes that routes with visibility below 10 full-feed peers are excluded. The PECPool /24 is visible to 322 of 323 RIS peers, with a less-specific 176.65.240.0/22 also originated by AS43754. TrustPool's 109.73.195.0/24 is visible to all 323 peers. These are strong observations that the endpoint prefixes are globally announced by the mapped ASNs; they still locate only network infrastructure.
+
+For OCEAN, the 44.192.0.0/11 route has origin AS14618 while a less-specific 44.192.0.0/10 is originated by AS16509. Keep the more-specific route and its origin as the relevant BGP observation; do not collapse it to the less-specific route.
+
+For Luxor, the prefix 34.116.0.0/14 was first seen with origin AS15169 in 2018 and last seen with AS396982 on 2026-12-15 16:00 UTC. RIPEstat also lists more-specific routes inside the aggregate, mostly AS396982. This supports a current origin-AS attribution, while the history shows why timestamped BGP provenance matters.
+
 ## Interpretation
 
 1. TrustPool and Kryptex each returned two A records spanning two origin ASNs. This is a concrete multi-network DNS footprint. The second IP in each RRset has not yet been independently protocol-tested in this observation; DNS resolution alone does not establish that each address is a working Stratum backend.
