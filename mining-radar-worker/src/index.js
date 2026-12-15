@@ -117,6 +117,22 @@ async function ensureSchema(client) {
     );
     ALTER TABLE radar_authorized_telemetry_sources
       ADD COLUMN IF NOT EXISTS ingest_token_hash TEXT;
+    CREATE TABLE IF NOT EXISTS radar_authorized_locations (
+      location_ref TEXT PRIMARY KEY,
+      county TEXT NOT NULL CHECK (county IN
+        ('ورامین','پاکدشت','پیشوا','قرچک','دماوند','فیروزکوه')),
+      locality TEXT,
+      latitude DOUBLE PRECISION NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+      longitude DOUBLE PRECISION NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+      precision TEXT NOT NULL CHECK (precision IN ('site','building','settlement','county')),
+      authorization_reference TEXT NOT NULL,
+      verified BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK (length(trim(authorization_reference)) > 0)
+    );
+    CREATE INDEX IF NOT EXISTS radar_authorized_locations_county_idx
+      ON radar_authorized_locations(county, verified);
     CREATE TABLE IF NOT EXISTS radar_authorized_flow_evidence (
       id BIGSERIAL PRIMARY KEY,
       source_id TEXT NOT NULL REFERENCES radar_authorized_telemetry_sources(source_id),
