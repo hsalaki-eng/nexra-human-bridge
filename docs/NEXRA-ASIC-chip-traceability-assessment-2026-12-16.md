@@ -9,6 +9,23 @@ A Bitmain BM13xx ASIC exposes a chip-family identifier through its local chip-di
 
 Physical traceability is possible only where a unique board/device identifier (serial, QR, manufacturing lot, or asset tag) has been recorded in a trusted inventory and later observed through an authorized inspection or owner-provided telemetry. A PCB family/part code (e.g. BHB family) identifies a board design/revision, not an individual board.
 
+## Critical clarification: the ASIC chip itself is not an Internet endpoint
+
+In a conventional Antminer architecture, the Ethernet/RJ45 interface and IP stack are on the control board. The control board obtains network configuration, communicates with the pool, and distributes work to the hashboards over internal board-level links. ASIC chips perform hashing; they do not each receive a public IP address or independently establish Internet sessions.
+
+Evidence:
+- BITMAIN S21 User Guide, server components/controller panel: Ethernet connector is part of the controller panel, separate from hashboards: https://assets-product.bitmain.com.cn/shop-product-s3/firmware/c17a60d7-51c8-41a3-8365-b7e5d1506caa/2025/04/10/14/S21%20User%20Guide-V1.2.5.pdf
+- U.S. Customs ruling describing Antminer S9: one RJ45 Ethernet port on the controller board, hashboards populated with ASICs and connected to controller by ribbon cable; miner communicates with pool: https://www.customsmobile.com/rulings/docview?doc_id=HQ+H309938
+- BITMAIN support: Antminers connect via Ethernet cable: https://support.bitmain.com/hc/en-us/articles/360001836994-Do-s-and-Don-ts-of-a-New-ANTMINER
+- Technical control-board description: network and pool connection are handled by control board, which communicates with hashboards: https://pcpraha.cz/en/blogs/mining-wiki/ridici-deska-control-board
+
+Consequences for NEXRA:
+1. There is no meaningful public-IP-to-ASIC-chip lookup. A miner's network flow belongs to the controller/device network interface, not to each ASIC die.
+2. Finding a publicly reachable IP, Stratum connection, or control-board web interface does not identify a chip family by itself.
+3. A public Stratum endpoint is normally the pool server side, not a list of clients. A successful subscribe handshake proves the server speaks Stratum, not that any particular ASIC is connected.
+4. To identify a chip family, NEXRA needs authorized device telemetry or physical inspection. To identify a physical location, it needs an independently authorized observation tying the whole miner to that location.
+5. The same control board may manage multiple hashboards and many ASICs; device-level telemetry is the appropriate unit of analysis.
+
 ## Evidence reviewed
 
 1. Open-source BM13xx reference documents CHIP_ID and related chip-local registers:
