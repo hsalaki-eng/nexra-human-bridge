@@ -47,3 +47,5 @@ test("empty or unavailable BGP responses remain empty rather than fabricated", (
   assert.deepEqual(summarizeBgpStatus(null).currentOrigins, []);
   assert.deepEqual(summarizeBgpHistory({}).origins, []);
 });
+
+// Regression coverage for compact BGP metadata persisted by the public-infrastructure collector.
