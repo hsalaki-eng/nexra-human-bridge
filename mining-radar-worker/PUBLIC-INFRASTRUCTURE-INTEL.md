@@ -137,3 +137,13 @@ References:
 - Shodan API: https://developer.shodan.io/api
 
 These sources index public internet-facing infrastructure; they do not identify subscribers behind NAT/CGNAT and cannot alone verify a local miner.
+
+
+## Request deduplication and RIPEstat client identification
+
+The collector now shares in-flight and completed enrichment requests within each hourly collection run:
+- Repeated appearances of the same public IP reuse one network-info, RDAP and routing-status enrichment result.
+- Different IPs announced under the same prefix reuse one 365-day routing-history request for that prefix.
+- RIPEstat requests include the project identifier `sourceapp=nexra_mining_radar` for source identification.
+
+This is an in-memory, per-run optimization; it does not cache results across hourly runs or suppress fresh hourly observations. The RIPEstat routing-history API documents the resource as a prefix/IP/ASN and describes `max_rows` as a soft limit, so the stored summary retains warnings and should not be interpreted as a complete route-event ledger. See the [official Routing History documentation](https://m.stat.ripe.net/docs/data-api/api-endpoints/routing-history.html) and [RIPEstat Data API overview](https://stat.ripe.net/docs/data-api/ripestat-data-api).
