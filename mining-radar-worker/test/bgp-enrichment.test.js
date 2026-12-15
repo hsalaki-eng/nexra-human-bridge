@@ -5,6 +5,8 @@ import {
   summarizeBgpHistory,
   createPublicIntelCache,
   memoizePublicIntelRequest,
+  buildInfrastructureSnapshot,
+  diffInfrastructureSnapshots,
 } from "../src/public-infrastructure-intel.js";
 
 test("BGP status summary keeps first/last origin and visibility", () => {
@@ -79,4 +81,53 @@ test("public intelligence cache shares in-flight requests for repeated IPs and p
   assert.strictEqual(historyA, historyB);
   assert.deepEqual(await historyA, { origin: "AS64500" });
   assert.equal(calls, 2);
+});
+
+
+test("infrastructure snapshots detect meaningful DNS, address-role and BGP changes", () => {
+  const baseObservation = {
+    hostname: "pool.example.net",
+    provider: "Example Pool",
+    role: "public_stratum_pool",
+    dns: { A: [{ name: "pool.example.net.", data: "203.0.113.10", ttl: 300 }], AAAA: [] },
+    publicAddresses: [{
+      ip: "203.0.113.10",
+      addressRole: "pool_endpoint_address_unverified",
+      routing: { prefix: "203.0.113.0/24", asns: [64500], holder: "Example Hosting" },
+    }],
+  };
+  const first = buildInfrastructureSnapshot(baseObservation);
+  assert.deepEqual(diffInfrastructureSnapshots(null, first), [
+    { eventType: "baseline_created", changedFields: ["initial_snapshot"] },
+  ]);
+  const ttlOnlyChange = buildInfrastructureSnapshot({
+    ...baseObservation,
+    dns: { A: [{ name: "pool.example.net.", data: "203.0.113.10", ttl: 60 }], AAAA: [] },
+  });
+  assert.deepEqual(diffInfrastructureSnapshots(first, ttlOnlyChange), []);
+
+  const changed = buildInfrastructureSnapshot({
+    ...baseObservation,
+    dns: { A: [{ name: "pool.example.net.", data: "203.0.113.11", ttl: 300 }], AAAA: [] },
+    publicAddresses: [{
+      ip: "203.0.113.11",
+      addressRole: "cdn_or_proxy_edge",
+      routing: { prefix: "203.0.113.0/24", asns: [64501], holder: "New Edge Network" },
+    }],
+  });
+  const events = diffInfrastructureSnapshots(first, changed);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].eventType, "infrastructure_snapshot_changed");
+  assert.deepEqual(events[0].changedFields, ["dnsRecords", "addresses"]);
+});
+
+test("identical infrastructure snapshots do not create repeated events", () => {
+  const snapshot = buildInfrastructureSnapshot({
+    hostname: "stratum.example.net",
+    provider: "Example",
+    role: "public_stratum_pool",
+    dns: { A: [], AAAA: [] },
+    publicAddresses: [],
+  });
+  assert.deepEqual(diffInfrastructureSnapshots(snapshot, snapshot), []);
 });
