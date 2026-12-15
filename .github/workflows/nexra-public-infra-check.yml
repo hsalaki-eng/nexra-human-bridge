@@ -6,6 +6,8 @@ on:
       - research/public-infrastructure-intel
     paths:
       - "mining-radar-worker/src/**"
+      - "mining-radar-worker/test/**"
+      - "mining-radar-worker/package.json"
       - ".github/workflows/nexra-public-infra-check.yml"
   pull_request:
     paths:
