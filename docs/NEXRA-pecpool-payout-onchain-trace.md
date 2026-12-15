@@ -171,3 +171,73 @@ Every row must carry `evidence_scope='Pool-level'` or `'Public-on-chain'` and `m
 - TRM Labs research on Nobitex and mining-linked wallets: https://www.trmlabs.com/resources/blog/understanding-nobitex-irans-largest-crypto-exchange
 - Chainalysis 2022 Crypto Crime Report: https://www.chainalysis.com/blog/iran-crypto-sanctions-evasion-2022/
 - CoinGlass miner-to-exchange flow data: https://www.coinglass.com/pro/onchain/bitcoin-miner-exchange-inflows-by-pool
+
+
+## Public Stratum endpoint DNS and network observations — 2026-12-15
+
+Provider-published endpoint sources:
+- ViaBTC BTC: `btc.viabtc.io:3333/443`; Smart Mining: `bitcoin.viabtc.io:3333/443`. Official guide: https://support.viabtc.com/hc/en-us/articles/7207401012879-BTC-Mining
+- AntPool BTC: `ss.antpool.com:3333/443/25`. Official help article: https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial
+- Braiins: `stratum.braiins.com:3333/443`. Official monitoring/API guide: https://academy.braiins.com/braiins-pool/monitoring
+- F2Pool: `btc.f2pool.com`; regional aliases must be checked against the provider's currently published account/help documentation before being treated as authoritative.
+- OCEAN: `mine.ocean.xyz:3334`. Official setup guide: https://ocean.xyz/getstarted
+- Luxor BTC: `btc-tls.global.luxor.tech:443` (TLS) and `btc.global.luxor.tech:700`; transfer endpoint `btc.transfer.luxor.tech:700`. Official guide: https://docs.luxor.tech/platform/mining/getting-started
+- EMCD BTC: `gate.emcd.network:3333` (Russia), `eu.emcd.network:3333` (Europe), `kz.emcd.network:3333` (Kazakhstan), `cn.emcd.network:3333` (China), `us.emcd.network:3333` (America). Official guide: https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-bitcoin-btc
+
+Google Public DNS A-record observations:
+| Provider endpoint | DNS answer / chain | Interpretation |
+|---|---|---|
+| `btc.viabtc.io` | CNAME to AWS Global Accelerator; A: `3.33.166.177`, `15.197.215.146` | Accelerator front door; not a verified backend host |
+| `bitcoin.viabtc.io` | CNAME to AWS Global Accelerator; A: `3.33.166.177`, `15.197.215.146` | Same accelerator addresses in this observation |
+| `ss.antpool.com` | CNAME chain to `*.pacloudflare.com`; A: `172.65.195.40` | Cloudflare edge; do not treat as AntPool origin |
+| `stratum.braiins.com` | A: `172.65.65.63` | Cloudflare address range; edge/front door, not verified origin |
+| `btc.f2pool.com` | CNAME chain through `btc.sr.f2pool.com`, `btc.geo.f2pool.com.cdn.cloudflare.net`; A: `172.65.196.131` | Cloudflare edge; regional routing is not exposed by this A record |
+| `mine.ocean.xyz` | A: `20.157.66.196` | Direct A answer at observation time; network attribution below |
+| `btc-tls.global.luxor.tech` | A: `34.36.110.93` | Google Cloud address range likely; IP alone does not establish backend placement |
+| `btc.global.luxor.tech` | A: `34.117.46.215` | Google Cloud address range likely; IP alone does not establish backend placement |
+| `btc.transfer.luxor.tech` | A: `136.81.72.101` | Requires independent routing/RDAP validation; do not infer service geography from the address alone |
+| `gate.emcd.network` | CNAME to `gate.emcd.io`; 12 A records | Multi-address endpoint; geolocate individual addresses only as coarse hosting-network estimates |
+| `eu.emcd.network` | CNAME to `eu.emcd.io`, then Cloudflare; A: `172.65.193.243` | Cloudflare edge; not verified backend |
+| `kz.emcd.network` | CNAME to `kz.emcd.io`, then `gate.emcd.io`; resolves to same 12-address set | DNS alias currently converges on gate address pool |
+| `cn.emcd.network` | CNAME to `cn.emcd.io`, then Cloudflare; A: `172.65.181.26` | Cloudflare edge; not verified backend |
+| `us.emcd.network` | CNAME to `us.emcd.io`, then Cloudflare; A: `172.65.170.54` | Cloudflare edge; not verified backend |
+
+Important: Cloudflare and AWS Global Accelerator addresses are service front doors, often anycast or regionally routed. Their GeoIP/ASN must not be used as the physical location of a mining pool backend. Likewise, a DNS A record is evidence of current name resolution, not proof that the IP hosts the actual Stratum process.
+
+### Selected network/GeoIP checks
+
+The IP intelligence lookup returned these network-level estimates:
+| IP | ASN / network | Estimated location | Confidence boundary |
+|---|---|---|---|
+| `79.141.78.18` | AS61976, JSC Selectel, hosting | Novosibirsk, Russia | IP geolocation estimate for a public endpoint address |
+| `185.161.64.44` | AS50340, JSC Selectel, hosting | Moscow, Russia | Same |
+| `185.161.64.42` | AS50340, JSC Selectel, hosting | Moscow, Russia | Same |
+| `91.210.170.31` | AS9123, JSC TimeWeb, hosting | Saint Petersburg, Russia | Same |
+| `20.157.66.196` | AS8069, Microsoft, hosting | Boydton, Virginia, USA | Same |
+
+These five addresses were selected from the EMCD `gate.emcd.io` multi-A record set (first four) and OCEAN's published Stratum endpoint (last). The gate endpoint's DNS response contained 12 A records total; only a subset was geolocated. This demonstrates that one provider-designated regional endpoint can be backed by multiple hosting networks and addresses. It does **not** show where any pool customer or mining device is located.
+
+### New infrastructure insight
+
+A naïve hostname-to-IP-to-city pipeline would be materially wrong for several major pools because DNS resolves to Cloudflare or AWS Global Accelerator front doors. NEXRA's schema should distinguish:
+- `provider_hostname`
+- `provider_region_label` (provider's own label, e.g. EMCD "Russia" or "Europe")
+- `dns_rrset` and `cname_chain`
+- `edge_provider` (Cloudflare, AWS Global Accelerator, etc.)
+- `edge_ip`
+- `origin_ip` (null unless independently established through public authoritative evidence)
+- `asn`, `rdap_org`, `geoip_estimate`
+- `observed_at`, `ttl`, `resolver`, `evidence_source`
+- `backend_location_confidence` and `limitations`
+
+Never copy an edge IP's city into the provider's server location. Never resolve hidden origins by bypassing provider controls. For NEXRA's purpose, the provider's explicit endpoint region label and the public DNS edge are separate facts.
+
+## Source links added
+- ViaBTC official BTC setup: https://support.viabtc.com/hc/en-us/articles/7207401012879-BTC-Mining
+- AntPool official BTC/BCH setup: https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial
+- Braiins Pool monitoring and API: https://academy.braiins.com/braiins-pool/monitoring
+- OCEAN setup: https://ocean.xyz/getstarted
+- Luxor BTC setup: https://docs.luxor.tech/platform/mining/getting-started
+- EMCD BTC setup: https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-bitcoin-btc
+- Google Public DNS: https://dns.google/resolve
+- IP network intelligence lookups recorded above (checked 2026-12-15 UTC).
