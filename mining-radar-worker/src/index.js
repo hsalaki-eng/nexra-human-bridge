@@ -100,6 +100,60 @@ async function ensureSchema(client) {
       ON radar_public_infrastructure_events(observed_at DESC);
     CREATE INDEX IF NOT EXISTS radar_public_infra_events_host_idx
       ON radar_public_infrastructure_events(hostname, observed_at DESC);
+    CREATE TABLE IF NOT EXISTS radar_authorized_telemetry_sources (
+      source_id TEXT PRIMARY KEY,
+      source_type TEXT NOT NULL CHECK (source_type IN
+        ('netflow_v5','netflow_v9','ipfix','endpoint_agent','dhcp_radius_nat_mapping')),
+      operator_label TEXT NOT NULL,
+      authorization_reference TEXT NOT NULL,
+      authorization_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      enabled BOOLEAN NOT NULL DEFAULT FALSE,
+      last_seen_at TIMESTAMPTZ,
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK (length(trim(authorization_reference)) > 0)
+    );
+    CREATE TABLE IF NOT EXISTS radar_authorized_flow_evidence (
+      id BIGSERIAL PRIMARY KEY,
+      source_id TEXT NOT NULL REFERENCES radar_authorized_telemetry_sources(source_id),
+      flow_id TEXT NOT NULL,
+      observed_start_at TIMESTAMPTZ NOT NULL,
+      observed_end_at TIMESTAMPTZ NOT NULL,
+      client_ip INET NOT NULL,
+      destination_ip INET NOT NULL,
+      destination_port INTEGER CHECK (destination_port BETWEEN 1 AND 65535),
+      transport TEXT NOT NULL CHECK (transport IN ('tcp','udp')),
+      protocol_signature TEXT,
+      classifier_confidence NUMERIC(4,3) NOT NULL DEFAULT 0
+        CHECK (classifier_confidence BETWEEN 0 AND 1),
+      repeated_session_count INTEGER NOT NULL DEFAULT 0 CHECK (repeated_session_count >= 0),
+      accepted_share_count INTEGER NOT NULL DEFAULT 0 CHECK (accepted_share_count >= 0),
+      subscriber_ref_hash TEXT,
+      device_ref_hash TEXT,
+      location_ref TEXT,
+      mapping_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      classification TEXT NOT NULL CHECK (classification IN
+        ('not_established','excluded_infrastructure','miner_candidate','verified_local_miner')),
+      score SMALLINT NOT NULL CHECK (score BETWEEN 0 AND 100),
+      score_reasons JSONB NOT NULL DEFAULT '[]'::jsonb,
+      evidence_metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      authorization_reference TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 days'),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (source_id, flow_id),
+      CHECK (observed_end_at >= observed_start_at),
+      CHECK (length(trim(authorization_reference)) > 0),
+      CHECK (classification <> 'verified_local_miner' OR
+        (mapping_verified AND subscriber_ref_hash IS NOT NULL AND
+         device_ref_hash IS NOT NULL AND location_ref IS NOT NULL))
+    );
+    CREATE INDEX IF NOT EXISTS radar_authorized_flow_time_idx
+      ON radar_authorized_flow_evidence(observed_start_at DESC);
+    CREATE INDEX IF NOT EXISTS radar_authorized_flow_class_idx
+      ON radar_authorized_flow_evidence(classification, observed_start_at DESC);
+    CREATE INDEX IF NOT EXISTS radar_authorized_flow_expiry_idx
+      ON radar_authorized_flow_evidence(expires_at);
     CREATE TABLE IF NOT EXISTS radar_collection_runs (
       id BIGSERIAL PRIMARY KEY,
       started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -445,6 +499,7 @@ async function main() {
   const details = [];
   try {
     await ensureSchema(client);
+    await client.query("DELETE FROM radar_authorized_flow_evidence WHERE expires_at < NOW()");
     const started = await client.query(
       "INSERT INTO radar_collection_runs(status) VALUES ('running') RETURNING id"
     );
