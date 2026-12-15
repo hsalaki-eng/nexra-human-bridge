@@ -213,6 +213,7 @@ export function buildInfrastructureSnapshot(observation) {
     addressRole: address.addressRole || null,
     prefix: address.routing?.prefix || null,
     asns: (address.routing?.asns || []).map(String).sort(),
+    bgpOrigins: (address.bgp?.status?.currentOrigins || []).map(String).sort(),
     holder: address.routing?.holder || null,
   })).sort((a, b) => String(a.ip).localeCompare(String(b.ip)));
 
