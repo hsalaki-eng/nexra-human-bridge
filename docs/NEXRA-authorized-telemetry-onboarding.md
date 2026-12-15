@@ -110,6 +110,10 @@ A port number, known pool IP, ASN, RDAP record, GeoIP result, or public DNS reco
 
 A `202` response means records were accepted, not that a miner was confirmed.
 
+## MotherDuck ownership requirement
+
+MotherDuck uses a single-writer ownership model: a read/write token does not let a service account write to a database owned by a different user. The NEXRA analytics target must be created while authenticated as or impersonating the `nexra_radar_sync` service account. Use the dedicated database name `nexra_analytics`. Do not point the ETL token at a human-owned database or assume that a read-only share grants write access.
+
 ## Data handling
 
 - Raw flow IPs, stable flow IDs, pseudonymous subscriber/device references, location references, and authorization references remain in the operational PostgreSQL database for controlled correlation and audit.
