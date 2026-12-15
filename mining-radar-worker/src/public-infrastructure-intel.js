@@ -199,6 +199,44 @@ export function summarizeBgpHistory(payload) {
   };
 }
 
+export function buildInfrastructureSnapshot(observation) {
+  const dnsRecords = ["A", "AAAA"].flatMap((type) =>
+    (observation?.dns?.[type] || []).map((record) => ({
+      type,
+      name: String(record.name || "").toLowerCase(),
+      data: String(record.data || "").toLowerCase(),
+      ttl: Number.isFinite(Number(record.ttl)) ? Number(record.ttl) : null,
+    }))
+  ).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+
+  const addresses = (observation?.publicAddresses || []).map((address) => ({
+    ip: address.ip,
+    addressRole: address.addressRole || null,
+    prefix: address.routing?.prefix || null,
+    asns: (address.routing?.asns || []).map(String).sort(),
+    holder: address.routing?.holder || null,
+  })).sort((a, b) => String(a.ip).localeCompare(String(b.ip)));
+
+  return {
+    hostname: String(observation?.hostname || "").toLowerCase(),
+    provider: observation?.provider || null,
+    serviceRole: observation?.role || null,
+    dnsRecords,
+    addresses,
+  };
+}
+
+export function diffInfrastructureSnapshots(previous, current) {
+  if (!previous) return [{ eventType: "baseline_created", changedFields: ["initial_snapshot"] }];
+  const fields = ["provider", "serviceRole", "dnsRecords", "addresses"];
+  const changedFields = fields.filter((field) =>
+    JSON.stringify(previous[field] ?? null) !== JSON.stringify(current[field] ?? null)
+  );
+  return changedFields.length
+    ? [{ eventType: "infrastructure_snapshot_changed", changedFields }]
+    : [];
+}
+
 async function enrichIp(ip, caches) {
   return memoizePublicIntelRequest(caches.ip, ip, async () => {
   const [routing, registration] = await Promise.allSettled([
