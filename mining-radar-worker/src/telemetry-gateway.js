@@ -2,6 +2,7 @@ import { tokenMatches } from "./telemetry-auth.js";
 import { createServer } from "node:http";
 import pg from "pg";
 import { persistAuthorizedFlowBatch } from "./authorized-telemetry-ingest.js";
+import { ensureAsicTelemetrySchema, persistAsicTelemetryBatch } from "./asic-telemetry-ingest.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -74,7 +75,7 @@ async function handle(request, response) {
     }
   }
 
-  if (url.pathname !== "/v1/telemetry/flows") return send(response, 404, { error: "Not found" });
+  if (!["/v1/telemetry/flows", "/v1/telemetry/devices"].includes(url.pathname)) return send(response, 404, { error: "Not found" });
   if (request.method !== "POST") return send(response, 405, { error: "Method not allowed" });
   if (!String(request.headers["content-type"] || "").toLowerCase().startsWith("application/json")) {
     return send(response, 415, { error: "Content-Type must be application/json" });
@@ -93,8 +94,11 @@ async function handle(request, response) {
   const authorization = request.headers.authorization || "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!sourceId || !match) return send(response, 401, { error: "Source ID and bearer token are required" });
-  if (!Array.isArray(body.flows) || body.flows.length < 1 || body.flows.length > 1000) {
+  if (url.pathname === "/v1/telemetry/flows" && (!Array.isArray(body.flows) || body.flows.length < 1 || body.flows.length > 1000)) {
     return send(response, 400, { error: "flows must contain between 1 and 1000 records" });
+  }
+  if (url.pathname === "/v1/telemetry/devices" && (!Array.isArray(body.observations) || body.observations.length < 1 || body.observations.length > 100)) {
+    return send(response, 400, { error: "observations must contain between 1 and 100 records" });
   }
   const client = await pool.connect();
   try {
@@ -112,13 +116,16 @@ async function handle(request, response) {
 
     await client.query("BEGIN");
     try {
-      const result = await persistAuthorizedFlowBatch(client, {
+      const source = {
         sourceId: row.source_id,
         sourceType: row.source_type,
         enabled: row.enabled,
         authorizationVerified: row.authorization_verified,
         authorizationReference: row.authorization_reference,
-      }, body.flows);
+      };
+      const result = url.pathname === "/v1/telemetry/devices"
+        ? await persistAsicTelemetryBatch(client, source, body.observations)
+        : await persistAuthorizedFlowBatch(client, source, body.flows);
       await client.query(
         "UPDATE radar_authorized_telemetry_sources SET last_seen_at = NOW(), updated_at = NOW() WHERE source_id = $1",
         [sourceId],
@@ -145,8 +152,13 @@ const server = createServer((request, response) => {
   });
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(JSON.stringify({ service: "nexra-authorized-telemetry-gateway", port: PORT }));
+ensureAsicTelemetrySchema(pool).then(() => {
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(JSON.stringify({ service: "nexra-authorized-telemetry-gateway", port: PORT, deviceTelemetry: true }));
+  });
+}).catch((error) => {
+  console.error("Device telemetry schema initialization failed:", String(error?.message || error).slice(0, 200));
+  process.exit(1);
 });
 
 async function shutdown() {
