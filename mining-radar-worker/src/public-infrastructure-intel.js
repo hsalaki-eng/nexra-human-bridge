@@ -40,22 +40,9 @@ export const PUBLIC_INFRASTRUCTURE_SEEDS = [
     evidenceNote: "Official ETC connection guide lists this America Stratum endpoint.",
   },
   {
-    hostname: "ir.emcd.io",
-    provider: "EMCD",
-    role: "iran_regional_stratum_pool",
-    regionLabel: "Iran (provider-designated endpoint; physical hosting location unverified)",
-    endpointHints: [
-      { coin: "BTC", protocol: "Stratum", ports: [3333, 443, 3339] },
-      { coin: "LTC/DOGE", protocol: "Stratum", ports: [3434, 21] },
-    ],
-    evidenceUrl: "https://t.me/s/EMCDnewspersian?before=263",
-    evidenceNote: "EMCD Persian public channel lists ir.emcd.io for BTC and LTC/DOGE Stratum connections; provider-designated Iran endpoint, not evidence of miner location.",
-  },
-  {
     hostname: "gate.emcd.io",
     provider: "EMCD",
-    role: "iran_regional_stratum_failover",
-    regionLabel: "Iran-related failover endpoint (physical hosting location unverified)",
+    role: "public_stratum_pool_alternate",
     endpointHints: [
       { coin: "BTC", protocol: "Stratum", ports: [3333, 443, 3339] },
     ],
