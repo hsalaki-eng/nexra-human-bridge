@@ -211,3 +211,10 @@ The gateway expects JSON produced by an authorized exporter/classifier, not raw 
 The gateway does not infer a Stratum session from a port number. A producer may set `protocolSequenceVerified` only when its classifier has actually observed the required protocol sequence. For encrypted sessions, a port/TLS flow alone remains insufficient; an authorized endpoint or pool-side corroboration is needed.
 
 No packet payload, username, wallet address, subscriber name, or street address is part of the ingestion contract. Subscriber and device references are pseudonymous hashes. Exact coordinates are stored only in the private authorized location registry and are not returned by the public read API.
+
+
+### NetFlow feature extraction (research implementation)
+
+`src/mining-flow-features.js` now extracts bidirectional session features from authorized unidirectional NetFlow/IPFIX records: flow duration, directional bytes/packets, byte ratios, mean packet sizes, packet rates, inter-flow timing median and interval variability. It does not inspect packet payloads and explicitly labels output as feature extraction only, not a miner verdict. It is a reusable feature layer for a later validated one-class Stratum classifier; it is not itself a trained XMR-Ray model and must not be presented as one.
+
+The feature selection is informed by the peer-reviewed XMR-Ray research, which demonstrates that Stratum-specific statistical regularities can be reconstructed from NetFlow metadata even under encryption/proxying. Its reported experimental detection rates are paper-specific and must not be assumed for NEXRA or for the Varamin region. NEXRA must collect representative, authorized labelled mining and benign traffic before calibrating thresholds or publishing accuracy claims.
