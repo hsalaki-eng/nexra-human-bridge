@@ -3,6 +3,23 @@
 **Research snapshot:** 2026-12-15  
 **Scope:** Public-source research only. No contact with Iranian companies, agencies, utilities, or operators; no login bypass; no private subscriber/device data; no active probing.
 
+## New finding — permit pipeline distinction and national illegal-site estimate (2026-12-15)
+
+A 1405/09/19 report from Shahrara News, sourced to IRNA and quoting the North Khorasan Director General of Industry, Mine and Trade, states that **285 establishment/activity permits** issued to mining-center applicants in that province since 1404/03 were suspended. The reason given: applicants had obtained initial permits but had not obtained the required operating permits, yet had begun mining. This is a crucial distinction:
+- These 285 were **not 285 operating permits**.
+- They were initial permits / authorizations to prepare infrastructure and equipment.
+- The report says the activity permits were suspended; it does not say 285 licensed operating facilities were closed.
+- This one-province count must not be added to or compared directly with the earlier ~280 nationwide operating-permit estimate.
+
+Source: https://shahraranews.ir/fa/news/465863/تعلیق-مجوز-مراکز-صنعتی-استخراج-رمزارز-آغاز-شد
+
+A 1405/09/20 KhabarOnline report quoting the head of the Electricity Committee of Parliament's Energy Commission estimates **more than 13,000 illegal mining farms nationally**. This is a public official's estimate, not a verified census or geocoded dataset. The same report says a bill to increase penalties had passed the parliament stage but still required Guardian Council approval before becoming law at publication time; do not treat it as enacted law without fresh confirmation.
+Source: https://www.khabaronline.ir/news/2313465/مجلس-استخراج-غیرمجاز-رمزارز-را-پرهزینه-کرد-بیش-از-۱۳-هزار-مزرعه
+
+These reports reinforce the need to model the permit lifecycle explicitly:
+`establishment_permit` → `site_buildout` → `operating_permit` → `current_validity` → `observed_activity`.
+An establishment permit is not authorization to begin mining; a permit record alone is not proof of current operation.
+
 ## New finding — public license lookup and restricted industrial data exchange (2026-12-15)
 
 Iran's Ministry of Economic Affairs and Finance publicly states that the Iran Business Information Bank at https://qr.mojavez.ir/ allows public online verification of a unique license ID by scanning its QR code; if the QR/ID is unavailable, an official may search by business name and city. The same announcement says public verification by unique license identifier is required for license authenticity checks.
@@ -89,6 +106,8 @@ Never expose raw serial/tracking codes in public output; if a lawful public data
 
 ## NEXRA classification rules
 
+- `establishment_permit`: permission to prepare/build and acquire equipment; not permission to mine.
+- `operating_permit`: issued after site completion, inspection and capacity assessment.
 - `licensed_registry_record`: public permit record, if actually found.
 - `illegal_detection_historical`: public seizure/detection report.
 - `pool_activity_aggregate`: pool API stats only.
