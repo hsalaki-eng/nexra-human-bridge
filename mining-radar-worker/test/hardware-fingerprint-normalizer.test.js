@@ -56,3 +56,11 @@ test("S9j overclock claim remains distinct from manufacturer nominal variants",(
  assert.equal(r.claimedModel,"Antminer S9j");
  assert.equal(r.referenceMatchStatus,"mismatch");
 });
+
+test("Equihash KSol/s units are retained without converting them into SHA-256 TH/s",()=>{
+ const r=normalizeHardwareListing({title:"Antminer Z15 420 KSol/s",catalog});
+ assert.equal(r.claimedModel,"Antminer Z15");
+ assert.deepEqual(r.sellerClaimHashrate,[{value:420,unit:"KSol/s"}]);
+ assert.equal(r.algorithm,"Equihash");
+ assert.equal(r.referenceMatchStatus,"unknown");
+});
