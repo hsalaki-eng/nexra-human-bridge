@@ -1,5 +1,5 @@
 name: NEXRA public infrastructure module checks
-# Includes DNS safety guards, public-infrastructure snapshots, and operator registry validation.
+# Includes DNS safety guards, public-infrastructure snapshots, operator registry, and hardware-fingerprint catalog/normalizer validation.
 
 on:
   push:
