@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarizeBgpStatus, summarizeBgpHistory } from "../src/public-infrastructure-intel.js";
+import {
+  summarizeBgpStatus,
+  summarizeBgpHistory,
+  createPublicIntelCache,
+  memoizePublicIntelRequest,
+} from "../src/public-infrastructure-intel.js";
 
 test("BGP status summary keeps first/last origin and visibility", () => {
   const result = summarizeBgpStatus({
@@ -49,3 +54,29 @@ test("empty or unavailable BGP responses remain empty rather than fabricated", (
 });
 
 // Regression coverage for compact BGP metadata persisted by the public-infrastructure collector.
+
+
+test("public intelligence cache shares in-flight requests for repeated IPs and prefixes", async () => {
+  const cache = createPublicIntelCache();
+  let calls = 0;
+  const loader = async () => {
+    calls += 1;
+    await Promise.resolve();
+    return { result: "cached" };
+  };
+  const first = memoizePublicIntelRequest(cache.ip, "203.0.113.10", loader);
+  const second = memoizePublicIntelRequest(cache.ip, "203.0.113.10", loader);
+  assert.strictEqual(first, second);
+  assert.deepEqual(await first, { result: "cached" });
+  assert.equal(calls, 1);
+
+  const historyLoader = async () => {
+    calls += 1;
+    return { origin: "AS64500" };
+  };
+  const historyA = memoizePublicIntelRequest(cache.prefixHistory, "203.0.113.0/24", historyLoader);
+  const historyB = memoizePublicIntelRequest(cache.prefixHistory, "203.0.113.0/24", historyLoader);
+  assert.strictEqual(historyA, historyB);
+  assert.deepEqual(await historyA, { origin: "AS64500" });
+  assert.equal(calls, 2);
+});
