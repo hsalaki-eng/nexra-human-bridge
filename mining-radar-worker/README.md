@@ -30,7 +30,7 @@ Dashboard clients must use the read API, never the operational PostgreSQL connec
 
 ## MotherDuck analytical mirror
 
-An optional MotherDuck mirror is implemented for 13 operational tables. It uses a dedicated service-account read/write token, TLS verification, and a privacy-filtered projection. Raw client/destination IPs, flow IDs, subscriber/device reference hashes, exact coordinates, location/authorization references, token hashes, and raw evidence metadata are excluded from the analytics mirror.
+An optional MotherDuck mirror is implemented for 13 operational tables. It uses a dedicated service-account read/write token, TLS verification, and a privacy-filtered projection. Raw client/destination IPs, flow IDs, subscriber/device reference hashes, precise authorized customer/device coordinates, location/authorization references, token hashes, and raw evidence metadata are excluded from the analytics mirror.
 
 Required Railway variables:
 - `MOTHERDUCK_TOKEN`: secret read/write token for the dedicated NEXRA sync service account.

@@ -13,7 +13,7 @@ function chunks(items, size = 200) {
 }
 
 // [table, source SELECT list, destination INSERT columns, destination DDL].
-// Subscriber/device identifiers, raw client IPs, exact coordinates, ingest-token
+// Subscriber/device identifiers, raw client IPs, precise authorized customer/device coordinates, ingest-token
 // hashes and authorization references remain in operational PostgreSQL only.
 
 

@@ -113,7 +113,7 @@ A `202` response means records were accepted, not that a miner was confirmed.
 ## Data handling
 
 - Raw flow IPs, stable flow IDs, pseudonymous subscriber/device references, location references, and authorization references remain in the operational PostgreSQL database for controlled correlation and audit.
-- MotherDuck receives an analytics projection that excludes raw client/destination IPs, flow IDs, subscriber/device reference hashes, exact coordinates, location references, authorization references, ingest-token hashes, and raw evidence metadata.
+- MotherDuck receives an analytics projection that excludes raw client/destination IPs, flow IDs, subscriber/device reference hashes, precise authorized customer/device coordinates, location references, authorization references, ingest-token hashes, and raw evidence metadata.
 - No packet payload is requested or stored by this ingestion path.
 - Flow evidence expires after 30 days by default. Operators must agree any shorter retention requirement before pilot activation.
 - Disable a source promptly when authorization expires or is withdrawn. Token rotation and deletion requests must be handled through the operator/NEXRA administrative process.
