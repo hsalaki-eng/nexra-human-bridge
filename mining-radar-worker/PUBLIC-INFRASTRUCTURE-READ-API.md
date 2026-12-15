@@ -6,6 +6,7 @@ The Railway read API has a staged, read-only extension for the public infrastruc
 - `/v1/radar/public-infrastructure/events`
 - `/v1/radar/public-infrastructure/snapshots`
 - `/v1/radar/public-infrastructure/observations`
+- `/v1/radar/local-detection/readiness`
 
 ## Response and evidence contract
 
@@ -21,7 +22,7 @@ The collector creates and maintains:
 - `radar_public_infrastructure_snapshots`
 - `radar_public_infrastructure_events`
 
-The snapshots and events tables are created by the research-branch worker migration. The read API extension must not be deployed ahead of that migration, or requests will return HTTP 503 because the tables do not exist yet.
+The snapshots and events tables are created by the research-branch worker migration. The readiness route is static and documents the required authorized telemetry inputs; it does not fabricate detections. The read API extension must not be deployed ahead of that migration, or requests will return HTTP 503 because the tables do not exist yet.
 
 ## Deployment ordering
 
