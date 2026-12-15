@@ -33,3 +33,27 @@ Independent enrichment:
 - RDAP: registered range `158.220.96.0 - 158.220.111.255`, country code `DE`, organization `Contabo GmbH`.
 
 Interpretation: this is a public pool/API host on a Contabo-announced network. The country code and hosting provider describe network registration/hosting context only. They do not prove the physical server location, and they provide no information about where miners connecting to the pool are located.
+
+
+## Expanded seed inventory (research branch)
+
+The DNS inventory now includes 12 operator-documented hostnames across seven providers:
+- Rabid Mining: `pool.rabidmining.com` (public pool API).
+- ZeroPoint Labs: `stratum.zeropointpool.com`.
+- EMCD: `eu.emcd.network`, `us.emcd.network`.
+- Litecoinpool: `eu.litecoinpool.org`, `us.litecoinpool.org`.
+- Luxor: `btc-tls.global.luxor.tech`, `ltc.global.luxor.tech`.
+- Nanopool: `xmr-eu1.nanopool.org`, `xmr-us-east1.nanopool.org`.
+- f2pool: `btc.f2pool.com`, `etc.f2pool.com`.
+
+Each hostname is included because the corresponding operator's own public documentation identifies it as a pool/API or Stratum connection endpoint. These are seed sources for DNS, ASN/prefix and RDAP enrichment—not observed client IPs, not evidence that a miner exists in the six-county target area, and not a geographic attribution.
+
+Primary operator documentation:
+- ZeroPoint Labs network: https://zeropointpool.com/network/
+- EMCD ETC connection guide: https://help.emcd.io/en/articles/16624296-how-to-connect-to-the-emcd-pool-and-start-mining-ethereum-classic-etc
+- Litecoinpool help: https://www.litecoinpool.org/help
+- Luxor getting started: https://docs.luxor.tech/platform/mining/getting-started
+- Nanopool Monero connection page: https://xmr.nanopool.org/
+- f2pool mining support: https://f2pool.io/mining/support/
+
+The inventory is intentionally representative rather than exhaustive. Regional aliases and backup endpoints can be added after independent source verification. DNS answers are time-dependent and must be treated as observations with TTL and timestamp, not permanent host-to-IP mappings.
