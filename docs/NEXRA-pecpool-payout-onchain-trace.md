@@ -15,7 +15,7 @@ Primary API documentation:
 
 ## Live observation — 2026-12-15 UTC
 
-Fetched the public stats endpoint directly through a public web fetch. The response contained:
+An earlier public stats fetch contained:
 - `pool.miners = 6578`
 - `pool.workers = 18468`
 - `hashrate5mThs = 1,854,488.33`
@@ -24,7 +24,57 @@ Fetched the public stats endpoint directly through a public web fetch. The respo
 - `rejectPercent = 0.18`
 - Stratum entries explicitly included `btc-ir.pecpool.com` as region `ir` and `btc.pecpool.cc` as `ir-alt`, with documented ports 8443, 443 and 25.
 
-**Data-quality warning:** the API payload's `generatedAtUtc` was 2026-12-15T18:11:15Z, while `updated_at` and `statsUpdatedAtUtc` were 2026-12-16T05:40:02Z — about 11.5 hours in the future relative to generation time. Do not treat the stats update timestamp as trustworthy until repeated observations establish that this is fixed. Preserve both timestamps and flag the anomaly.
+## Repeat live observation — 2026-12-15 fetch
+
+A fresh public fetch later returned:
+- `pool.miners = 6570`
+- `pool.workers = 18469`
+- `hashrate5mThs = 1,859,393.3`
+- `hashrate1hThs = 1,848,554.89`
+- `hashrate24hThs = 1,711,638.55`
+- `rejectPercent = 0.13`
+- The Iran-designated endpoints remained in the published Stratum directory: `btc-ir.pecpool.com` (region `ir`) and `btc.pecpool.cc` (region `ir-alt`).
+- The payout archive included a continuing sequence of TXIDs with provider timestamps, including new entries after the earlier sample.
+
+**Data-quality warning:** in the repeat response, `generatedAtUtc` was 2026-12-15T18:29:17.9107966Z while `updated_at` and `statsUpdatedAtUtc` were 2026-12-16T05:55:03.383Z. This repeats the future-timestamp anomaly (about 11.4 hours). Preserve fetch time, both provider timestamps, and a quality flag; do not silently select the later timestamp as authoritative. The values above are snapshots, not a durable current baseline.
+
+## Cross-pool public API inventory
+
+### PowerHash — public stats, no authentication
+
+The public PowerHash developer documentation exposes a MiningBoard-compatible index and per-coin statistics endpoints:
+- Index: https://powerhash.org/api/stats/index.json
+- BTC stats: https://powerhash.org/api/btc/v2/stats
+- Documentation: https://powerhash.org/developers
+
+A live fetch of the BTC stats endpoint returned:
+- `updated_at = 2026-12-15T18:29:39.651Z`
+- `pool.hashrate = 26,828,083,717,734.4 H/s` (about 26.83 TH/s)
+- `pool.miners = 1`, `pool.workers = 5`
+- `payout_scheme = SOLO`
+- Six listed Stratum endpoints, all in region `eu` (EU), with TCP and TLS variants.
+
+This is a useful public schema and a control example for an internationally scoped endpoint directory. The observed response did not list an Iran region or Iran-designated endpoint. One live snapshot is not proof that no other endpoint exists or that the pool has no users in Iran. PowerHash documentation asks clients not to poll more frequently than once per 10 seconds; NEXRA should use a much more restrained interval.
+
+### F2Pool — authenticated worker telemetry
+
+Official API documentation:
+- https://api.f2pool.com/v2/doc/en.html
+- https://www.f2pool.com/api_doc
+
+The current API reference defines worker telemetry with a `host` field described as the worker's public IP address. The same worker object includes status, last-share time and hashrate information. However, the API requires an account API secret and account/sub-account context. This is **not a public pool-wide IP directory**.
+
+NEXRA may use this field only in a consented, authorized integration where an account owner deliberately grants read-only access for their own farm. Do not solicit, guess, scrape, or bypass account tokens; do not use it to identify unrelated pool users. The existence of this field proves only that the pool can expose a worker host to its authorized account owner, not that NEXRA can see all miners' IPs.
+
+### Inventory conclusion
+
+At this stage:
+- PECPool: public aggregate statistics, public Stratum endpoint directory and public payout TXID archive; no public per-worker IP data established.
+- PowerHash: public aggregate stats and public Stratum endpoint directory; current sample showed EU endpoints only.
+- F2Pool: account-scoped worker host IP field documented, but requires authorized account credentials.
+- No public evidence from these checks supports assigning a private miner IP or city from a payout transaction.
+
+The next provider candidates for public endpoint and stats discovery include ViaBTC, AntPool, Braiins Pool, Luxor, OCEAN and Foundry USA. Their account APIs must be classified separately from public aggregate endpoints; do not assume public access or worker IP visibility.
 
 ## Initial payout transaction validation
 
@@ -66,7 +116,7 @@ These sources establish that the pool → wallet → exchange pathway is analyti
 
 ## Next analysis steps
 
-1. Poll the public API at a restrained interval and store immutable snapshots with fetch time, provider timestamps, response hash, aggregate stats, endpoint list, and payout TXIDs. Deduplicate TXIDs.
+1. Poll public APIs at restrained intervals and store immutable snapshots with fetch time, provider timestamps, response hash, aggregate stats, endpoint list, and payout TXIDs. Deduplicate TXIDs.
 2. Validate every payout TXID with a public Bitcoin explorer API: confirmation status, block time, input/output counts, total input/output values, fee, and script types. Keep explorer block-miner labels in a separate field.
 3. Examine repeated input-side funding patterns across multiple PECPool-listed payout transactions. Treat common-input clustering as a heuristic, not proof of common ownership; CoinJoin, custodial wallets, batching services and wallet consolidation can invalidate naive attribution.
 4. Follow recipient outputs only to publicly labelled exchange/service clusters from reputable, cited analytics sources. Record the label source, confidence, observation date and alternative explanations. An exchange deposit is not proof of a completed sale or fiat cash-out.
@@ -87,6 +137,9 @@ Every row must carry `evidence_scope='Pool-level'` or `'Public-on-chain'` and `m
 - PECPool API reference: https://api.pecpool.com/index.html
 - PECPool public pool stats: https://api.pecpool.com/public/v1/pool/stats
 - PECPool professional API overview (authenticated farm data): https://pecpool.com/updates/76-pecpool-professional-api-is-now-available-for-mining-operations/
+- PowerHash public API and documentation: https://powerhash.org/developers
+- F2Pool API v2 documentation: https://api.f2pool.com/v2/doc/en.html
+- F2Pool API v1 documentation: https://www.f2pool.com/api_doc
 - Mempool transaction pages linked above.
 - TRM Labs research on ViaBTC/Nobitex flows: https://www.trmlabs.com/resources/blog/how-coinex-became-irans-primary-gateway-to-global-cryptocurrency-markets
 - TRM Labs research on Nobitex and mining-linked wallets: https://www.trmlabs.com/resources/blog/understanding-nobitex-irans-largest-crypto-exchange
