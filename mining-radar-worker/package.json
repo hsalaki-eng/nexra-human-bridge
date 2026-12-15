@@ -12,5 +12,6 @@
   "dependencies": {
     "pg": "^8.13.1",
     "fflate": "^0.8.2"
-  }
+  },
+  "description": "Hourly NEXRA mining radar collector with MotherDuck analytics sync"
 }
