@@ -73,6 +73,97 @@ async function ensureSchema(client) {
   `);
 }
 
+
+const RABID_BASE = "https://pool.rabidmining.com/api/pool";
+const MULTICOIN = [
+  { slug: "etc", key: "rabid_etc", coin: "Ethereum Classic", ticker: "ETC", algorithm: "Etchash", unit: "H/s" },
+  { slug: "bch", key: "rabid_bch", coin: "Bitcoin Cash", ticker: "BCH", algorithm: "SHA-256", unit: "H/s" },
+  { slug: "ltc", key: "rabid_ltc", coin: "Litecoin", ticker: "LTC", algorithm: "Scrypt", unit: "H/s", mergedPool: true },
+  { slug: "doge", key: "rabid_doge", coin: "Dogecoin", ticker: "DOGE", algorithm: "Scrypt", unit: "H/s", mergedPool: true },
+  { slug: "zec", key: "rabid_zec", coin: "Zcash", ticker: "ZEC", algorithm: "Equihash", unit: "Sol/s" },
+  { slug: "xmr", key: "rabid_xmr", coin: "Monero", ticker: "XMR", algorithm: "RandomX", unit: "H/s" },
+  { slug: "kas", key: "rabid_kas", coin: "Kaspa + ZKas", ticker: "KAS+ZKAS", algorithm: "kHeavyHash", unit: "H/s" },
+];
+
+async function fetchRabidSummary(coin) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(RABID_BASE + "/" + coin.slug + "/summary", {
+      headers: { accept: "application/json", "user-agent": "NEXRA-Mining-Radar/0.2" },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status + " for Rabid " + coin.slug);
+    const data = await response.json();
+    if (!data || !data.config || !data.pool) throw new Error("Invalid summary payload for " + coin.slug);
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function collectMulticoin(client, details) {
+  let success = 0;
+  let failure = 0;
+  for (const coin of MULTICOIN) {
+    try {
+      const data = await fetchRabidSummary(coin);
+      const networkHashrate = Number(data.node && data.node.network_hashrate);
+      const networkDifficulty = Number(data.node && data.node.difficulty);
+      const poolHashrate = Number(data.pool && data.pool.hashrate);
+      const activeMiners = Number(data.pool && data.pool.miners_active);
+      const activeWorkers = Number(data.pool && data.pool.workers_active);
+      const blocks24h = Number(data.pool && data.pool.blocks_24h);
+      const meta = {
+        coin: coin.coin,
+        ticker: coin.ticker,
+        algorithm: coin.algorithm,
+        provider: "Rabid Mining public pool API",
+        providerCoin: coin.slug,
+        poolName: "Rabid Mining",
+        mergedMining: Boolean(coin.mergedPool),
+        timestamp: data.ts || data.generated_unix || null,
+      };
+      await client.query(
+        "INSERT INTO radar_sources (source_key,source_name,source_url,evidence_scope) VALUES ($1,$2,$3,'Pool-level') ON CONFLICT (source_key) DO UPDATE SET source_name=EXCLUDED.source_name,source_url=EXCLUDED.source_url,evidence_scope=EXCLUDED.evidence_scope",
+        [coin.key, "Rabid Mining — " + coin.coin, RABID_BASE + "/" + coin.slug + "/summary"]
+      );
+
+      if (Number.isFinite(networkHashrate) && networkHashrate > 0) {
+        const payload = { meta: { ...meta, scope: "Global", unit: coin.unit }, value: networkHashrate, difficulty: Number.isFinite(networkDifficulty) && networkDifficulty > 0 ? networkDifficulty : null, blockHeight: data.node && data.node.height || null };
+        await client.query(
+          "INSERT INTO radar_observations(source_key,evidence_scope,metric_key,payload) VALUES ($1,'Global',$2,$3::jsonb)",
+          [coin.key, coin.ticker.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_network_hashrate", JSON.stringify(payload)]
+        );
+      }
+
+      if (Number.isFinite(poolHashrate) && poolHashrate > 0) {
+        const merged = Boolean(coin.mergedPool);
+        const poolMeta = merged
+          ? { ...meta, coin: "Litecoin + Dogecoin merged-mining pool", ticker: "LTC/DOGE", algorithm: "Scrypt", scope: "Pool-level", unit: "H/s" }
+          : { ...meta, scope: "Pool-level", unit: coin.unit };
+        // LTC and DOGE share one merged Scrypt pool feed; store its pool hashrate once.
+        if (!coin.mergedPool || coin.slug === "ltc") {
+          await client.query(
+            "INSERT INTO radar_observations(source_key,evidence_scope,metric_key,payload) VALUES ($1,'Pool-level',$2,$3::jsonb)",
+            [coin.key, merged ? "ltc_doge_merged_pool_hashrate" : coin.ticker.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_pool_hashrate", JSON.stringify({ meta: poolMeta, value: poolHashrate, activeMiners: Number.isFinite(activeMiners) ? activeMiners : null, activeWorkers: Number.isFinite(activeWorkers) ? activeWorkers : null, blocks24h: Number.isFinite(blocks24h) ? blocks24h : null, shareOfNetworkPct: Number.isFinite(Number(data.pool && data.pool.share_of_network_pct)) ? Number(data.pool.share_of_network_pct) : null })]
+          );
+        }
+      }
+
+      if ((!Number.isFinite(networkHashrate) || networkHashrate <= 0) && (!Number.isFinite(poolHashrate) || poolHashrate <= 0)) {
+        throw new Error("No valid network or pool hashrate in provider response");
+      }
+      success += 1;
+      details.push({ source: coin.key, status: "ok", scope: "Global and/or Pool-level" });
+    } catch (error) {
+      failure += 1;
+      details.push({ source: coin.key, status: "error", error: String(error.message || error).slice(0, 300) });
+    }
+  }
+  return { success, failure };
+}
+
 async function main() {
   const client = await pool.connect();
   let runId;
@@ -106,6 +197,10 @@ async function main() {
         details.push({ source: source.key, status: "error", error: String(error.message || error).slice(0, 300) });
       }
     }
+
+    const multi = await collectMulticoin(client, details);
+    success += multi.success;
+    failure += multi.failure;
 
     await client.query(
       "UPDATE radar_collection_runs SET finished_at=NOW(), status=$2, successful_sources=$3, failed_sources=$4, notes=$5::jsonb WHERE id=$1",
