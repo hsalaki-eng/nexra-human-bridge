@@ -115,6 +115,16 @@ async function ensureSchema(client) {
        JSON.stringify({ includeAllVillages: true, scopeLabel: GEOGRAPHIC_SCOPE.label })]
     );
   }
+  const scopeCounts = await client.query(
+    `SELECT locality_type, COUNT(*)::int AS count
+       FROM radar_geographic_scope
+      WHERE scope_id = $1
+      GROUP BY locality_type
+      ORDER BY locality_type`,
+    [GEOGRAPHIC_SCOPE.id]
+  );
+  console.log(JSON.stringify({ geographicScopeRows: scopeCounts.rows }));
+
 }
 
 
