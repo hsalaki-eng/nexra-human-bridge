@@ -3,6 +3,22 @@
 **Research snapshot:** 2026-12-15  
 **Scope:** Public-source research only. No contact with Iranian companies, agencies, utilities, or operators; no login bypass; no private subscriber/device data; no active probing.
 
+## New finding — public license lookup and restricted industrial data exchange (2026-12-15)
+
+Iran's Ministry of Economic Affairs and Finance publicly states that the Iran Business Information Bank at https://qr.mojavez.ir/ allows public online verification of a unique license ID by scanning its QR code; if the QR/ID is unavailable, an official may search by business name and city. The same announcement says public verification by unique license identifier is required for license authenticity checks.
+
+- Official announcement: https://www.mefa.ir/news/259547/استعلام-مجوزها-فقط-با-اسكن-شناسه-يكتا-انجام-شود
+- Public registry: https://qr.mojavez.ir/
+- Secondary portal guide describes the business bank as listing license-holder identity, license title/unique ID, business name/address, production capacity and employment by geography: https://khabarpu.com/help/mojavez.ir-help.htm
+- Search-engine indexing found generic public license records at https://qr.mojavez.ir/track/4436977 and https://qr.mojavez.ir/trace/5529502, but no indexed mining-facility permit-holder record for queries using "استخراج رمزدارایی", "ماینر" or "ماینینگ".
+- Direct public fetch of qr.mojavez.ir from this research environment returned proxy_error. This is a tooling/network limitation, not evidence that the official portal is down. No login, API guessing, or access-control bypass was attempted.
+- Operational implication: this is now the primary public discovery path. Search the public registry by exact license title and geography, and verify any found permit by its unique QR/ID. Do not treat generic permit records as mining-facility records.
+
+A separate government interoperability resolution (96th session, dated 1405/06/21) confirms that the Ministry of Industry, Mine and Trade has an industrial-permit data service with fields including unit name, province/county codes, permit number/date/status/type, business ID, postal code, central address, latitude/longitude, electricity and energy fields, rated electrical capacity, and production capacity. However, the resolution explicitly directs this service and a one-time bulk transfer to the Headquarters for Combating قاچاق کالا و ارز. It is an inter-agency service, **not a public NEXRA API**. It proves that structured data exists in government systems; it does not authorize NEXRA to access the restricted service.
+- Resolution text: https://hoghogh.ai/circulars/c-c3275605
+- The relevant service is query-based by business ID, national ID, or date range; bulk transfer is to the named government recipient.
+- NEXRA must not attempt to obtain the restricted service, credentials, or non-public data.
+
 ## Executive finding
 
 Iran's 1404/02/14 industrial-investment instruction (5002/11) establishes a registry chain for mining facilities and installed devices. At operating-permit application, the installed inventory is recorded (count, type, energy use, manufacturer, processing capacity, etc.). Each device must be legal/standard-compliant, registered in Iran's Comprehensive Trade System with the facility owner's details, operating-site postal code and device type, and assigned a unique tracking code whose label is affixed to the device. Changes in ownership, type, count or location are to be updated in the relevant systems.
@@ -11,12 +27,12 @@ This confirms the existence of a facility/device registry obligation; it does **
 
 ## Public registry lead
 
-A public help page describing the National Licensing Portal (mojavez.ir) says the Iran Business Information Bank exposes, by geographic administrative division, license-holder pages with identity, license title/unique ID, business title and address, production capacity and employment. This is a secondary description, not confirmation that the mining-facility license category is currently indexed or that the portal exposes all fields for that category.
-
-- Portal: https://mojavez.ir/
-- Secondary description: https://khabarpu.com/help/mojavez.ir-help.htm
-- Direct fetch attempts to mojavez.ir and guessed public search paths failed at the research proxy (proxy_error). No alternate endpoint was guessed or probed.
-- Next lawful step: query the portal's normal public search interface manually/through a standard public page if reachable; search the exact license title "پروانه بهره‌برداری استخراج رمزدارایی". If a login or private account is required, mark inaccessible and stop. Do not scrape authenticated records or bypass controls.
+- National portal: https://mojavez.ir/
+- Public verification/search bank: https://qr.mojavez.ir/
+- Public permit specification mirror: https://irangaah.ir/licenses/permit/74614
+- The permit specification mirror states 40 working days processing, 100 kW minimum consumption, serial-number and purchase/import documentation in the application, and site/address verification. It attributes the information to the National Licensing Portal; treat it as a secondary mirror and revalidate live values at the official portal.
+- Direct fetch attempts to mojavez.ir and qr.mojavez.ir from this research proxy failed with proxy_error. No guessed endpoints or authenticated paths were used.
+- Search exact public license title "پروانه بهره‌برداری استخراج رمزدارایی" and related wording. If a public record is found, record only its published business/permit fields and cite the official QR page. If login or private account access is required, stop.
 
 ## Legal / registry evidence
 
@@ -31,6 +47,9 @@ A public help page describing the National Licensing Portal (mojavez.ir) says th
 3. 1405/08/21 interview:
    - https://www.tasnimnews.ir/fa/news/1405/08/21/3746790/
    - An official quoted approximately 280 facilities with operating permits. Treat as a reported approximate national count, not a downloadable roster and not a live-active count.
+4. 1405/06/21 government interoperability resolution:
+   - https://hoghogh.ai/circulars/c-c3275605
+   - Confirms structured industrial permit data fields and restricted inter-agency delivery to the anti-smuggling headquarters. Not a public API.
 
 ## Public geographic event seeds — Tehran Province / East Tehran
 
