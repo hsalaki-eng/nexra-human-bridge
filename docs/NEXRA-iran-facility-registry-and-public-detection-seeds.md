@@ -41,7 +41,7 @@ These are public reports of **illegal-device detections and seizures**, not lice
 | 1405/06/18–19 | Varamin | 19 devices in a production workshop; 12 in a livestock facility | Seized / illegal detection | https://www.tasnimnews.ir/fa/news/1405/06/19/3693084/ |
 | 1405/06/18–19 | Pishva | 32 devices in an abandoned greenhouse; 17 in another abandoned workshop | Seized / illegal detection | https://www.tasnimnews.ir/fa/news/1405/06/19/3693084/ |
 | 1405/08/19 | Varamin | Case involving 48 illegal devices; fine reported as 45 billion rials; devices subject to confiscation | Enforcement / adjudication report; distinct event pending deduplication | https://newsmedia.tasnimnews.ir/fa/news/1405/08/19/3745238/ |
-| 1405/07/29 | Pakdasht | 10 devices in an abandoned workshop; report says 12 devices total across Pakdasht and Damavand | Seized / illegal detection | https://www.mehrnews.com/news/7000 (search result headline/date; exact article URL should be revalidated before ingestion) |
+| 1405/07/29 | Pakdasht | 10 devices in an abandoned workshop; report says 12 devices total across Pakdasht and Damavand | Seized / illegal detection | https://wona.ir/news/29l4h63v6o/ |
 | 1405/09/22 | Rudehen | 9 devices on residential tariff | Seized / illegal detection | https://www.irib-news.ir/fa/news/5992811/ |
 | 1405/09/22 | Shahr-e Qods | 3 devices on residential tariff | Seized / illegal detection | https://www.irib-news.ir/fa/news/5992811/ |
 | 1405/09/22 | Robat Karim | 12 devices on industrial tariff | Seized / illegal detection | https://www.irib-news.ir/fa/news/5992811/ |
