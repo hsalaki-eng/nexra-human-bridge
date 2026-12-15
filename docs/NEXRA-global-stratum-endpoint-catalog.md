@@ -20,16 +20,21 @@ This document adds provider-documented public Bitcoin Stratum endpoints to the p
 | Kryptex | Middle East | `btc-ae.kryptex.network` | TCP 7014 | Official BTC pool page |
 | SpiderPool | North America | `btc-us.spiderpool.com` | TCP 2309; TLS 2310; documented backups 3333, 1800, 443 / TLS 2311 | Official support article |
 | SpiderPool | Asia | `btc-as.spiderpool.com` | TCP 2309; TLS 2310; documented backups 3333, 1800, 443 / TLS 2311 | Official support article |
+| SpiderPool | South America | `btc-sa.spiderpool.com` | TCP 2309; TLS 2310; documented backups 3333, 1800, 443 / TLS 2311 | Official Russian-language support article |
 | SpiderPool | Europe | `btc-eu.spiderpool.com` | TCP 2309; TLS 2310; documented backups 3333, 1800, 443 / TLS 2311 | Official support article |
 | SpiderPool | Africa | `btc-af.spiderpool.com` | TCP 2309; TLS 2310; documented backups 3333, 1800, 443 / TLS 2311 | Official support article |
 
-SpiderPool's support article also lists South America but supplies the hostname `btc-as.spiderpool.com`, the same hostname shown for Asia. Preserve that literal source value and flag it for provider-side clarification; do not silently normalize it to a guessed hostname.
+### SpiderPool source discrepancy
+
+The English support article lists South America with `btc-as.spiderpool.com`, duplicating the Asia hostname. The official Russian-language guide instead lists `btc-sa.spiderpool.com` for South America. The provider's live BTC tutorial currently displays four regions (North America, Asia, Europe, plus a duplicated Europe panel) and does not resolve the discrepancy. Keep both source claims with their language/source provenance; treat `btc-sa` as a documented candidate, not as independently verified live routing.
 
 ## Primary sources
 
 - Kryptex BTC pool page: https://pool.kryptex.com/btc
 - Kryptex BTC setup guide (published 2026-10-11): https://pool.kryptex.com/en/articles/btc-mining-en
-- SpiderPool Bitcoin mining setup: https://support.spiderpool.com/bitcoin-mining
+- SpiderPool English Bitcoin mining setup: https://support.spiderpool.com/bitcoin-mining
+- SpiderPool Russian-language BTC guide: https://support.spiderpool.com/russkii/rukovodstvo-po-mainingu-btc
+- SpiderPool live BTC tutorial: https://www.spiderpool.com/coinDetail/btc
 
 ## Discovery and ingestion rules
 
