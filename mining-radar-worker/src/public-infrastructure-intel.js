@@ -329,6 +329,10 @@ export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUC
     purpose: "Inventory explicitly documented public mining infrastructure; not a miner discovery feed.",
     observations,
     failures,
+    requestCache: {
+      uniqueIpEnrichments: caches.ip.size,
+      uniquePrefixHistoryQueries: caches.prefixHistory.size,
+    },
     limitations: [
       "A pool/API server IP is not the IP of a miner connecting to it.",
       "ASN, RDAP and DNS metadata do not establish the physical location of pool clients.",
