@@ -1,5 +1,5 @@
 name: NEXRA public infrastructure module checks
-# Includes DNS safety guards and the public-infrastructure snapshot contract.
+# Includes DNS safety guards, public-infrastructure snapshots, and operator registry validation.
 
 on:
   push:
@@ -8,12 +8,14 @@ on:
     paths:
       - "mining-radar-worker/src/**"
       - "mining-radar-worker/test/**"
+      - "mining-radar-worker/data/**"
       - "mining-radar-worker/package.json"
       - ".github/workflows/nexra-public-infra-check.yml"
   pull_request:
     paths:
       - "mining-radar-worker/src/**"
       - "mining-radar-worker/test/**"
+      - "mining-radar-worker/data/**"
       - "mining-radar-worker/package.json"
       - ".github/workflows/nexra-public-infra-check.yml"
 
