@@ -195,19 +195,30 @@ export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUC
         resolveDns(hostname, "A"),
         resolveDns(hostname, "AAAA"),
       ]);
-      const addresses = [...a.records, ...aaaa.records]
+      const allDnsRecords = [...a.records, ...aaaa.records];
+      const cnameTargets = allDnsRecords
+        .filter((record) => record.type === 5)
+        .map((record) => String(record.data || "").toLowerCase());
+      const knownProxyMarkers = ["cloudflare.com", "pacloudflare.com", "cloudfront.net", "akamai", "fastly.net"];
+      const hasDocumentedProxyAlias = cnameTargets.some((target) =>
+        knownProxyMarkers.some((marker) => target.includes(marker))
+      );
+      const addresses = allDnsRecords
         .filter((record) => record.type === 1 || record.type === 28)
-        .map((record) => ({ ip: record.data, ttl: record.ttl, recordType: record.type === 1 ? "A" : "AAAA" }))
+        .map((record) => ({
+          ip: record.data,
+          ttl: record.ttl,
+          recordType: record.type === 1 ? "A" : "AAAA",
+          addressRole: hasDocumentedProxyAlias ? "cdn_or_proxy_edge" : "pool_endpoint_address_unverified",
+        }))
         .filter((record) => isPublicIp(record.ip));
 
       const unique = [...new Map(addresses.map((item) => [item.ip, item])).values()];
-      const enriched = [];
-      for (const address of unique) {
-        enriched.push({
-          ...address,
-          ...(await enrichIp(address.ip)),
-        });
-      }
+      // Preserve endpoint evidence, but never label a DNS answer as an origin or miner.
+      const enriched = await Promise.all(unique.map(async (address) => ({
+        ...address,
+        ...(await enrichIp(address.ip)),
+      })));
 
       observations.push({
         observedAt: new Date().toISOString(),
