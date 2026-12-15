@@ -12,6 +12,8 @@ on:
   pull_request:
     paths:
       - "mining-radar-worker/src/**"
+      - "mining-radar-worker/test/**"
+      - "mining-radar-worker/package.json"
       - ".github/workflows/nexra-public-infra-check.yml"
 
 jobs:
