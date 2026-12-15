@@ -37,6 +37,7 @@ jobs:
           node --check mining-radar-worker/src/public-infrastructure-intel.js
           node --check mining-radar-worker/src/miner-candidate-scoring.js
           node --check mining-radar-worker/src/hardware-fingerprint-normalizer.js
+          node --check mining-radar-worker/src/hardware-listing-ingest.js
           node --check mining-radar-worker/src/authorized-telemetry-ingest.js
           node --check mining-radar-worker/src/asic-telemetry-ingest.js
           node --check mining-radar-worker/src/telemetry-auth.js
