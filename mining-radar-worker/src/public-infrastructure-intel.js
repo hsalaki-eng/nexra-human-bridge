@@ -323,3 +323,5 @@ export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUC
     ],
   };
 }
+
+// BGP enrichment is sourced from RIPEstat RIS observations; never treat route origins as miner identities.
