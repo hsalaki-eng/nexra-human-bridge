@@ -15,53 +15,71 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Run one-shot TLS and Stratum V1 subscribe checks
+      - name: Run one-shot Stratum V1 subscribe checks
         shell: bash
         run: |
           python3 - <<'PY' | tee stratum-probe.jsonl
           import socket, ssl, json, hashlib, time
           targets = [
-              ("btc-tls.pecpool.com", "176.65.243.254", 443),
-              ("btc-as.pecpool.com",  "176.65.243.251", 443),
-              ("btc-ir.pecpool.com",  "176.65.243.252", 443),
+              ("btc-tls.pecpool.com", "176.65.243.254", 443, "tls"),
+              ("btc-as.pecpool.com",  "176.65.243.251", 443, "plain"),
+              ("btc-ir.pecpool.com",  "176.65.243.252", 443, "plain"),
           ]
-          for host, ip, port in targets:
-              row = {"host": host, "ip": ip, "port": port, "observed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-              raw = None
+          for host, ip, port, transport in targets:
+              row = {"host": host, "ip": ip, "port": port, "transport_tested": transport,
+                     "observed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+              conn = None
               try:
                   raw = socket.create_connection((ip, port), timeout=5)
                   row["tcp_connect"] = "connected"
-                  ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-                  ctx.check_hostname = False
-                  ctx.verify_mode = ssl.CERT_NONE
-                  with ctx.wrap_socket(raw, server_hostname=host) as tls:
-                      raw = None
+                  if transport == "tls":
+                      ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                      ctx.check_hostname = False
+                      ctx.verify_mode = ssl.CERT_NONE
+                      conn = ctx.wrap_socket(raw, server_hostname=host)
                       row["tls"] = "handshake_ok"
-                      row["tls_version"] = tls.version()
-                      row["cipher"] = tls.cipher()[0] if tls.cipher() else None
-                      cert = tls.getpeercert(binary_form=True)
+                      row["tls_version"] = conn.version()
+                      row["cipher"] = conn.cipher()[0] if conn.cipher() else None
+                      cert = conn.getpeercert(binary_form=True)
                       row["certificate_sha256"] = hashlib.sha256(cert).hexdigest() if cert else None
-                      request = {"id": 1, "method": "mining.subscribe", "params": ["NEXRA/0.1"]}
-                      tls.sendall((json.dumps(request, separators=(",", ":")) + "\\n").encode())
-                      tls.settimeout(4)
+                  else:
+                      conn = raw
+                      row["tls"] = "not_attempted_plain_stratum_test"
+                  request = {"id": 1, "method": "mining.subscribe", "params": ["NEXRA/0.1"]}
+                  conn.sendall((json.dumps(request, separators=(",", ":")) + chr(10)).encode())
+                  conn.settimeout(4)
+                  buffer = b""
+                  messages = []
+                  deadline = time.monotonic() + 4
+                  while time.monotonic() < deadline and len(buffer) < 8192:
                       try:
-                          response = tls.recv(4096)
-                          row["stratum_response"] = response.decode("utf-8", "replace").strip()
-                          try:
-                              parsed = json.loads(row["stratum_response"].splitlines()[0])
-                              row["jsonrpc_id"] = parsed.get("id")
-                              row["jsonrpc_result_present"] = "result" in parsed
-                              row["jsonrpc_error"] = parsed.get("error")
-                              row["looks_like_stratum_subscribe_reply"] = parsed.get("id") == 1 and ("result" in parsed or "error" in parsed)
-                          except Exception:
-                              row["looks_like_stratum_subscribe_reply"] = False
+                          chunk = conn.recv(2048)
+                          if not chunk:
+                              break
+                          buffer += chunk
+                          for line in buffer.decode("utf-8", "replace").splitlines():
+                              try:
+                                  msg = json.loads(line)
+                                  if msg not in messages:
+                                      messages.append(msg)
+                              except Exception:
+                                  pass
+                          if any(isinstance(m, dict) and m.get("id") == 1 for m in messages):
+                              break
                       except socket.timeout:
-                          row["stratum_response"] = "timeout_after_subscribe"
-                          row["looks_like_stratum_subscribe_reply"] = False
+                          break
+                  row["response_text"] = buffer.decode("utf-8", "replace").strip()
+                  row["jsonrpc_messages"] = messages
+                  reply = next((m for m in messages if isinstance(m, dict) and m.get("id") == 1), None)
+                  row["jsonrpc_id"] = reply.get("id") if reply else None
+                  row["jsonrpc_result_present"] = "result" in reply if reply else False
+                  row["jsonrpc_error"] = reply.get("error") if reply else None
+                  row["looks_like_stratum_subscribe_reply"] = bool(reply and ("result" in reply or "error" in reply))
               except Exception as e:
                   row["error"] = type(e).__name__ + ": " + str(e)[:300]
-                  if raw is not None:
-                      try: raw.close()
+              finally:
+                  if conn is not None:
+                      try: conn.close()
                       except Exception: pass
               print(json.dumps(row, ensure_ascii=False))
           PY
