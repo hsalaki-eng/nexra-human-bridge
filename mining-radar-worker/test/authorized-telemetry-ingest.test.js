@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   prepareAuthorizedFlowBatch,
   prepareAuthorizedFlowEvidence,
+  persistAuthorizedFlowBatch,
 } from "../src/authorized-telemetry-ingest.js";
 
 const source = {
@@ -101,4 +102,37 @@ test("pool/proxy infrastructure is excluded and invalid addresses are rejected",
 test("batch preparation enforces a bounded array", () => {
   assert.equal(prepareAuthorizedFlowBatch(source, [baseFlow]).length, 1);
   assert.throws(() => prepareAuthorizedFlowBatch(source, "not-an-array"), /array/);
+});
+
+
+test("persistence requires a matching registered authorization and stores normalized metadata only", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, params) {
+      calls.push({ sql, params });
+      if (sql.includes("SELECT source_type")) {
+        return { rows: [{
+          source_type: "ipfix",
+          authorization_reference: source.authorizationReference,
+          authorization_verified: true,
+          enabled: true,
+        }] };
+      }
+      return { rowCount: 1, rows: [{ id: 1 }] };
+    },
+  };
+  const result = await persistAuthorizedFlowBatch(client, source, [baseFlow]);
+  assert.equal(result.inserted, 1);
+  assert.equal(result.minerCandidates, 1);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].sql.includes("packet_payload"), false);
+  assert.equal(calls[1].params.length, 21);
+});
+
+test("persistence refuses unregistered telemetry sources", async () => {
+  const client = { async query() { return { rows: [] }; } };
+  await assert.rejects(
+    () => persistAuthorizedFlowBatch(client, source, [baseFlow]),
+    /not registered with matching verified authorization/,
+  );
 });
