@@ -172,6 +172,7 @@ The research branch now includes an authorization-gated normalizer in `src/autho
 
 - `radar_authorized_telemetry_sources` — source type, operator label, authorization reference, explicit verified/enabled flags.
 - `radar_authorized_flow_evidence` — normalized flow metadata, classifier evidence, time-aligned pseudonymous subscriber/device references, candidate classification and score.
+- `radar_authorized_locations` — private, authorization-verified location references with county and coordinates; a flow cannot be stored as `verified_local_miner` unless its location reference is registered, verified, in-scope, and matches its location authorization reference.
 
 The persistence function refuses any source not already registered with matching verified authorization. It stores flow metadata only; packet payloads are not stored. Rows expire after 30 days and are purged during collector runs.
 
