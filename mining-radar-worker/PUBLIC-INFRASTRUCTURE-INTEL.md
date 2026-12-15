@@ -108,3 +108,32 @@ The separate `src/miner-candidate-scoring.js` module scores only authorized netw
 **A score never establishes a physical location.** The status `verified_local_miner` is emitted only when the evidence also contains authorized, time-aligned subscriber attribution, device mapping, and independent endpoint evidence. Pool/proxy endpoints are explicitly excluded. Open ports, ASN, RDAP country, and geographic IP databases are not scoring inputs.
 
 Automated tests cover port-only false positives, pool/proxy exclusion, candidate thresholds, and the extra requirements for local verification.
+
+
+## BGP routing intelligence (RIPEstat)
+
+The collector now enriches each public endpoint address with two additional RIPEstat datasets:
+
+1. **Routing Status** — current RIS-observed routed prefix, first/last seen timestamps, origin ASN and RIS peer visibility.
+2. **Routing History** — a bounded 365-day history query for the encompassing prefix, limited to 10 rows and at least 20 RIS peers; the collector stores a compact summary of origin ASNs, prefix counts, observation timelines, latest end time and peer visibility rather than retaining the full response.
+
+The summaries are persisted in `radar_public_infrastructure_observations.bgp_metadata`. Existing rows are upgraded with an additive `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, so this does not delete or rewrite historical records.
+
+Primary documentation:
+- RIPEstat Routing Status: https://stat.ripe.net/docs/data-api/api-endpoints/routing-status
+- RIPEstat Routing History: https://m.stat.ripe.net/docs/data-api/api-endpoints/routing-history.html
+- RIPEstat Data API overview: https://stat.ripe.net/docs/data-api/ripestat-data-api
+
+A live sample for the ZeroPoint address `192.99.246.184` returned prefix `192.99.0.0/16`, origin AS16276, first seen in 2013, last seen at the 2026-12-15 08:00 UTC RIS collection, and visibility from 323/323 IPv4 RIS peers. This describes the public hosting network's BGP history, not the mining clients or their location.
+
+## Public host-index API access decision
+
+Censys Platform API search requires authenticated API access, and its free plan's documented endpoints are limited to asset lookups rather than global search. Shodan's free InternetDB supports IP lookups for open-port/service metadata, while its full host search API requires an API key and an eligible paid plan. NEXRA will not pretend unauthenticated open-web snippets are equivalent to a systematic index query. The architecture keeps provider adapters optional; only add authenticated Censys/Shodan integrations when an authorized API credential is explicitly configured in the deployment secret store. Never commit credentials or attempt to bypass plan limits.
+
+References:
+- Censys API access and plan capabilities: https://docs.censys.com/reference/get-started
+- Censys global search endpoint: https://docs.censys.com/reference/v3-globaldata-search-query
+- Shodan InternetDB: https://internetdb.shodan.io/docs
+- Shodan API: https://developer.shodan.io/api
+
+These sources index public internet-facing infrastructure; they do not identify subscribers behind NAT/CGNAT and cannot alone verify a local miner.
