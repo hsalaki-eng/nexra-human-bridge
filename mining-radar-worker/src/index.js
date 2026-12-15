@@ -456,10 +456,11 @@ async function main() {
         observations: infra.observations?.length || 0,
         addressRows: infraRows,
         failures: infra.failures || [],
+        requestCache: infra.requestCache || null,
         evidenceScope: "public_pool_infrastructure",
         minerAttribution: "not_established",
       });
-      console.log(JSON.stringify({ publicInfrastructureIntel: { observations: infra.observations?.length || 0, addressRows: infraRows, failures: infra.failures || [] } }));
+      console.log(JSON.stringify({ publicInfrastructureIntel: { observations: infra.observations?.length || 0, addressRows: infraRows, failures: infra.failures || [], requestCache: infra.requestCache || null } }));
     } catch (error) {
       details.push({ source: "public_infrastructure_intel", status: "error", error: String(error.message || error).slice(0, 300) });
       console.error("Public infrastructure intelligence failed:", error);
