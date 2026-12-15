@@ -106,6 +106,84 @@ jobs:
                 except Exception: pass
             print(json.dumps(row,ensure_ascii=False))
           PY
+      - name: Bounded DNS RRset fanout checks
+        shell: bash
+        run: |
+          python3 - <<'PY' | tee dns-rrset-stratum.jsonl
+          import socket, ssl, json, time
+          targets = [
+            ("PECPool", "btc-ir.pecpool.com", 8443, "plain"),
+            ("PECPool", "btc-as.pecpool.com", 8443, "plain"),
+            ("TrustPool", "btc.trustpool.cc", 3333, "plain"),
+            ("Kryptex", "btc.kryptex.network", 7014, "plain"),
+            ("OCEAN", "mine.ocean.xyz", 3334, "plain"),
+            ("Luxor", "btc-tls.global.luxor.tech", 443, "tls"),
+            ("SpiderPool", "btc-as.spiderpool.com", 3333, "plain"),
+          ]
+          for pool, host, port, transport in targets:
+            row = {"pool": pool, "host": host, "port": port, "transport": transport,
+                   "observed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "scope": "provider_public_dns_rrset", "attempts": []}
+            try:
+              ips = sorted(set(x[4][0] for x in socket.getaddrinfo(
+                host, port, family=socket.AF_INET, type=socket.SOCK_STREAM)))
+              row["dns_a_answers"] = ips
+              for ip in ips[:3]:
+                attempt = {"ip": ip}
+                conn = None
+                try:
+                  raw = socket.create_connection((ip, port), timeout=5)
+                  conn = ssl.create_default_context().wrap_socket(raw, server_hostname=host) if transport == "tls" else raw
+                  attempt["tcp_connect"] = "connected"
+                  if transport == "tls":
+                    attempt["tls_version"] = conn.version()
+                  req = {"id": 1, "method": "mining.subscribe", "params": ["NEXRA-rrset/0.1"]}
+                  conn.sendall((json.dumps(req, separators=(",", ":")) + "\\n").encode())
+                  conn.settimeout(4)
+                  buf, messages = b"", []
+                  deadline = time.monotonic() + 4
+                  while time.monotonic() < deadline and len(buf) < 8192:
+                    try:
+                      chunk = conn.recv(2048)
+                      if not chunk:
+                        break
+                      buf += chunk
+                      for line in buf.decode("utf-8", "replace").splitlines():
+                        try:
+                          msg = json.loads(line)
+                          if msg not in messages:
+                            messages.append(msg)
+                        except Exception:
+                          pass
+                      if any(isinstance(m, dict) and m.get("id") == 1 for m in messages):
+                        break
+                    except socket.timeout:
+                      break
+                  reply = next((m for m in messages if isinstance(m, dict) and m.get("id") == 1), None)
+                  attempt["jsonrpc_id"] = reply.get("id") if reply else None
+                  attempt["result_present"] = bool(reply and reply.get("result") is not None)
+                  attempt["error"] = reply.get("error") if reply else None
+                  attempt["protocol"] = "stratum_v1_subscribe_reply" if reply and ("result" in reply or "error" in reply) else "unconfirmed"
+                  attempt["notifications_seen"] = sorted(set(m.get("method") for m in messages if isinstance(m, dict) and m.get("method")))
+                except Exception as e:
+                  attempt["error"] = type(e).__name__ + ": " + str(e)[:200]
+                finally:
+                  if conn:
+                    try:
+                      conn.close()
+                    except Exception:
+                      pass
+                row["attempts"].append(attempt)
+            except Exception as e:
+              row["error"] = type(e).__name__ + ": " + str(e)[:200]
+            print(json.dumps(row, ensure_ascii=False))
+          PY
+      - name: Preserve DNS RRset evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexra-dns-rrset-stratum
+          path: dns-rrset-stratum.jsonl
+          retention-days: 7
       - name: Preserve machine-readable evidence
         uses: actions/upload-artifact@v4
         with:
