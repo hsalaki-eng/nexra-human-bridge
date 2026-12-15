@@ -66,15 +66,38 @@ The current API reference defines worker telemetry with a `host` field described
 
 NEXRA may use this field only in a consented, authorized integration where an account owner deliberately grants read-only access for their own farm. Do not solicit, guess, scrape, or bypass account tokens; do not use it to identify unrelated pool users. The existence of this field proves only that the pool can expose a worker host to its authorized account owner, not that NEXRA can see all miners' IPs.
 
+### Braiins Pool — token-authenticated account API
+
+Official monitoring/API guide: https://academy.braiins.com/braiins-pool/monitoring
+
+Braiins documents JSON endpoints for pool stats, profile, workers and payouts. The access token is created by the account owner through an access profile with web API access enabled and sent in the `Pool-Auth-Token` or `X-Pool-Auth-Token` header. The documentation recommends approximately one request per five seconds as a safe limit. This is account-authorized telemetry, not an unauthenticated global worker-IP feed. No private account endpoints should be queried without explicit owner authorization.
+
+### AntPool — private API
+
+Official API guide: https://v3.antpool.com/userApiGuide
+
+AntPool documents private API calls requiring an API key, coin, increasing nonce and HMAC-SHA256 signature. Its pool-stat endpoint is also listed among private functions. Treat this as authenticated account data; no attempt should be made to bypass authentication or obtain another operator's API key.
+
+### ViaBTC — account/worker/payment API
+
+Official documentation context:
+- API integration overview: https://www.viabtc.com/en/blog/Mining-what-is-a-mining-pool-api-how-api-integration-supports-monitoring-and-reporting-934
+- BTC Stratum endpoint guidance: https://www.viabtc.com/en/blog/Mining-mining-pool-connection-troubleshooting-fix-stratum-errors-offline-workers-and-rejected-shares-946
+
+ViaBTC documents account, hashrate, worker and wallet/payment API capabilities, with API-key authentication and optional IP allowlisting. Its Stratum endpoint is a separate service from the HTTP reporting API. Classify any account/worker data as private and use only with explicit account-owner authorization. Public Stratum hostnames are infrastructure metadata, not miner IPs.
+
 ### Inventory conclusion
 
 At this stage:
 - PECPool: public aggregate statistics, public Stratum endpoint directory and public payout TXID archive; no public per-worker IP data established.
 - PowerHash: public aggregate stats and public Stratum endpoint directory; current sample showed EU endpoints only.
 - F2Pool: account-scoped worker host IP field documented, but requires authorized account credentials.
+- Braiins Pool: token-authenticated account stats/workers/payouts API.
+- AntPool: private authenticated API.
+- ViaBTC: account/worker/payment API with key authentication.
 - No public evidence from these checks supports assigning a private miner IP or city from a payout transaction.
 
-The next provider candidates for public endpoint and stats discovery include ViaBTC, AntPool, Braiins Pool, Luxor, OCEAN and Foundry USA. Their account APIs must be classified separately from public aggregate endpoints; do not assume public access or worker IP visibility.
+The next provider candidates for public endpoint and stats discovery include Luxor, OCEAN, Foundry USA, SpiderPool and CloverPool. Their account APIs must be classified separately from public aggregate endpoints; do not assume public access or worker IP visibility.
 
 ## Initial payout transaction validation
 
@@ -140,6 +163,9 @@ Every row must carry `evidence_scope='Pool-level'` or `'Public-on-chain'` and `m
 - PowerHash public API and documentation: https://powerhash.org/developers
 - F2Pool API v2 documentation: https://api.f2pool.com/v2/doc/en.html
 - F2Pool API v1 documentation: https://www.f2pool.com/api_doc
+- Braiins Pool API guide: https://academy.braiins.com/braiins-pool/monitoring
+- AntPool API guide: https://v3.antpool.com/userApiGuide
+- ViaBTC API overview: https://www.viabtc.com/en/blog/Mining-what-is-a-mining-pool-api-how-api-integration-supports-monitoring-and-reporting-934
 - Mempool transaction pages linked above.
 - TRM Labs research on ViaBTC/Nobitex flows: https://www.trmlabs.com/resources/blog/how-coinex-became-irans-primary-gateway-to-global-cryptocurrency-markets
 - TRM Labs research on Nobitex and mining-linked wallets: https://www.trmlabs.com/resources/blog/understanding-nobitex-irans-largest-crypto-exchange
