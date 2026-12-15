@@ -4,15 +4,25 @@ import {
   assertCompleteDnsResolution,
   buildInfrastructureSnapshot,
   diffInfrastructureSnapshots,
+  isPublicIp,
 } from "../src/public-infrastructure-intel.js";
 
 test("complete A and AAAA DNS responses with at least one address are accepted", () => {
   const result = assertCompleteDnsResolution(
     "pool.example",
-    { status: 0, records: [{ name: "pool.example.", type: 1, data: "203.0.113.10" }] },
+    { status: 0, records: [{ name: "pool.example.", type: 1, data: "1.1.1.1" }] },
     { status: 0, records: [] },
   );
   assert.equal(result.length, 1);
+});
+
+test("documentation and special-use IP ranges are never treated as public endpoints", () => {
+  assert.equal(isPublicIp("1.1.1.1"), true);
+  assert.equal(isPublicIp("203.0.113.10"), false);
+  assert.equal(isPublicIp("192.0.2.10"), false);
+  assert.equal(isPublicIp("10.0.0.5"), false);
+  assert.equal(isPublicIp("2001:db8::1"), false);
+  assert.equal(isPublicIp("2606:4700:4700::1111"), true);
 });
 
 test("non-zero DNS status is rejected to preserve the last known snapshot", () => {
