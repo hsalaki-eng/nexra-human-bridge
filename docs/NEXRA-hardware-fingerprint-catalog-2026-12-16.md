@@ -22,7 +22,10 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 ## Reference comparisons
 - BITMAIN S19 official specifications include several variants from 82 to 95 TH/s, around 2.829–3.250 kW, and RJ45 Ethernet.
 - BITMAIN S21 base official specification: SHA-256, 200 TH/s, 3.5 kW, 17.5 J/TH, RJ45 Ethernet.
-- BITMAIN S9j official specification: 14/14.5 TH/s, 1,320/1,350 W, 3 hashboards and 189 chips.
+- BITMAIN S9j official specification: 14/14.5 TH/s, 1,320/1,350 W, 3 hashboards and 189 chips. Secondary repair references identify the chip family as BM1387, 63 per hashboard. The manufacturer confirms total chip count, not the BM1387 marking in the cited spec page.
+- MicroBT's official support KB identifies CB6_V10 V1.3 as the original controller in one M30S++ case and describes air-cooled CB6_V10, hydro CB6_V5 and immersion CB6_V7 families. This is a useful board-family fingerprint, but revision-specific.
+- A specialist repair reference says M30S++ hashboards may use KF1950 or KF1968/KF1968E depending on board revision; it explicitly says to check the chip marking. Do not assign a single chip type to every M30S++ from the model label alone.
+- A secondary M50S repair/spec reference describes a proprietary MicroBT ASIC and roughly 280 chips; confidence is lower because the manufacturer source does not publish this chip-count detail.
 - BITMAIN base S19 Hydro official variants: 132, 138.5, 145, 151.3 and 158 TH/s; Pro+ Hydro variants: 170, 177, 184, 191 and 198 TH/s.
 - Braiins supported-model catalog lists Whatsminer M50S variants at 126/128 TH/s and M50S++ variants up to 160 TH/s. Thus an ad claiming M50S 130 TH/s is a mismatch to the listed standard variants; do not automatically label it false.
 - Braiins reference lists M30S++ variants including 108 TH/s and M61 variants 202–206 TH/s. A listing claiming M61 182 TH/s needs clarification rather than normalization.
@@ -42,6 +45,10 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - BITMAIN S19 Hydro: https://support.bitmain.com/hc/en-us/articles/8240690910233-S19-Hydro-Specifications
 - BITMAIN S19 Pro+ Hydro: https://support.bitmain.com/hc/en-us/articles/8240119889305-S19-Pro-Hyd-Specifications
 - MicroBT M30S++ official shop SKU: https://shop.whatsminer.com/products/details/52?skuId=107
+- MicroBT support KB on M30S++ control-board compatibility: https://support.whatsminer.com/en-US/article/676
+- Secondary S9j BM1387 / hashboard reference: https://d-central.tech/antminer-s9j-specifications/
+- Secondary M30S/M30S+/M30S++ chip-family repair reference: https://lys-sz.com/blogs/news/whatsminer-m30s-common-failures-repair-guide
+- Secondary M50S ASIC family/count reference: https://d-central.tech/whatsminer-m50s-specs
 - Braiins supported models (133 models / 337 variants; page says updated 2026-10-21): https://academy.braiins.com/braiins-manager/supported-models
 - MicroBT M50 series announcement: https://whatsminer.com/src/views/news_detail.html?id=252&title=Staying%20Power%20in%202XJ/T%20Era%20%7C%20MicroBT%20released%20WhatsMiner%20M50%20Series
 - Divar Qarchak search: https://divar.ir/s/qarchak?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
@@ -60,5 +67,9 @@ A deterministic normalizer is now committed:
 It extracts known model tokens (longest suffix first), algorithm family and seller-claimed hashrate; preserves the raw title/description; compares claims with reference variants using `exact`, `within_variant_range`, `mismatch` or `unknown`; and explicitly returns `eligibleForLocalMinerScoring: false` plus `locationMeaning: ad_display_area_only`.
 
 Five Node.js tests passed locally on Node 22: suffix disambiguation (M50S vs M50S++), mismatched 130 TH/s M50S claim, ambiguous 92/100/108 TH/s listing, Scrypt/Equihash separation, and exclusion of ad-derived evidence from local scoring. The GitHub Actions run could not be confirmed from the available run lookup, so this is not represented as a green remote CI result.
+
+The structured catalog now contains 13 model references, 11 unique listing observations and 2 separate service-market signals, plus five component-level fingerprints (ASIC chip family / controller board) with explicit evidence confidence and limitations.
+
+The latest successful GitHub Actions run on the normalizer code branch was run #158: syntax checks and the then-current 57-test suite passed. A later PR-triggered run for the added catalog-integrity test was observed in progress; the catalog's six integrity/privacy checks were also executed directly and all passed. Do not interpret that direct check as a completed CI run.
 
 Next, wire the normalizer to a bounded public listing-ingest path with source freshness and deduplication, then keep the resulting observations in a separate lead table—not in local miner scoring.
