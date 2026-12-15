@@ -72,3 +72,17 @@ A user browsing a pool website, exchange, wallet, VPN, proxy, or cloud service m
 - [ ] False-positive review and comparison cohort agreed.
 - [ ] First output is aggregate and explicitly marked provisional.
 - [ ] No local attribution is made from pool endpoints, public IP geolocation, or traffic volume alone.
+## Iran-specific public-policy and outreach leads (15 December 2026)
+
+- A Tasnim report dated 21 Azar 1405 quotes a member of the Parliament's Energy Commission describing approval by representatives of the first article of an amendment. The reported text would allow the Ministries of Energy and Petroleum, subject to the National Data and Information Management Law and privacy/confidentiality safeguards, to request only necessary data and indicators from communications service providers for detecting and pursuing the specified offences. Treat this as a reported legislative provision, not as proof that the full law has completed every enactment, Guardian Council, publication, and effective-date step. Confirm the current official legal status with the competent authority before relying on it.
+- A Tasnim report dated 25 Shahrivar 1405 quotes the CEO of Tavanir saying more than 70% of discovered unauthorized mining sites were identified through public reports and names SMS short code 30005121. This is a discovery-channel statistic, not evidence that miners predominantly use mobile internet.
+- IranCell's published enterprise-solutions contact is eb@mtnirancell.ir; the enterprise support address published for business customers is ebs@mtnirancell.ir. Initial outreach should ask for referral to the network operations, security, regulatory affairs, or data-governance owner; it should not request subscriber-level data.
+- The existing Tavanir public-reporting channel can support lawful, human-originated leads, but NEXRA must not submit speculative accusations or use it to identify subscribers. A technical data pilot should be requested through an authorized institutional channel.
+
+## Research questions to resolve before claiming mobile-network prevalence
+
+1. Does each operator have an internal process to detect sustained mining-protocol flows or only generic unusual-usage indicators?
+2. Can the operator produce county-level aggregate counts for cellular access without exporting subscriber identifiers or raw NAT mappings?
+3. What is the denominator: total active cellular sessions/traffic, and what fixed-network comparison is available?
+4. Are samples representative across operators, technologies (4G/5G), geography, and time, and are classifier false positives measured?
+5. What is the exact current legal status and implementing procedure for the reported legislative amendment?
