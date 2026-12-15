@@ -1,0 +1,166 @@
+import { isIP } from "node:net";
+
+/**
+ * Public infrastructure inventory only.
+ * This module resolves explicitly configured public mining-pool hostnames and
+ * enriches the resulting public IPs with routing/registration metadata.
+ * It does not scan address ranges, probe ports, or identify pool clients/miners.
+ */
+
+const USER_AGENT = "NEXRA-Mining-Radar/0.1 (+public-infrastructure-inventory)";
+const TIMEOUT_MS = Number(process.env.INTEL_REQUEST_TIMEOUT_MS || 12000);
+
+export const PUBLIC_INFRASTRUCTURE_SEEDS = [
+  {
+    hostname: "pool.rabidmining.com",
+    provider: "Rabid Mining",
+    role: "public_pool_api",
+    evidenceUrl: "https://pool.rabidmining.com/api/pool/etc/summary",
+    evidenceNote: "Hostname is used by the existing NEXRA collector as a public pool API endpoint.",
+  },
+];
+
+async function getJson(url, accept = "application/json") {
+  const response = await fetch(url, {
+    headers: { accept, "user-agent": USER_AGENT },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).hostname}`);
+  return response.json();
+}
+
+function isPublicIp(ip) {
+  // Reject malformed addresses and obvious non-global IPv4/IPv6 ranges.
+  // This is a conservative filter, not a complete IANA special-purpose registry.
+  const family = isIP(ip);
+  if (!family) return false;
+  if (family === 4) {
+    const [a, b] = ip.split(".").map(Number);
+    if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
+    if (a === 100 && b >= 64 && b <= 127) return false;
+    if (a === 169 && b === 254) return false;
+    if (a === 172 && b >= 16 && b <= 31) return false;
+    if (a === 192 && b === 168) return false;
+    if (a === 192 && b === 0) return false;
+    if (a === 198 && (b === 18 || b === 19)) return false;
+    return true;
+  }
+  const normalized = ip.toLowerCase();
+  if (normalized === "::" || normalized === "::1" || normalized.startsWith("fc") ||
+      normalized.startsWith("fd") || normalized.startsWith("fe8") ||
+      normalized.startsWith("fe9") || normalized.startsWith("fea") ||
+      normalized.startsWith("feb") || normalized.startsWith("ff")) return false;
+  return true;
+}
+
+async function resolveDns(hostname, type) {
+  const url = new URL("https://cloudflare-dns.com/dns-query");
+  url.searchParams.set("name", hostname);
+  url.searchParams.set("type", type);
+  const payload = await getJson(url.toString(), "application/dns-json");
+  if (payload.Status !== 0) return { status: payload.Status, records: [] };
+  return {
+    status: payload.Status,
+    records: (payload.Answer || []).map((answer) => ({
+      name: answer.name,
+      type: answer.type,
+      ttl: answer.TTL,
+      data: answer.data,
+    })),
+  };
+}
+
+async function enrichIp(ip) {
+  const [routing, registration] = await Promise.allSettled([
+    getJson(`https://stat.ripe.net/data/network-info/data.json?resource=${encodeURIComponent(ip)}`),
+    getJson(`https://rdap.org/ip/${encodeURIComponent(ip)}`),
+  ]);
+
+  const routeData = routing.status === "fulfilled" ? routing.value?.data : null;
+  const rdapData = registration.status === "fulfilled" ? registration.value : null;
+  return {
+    ip,
+    addressFamily: isIP(ip) === 4 ? "IPv4" : "IPv6",
+    routing: routeData ? {
+      prefix: routeData.prefix || null,
+      asns: Array.isArray(routeData.asns) ? routeData.asns : [],
+      holder: routeData.holder || null,
+    } : null,
+    registration: rdapData ? {
+      handle: rdapData.handle || null,
+      name: rdapData.name || null,
+      country: rdapData.country || null,
+      startAddress: rdapData.startAddress || null,
+      endAddress: rdapData.endAddress || null,
+      entities: (rdapData.entities || []).map((entity) => entity.handle).filter(Boolean).slice(0, 10),
+    } : null,
+    lookupErrors: {
+      routing: routing.status === "rejected" ? String(routing.reason?.message || routing.reason) : null,
+      registration: registration.status === "rejected" ? String(registration.reason?.message || registration.reason) : null,
+    },
+    locationPolicy: "IP registration country/ASN is not a physical miner location.",
+  };
+}
+
+export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUCTURE_SEEDS) {
+  const observations = [];
+  const failures = [];
+
+  for (const seed of seeds) {
+    const hostname = String(seed.hostname || "").trim().toLowerCase();
+    if (!hostname || hostname.includes("/") || hostname.includes(":") || hostname.includes(" ")) {
+      failures.push({ hostname: seed.hostname || null, error: "Invalid hostname seed" });
+      continue;
+    }
+
+    try {
+      const [a, aaaa] = await Promise.all([
+        resolveDns(hostname, "A"),
+        resolveDns(hostname, "AAAA"),
+      ]);
+      const addresses = [...a.records, ...aaaa.records]
+        .filter((record) => record.type === 1 || record.type === 28)
+        .map((record) => ({ ip: record.data, ttl: record.ttl, recordType: record.type === 1 ? "A" : "AAAA" }))
+        .filter((record) => isPublicIp(record.ip));
+
+      const unique = [...new Map(addresses.map((item) => [item.ip, item])).values()];
+      const enriched = [];
+      for (const address of unique) {
+        enriched.push({
+          ...address,
+          ...(await enrichIp(address.ip)),
+        });
+      }
+
+      observations.push({
+        observedAt: new Date().toISOString(),
+        hostname,
+        provider: seed.provider || "unknown",
+        role: seed.role || "unclassified_public_service",
+        evidenceUrl: seed.evidenceUrl || null,
+        evidenceNote: seed.evidenceNote || null,
+        dns: { A: a.records, AAAA: aaaa.records },
+        publicAddresses: enriched,
+        evidenceScope: "public_pool_infrastructure",
+        minerAttribution: "not_established",
+        confidence: "high_for_hostname_role_only",
+      });
+    } catch (error) {
+      failures.push({ hostname, error: String(error?.message || error).slice(0, 300) });
+    }
+  }
+
+  return {
+    schemaVersion: "1.0",
+    generatedAt: new Date().toISOString(),
+    purpose: "Inventory explicitly documented public mining infrastructure; not a miner discovery feed.",
+    observations,
+    failures,
+    limitations: [
+      "A pool/API server IP is not the IP of a miner connecting to it.",
+      "ASN, RDAP and DNS metadata do not establish the physical location of pool clients.",
+      "No address-range scanning, port probing, authentication attempts or private-network access is performed.",
+      "A local miner requires authorized network-flow or endpoint evidence with a reliable time-to-location mapping.",
+    ],
+  };
+}
