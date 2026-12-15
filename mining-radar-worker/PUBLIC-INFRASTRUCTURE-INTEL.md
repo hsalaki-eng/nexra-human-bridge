@@ -187,3 +187,17 @@ A dedicated Node HTTP gateway is included at `src/telemetry-gateway.js` and star
 The database stores only a SHA-256 hash of each source token (`ingest_token_hash`); the plaintext token is never stored. The gateway compares tokens using a constant-time comparison, verifies the source is enabled and authorization-verified, then persists normalized evidence in a transaction. The gateway has been staged as a separate Railway service, but it has not been deployed and has no active ingest endpoint yet.
 
 After a network owner has granted and documented authorization, an administrator must register that exact source in `radar_authorized_telemetry_sources` with `authorization_verified = TRUE`, `enabled = TRUE`, and the SHA-256 token hash. Do not mark a source verified or enable it until the authorization record has been checked. The router/exporter then sends flow batches to the gateway over HTTPS with `Authorization: Bearer <token>`. No ISP credentials, subscriber records, or device identifiers should be sent through chat.
+
+
+Example source onboarding (execute only after the network owner has granted and documented access):
+
+```sql
+INSERT INTO radar_authorized_telemetry_sources
+  (source_id, source_type, operator_label, authorization_reference,
+   ingest_token_hash, authorization_verified, enabled)
+VALUES
+  ('router-east-01', 'ipfix', 'Network owner label', 'APPROVAL-REFERENCE',
+   'SHA256_HASH_OF_RANDOM_TOKEN', TRUE, TRUE);
+```
+
+Generate a high-entropy token locally with Node.js `crypto.randomBytes(32).toString("base64url")`, calculate its SHA-256 hash locally, and store only the hash in the database. Keep the plaintext token in the router/exporter's secret store; never put it in chat, source control, or ordinary logs. Disable the source and rotate its token if authorization expires or is revoked.
