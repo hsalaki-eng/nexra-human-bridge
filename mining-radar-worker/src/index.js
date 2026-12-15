@@ -61,6 +61,13 @@ async function ensureSchema(client) {
     );
     CREATE INDEX IF NOT EXISTS radar_observations_observed_at_idx ON radar_observations(observed_at DESC);
     CREATE INDEX IF NOT EXISTS radar_observations_source_metric_idx ON radar_observations(source_key, metric_key, observed_at DESC);
+    CREATE TABLE IF NOT EXISTS radar_geographic_scope (
+      scope_id TEXT NOT NULL, province TEXT NOT NULL, county TEXT NOT NULL, locality TEXT NOT NULL,
+      locality_type TEXT NOT NULL CHECK (locality_type IN ('county','city','all_villages')),
+      boundary_status TEXT NOT NULL, metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (scope_id, county, locality)
+    );
   `);
   await client.query(`
     INSERT INTO radar_sources (source_key, source_name, source_url, evidence_scope)
@@ -73,6 +80,24 @@ async function ensureSchema(client) {
   `);
 }
 
+
+
+const GEOGRAPHIC_SCOPE = {
+  id: "tehran-east-southeast",
+  label: "حوزه شرق و جنوب‌شرق استان تهران",
+  province: "تهران",
+  counties: [
+    { name: "ورامین", towns: ["ورامین", "جوادآباد"] },
+    { name: "پاکدشت", towns: ["پاکدشت", "شریف‌آباد", "فرون‌آباد"] },
+    { name: "پیشوا", towns: ["پیشوا"] },
+    { name: "قرچک", towns: ["قرچک"] },
+    { name: "دماوند", towns: ["دماوند", "رودهن", "آبعلی", "آبسرد", "کیلان"] },
+    { name: "فیروزکوه", towns: ["فیروزکوه", "ارجمند"] },
+  ],
+  includeAllVillagesAndRuralSettlements: true,
+  villageBoundaryStatus: "pending_official_boundary_dataset",
+  note: "Geographic coverage target only. Global/pool observations are not local detections.",
+};
 
 const RABID_BASE = "https://pool.rabidmining.com/api/pool";
 const MULTICOIN = [
@@ -204,7 +229,7 @@ async function main() {
 
     await client.query(
       "UPDATE radar_collection_runs SET finished_at=NOW(), status=$2, successful_sources=$3, failed_sources=$4, notes=$5::jsonb WHERE id=$1",
-      [runId, failure === 0 ? "success" : success > 0 ? "partial" : "failed", success, failure, JSON.stringify({ details, geographic_scope: "Global and pool-level only; no verified Varamin miner detections." })]
+      [runId, failure === 0 ? "success" : success > 0 ? "partial" : "failed", success, failure, JSON.stringify({ details, geographic_scope: GEOGRAPHIC_SCOPE, local_detection_count: 0, local_detection_status: "not_established_by_global_or_pool_data" })]
     );
     console.log(JSON.stringify({ runId, successfulSources: success, failedSources: failure, details }));
     if (success === 0) process.exitCode = 1;
