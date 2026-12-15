@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - research/public-infrastructure-intel
+      - research/motherduck-analytics-sync
     paths:
       - "mining-radar-worker/src/**"
       - "mining-radar-worker/test/**"
