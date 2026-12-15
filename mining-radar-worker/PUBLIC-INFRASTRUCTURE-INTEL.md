@@ -164,3 +164,17 @@ Event types:
 The event scope is constrained to `public_pool_infrastructure`. These events describe changes to documented pool infrastructure only; they do not imply local mining activity or reveal pool clients. A failed DNS/RIPEstat lookup must remain a data-quality failure, not be reinterpreted as a miner or a geographic event.
 
 The change detector is covered by tests for initial baselines, identical snapshots, DNS answer changes and suppression of TTL-only noise.
+
+
+## Authorized local telemetry ingestion
+
+The research branch now includes an authorization-gated normalizer in `src/authorized-telemetry-ingest.js` and database tables:
+
+- `radar_authorized_telemetry_sources` — source type, operator label, authorization reference, explicit verified/enabled flags.
+- `radar_authorized_flow_evidence` — normalized flow metadata, classifier evidence, time-aligned pseudonymous subscriber/device references, candidate classification and score.
+
+The persistence function refuses any source not already registered with matching verified authorization. It stores flow metadata only; packet payloads are not stored. Rows expire after 30 days and are purged during collector runs.
+
+A flow can become a candidate only with repeated sessions plus either a verified mining-protocol sequence or a high-confidence classifier. A verified local result additionally requires time-aligned subscriber mapping, device mapping with a location reference, and independent endpoint evidence. Port numbers, ASN, RDAP, GeoIP and pool-server IPs are not protocol evidence.
+
+The current cloud collector does not receive telemetry from the target counties. This ingestion path is prepared for an owner-operated router/exporter or an ISP that explicitly authorizes and supplies NetFlow/IPFIX plus NAT/DHCP/RADIUS mapping. It does not create that access by itself.
