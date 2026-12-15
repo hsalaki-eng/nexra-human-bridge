@@ -70,3 +70,19 @@ A public Google DNS-over-HTTPS A-record spot-check returned successful answers f
 This confirms why DNS answers must be role-labelled: a Cloudflare edge address is an intermediary/front door, not a verified origin server. The collector now marks addresses reached through recognized proxy/CDN CNAME aliases as `cdn_or_proxy_edge`; other DNS addresses remain `pool_endpoint_address_unverified`. Neither role implies a miner/client IP. The database persists this distinction in `address_role`.
 
 The DNS snapshot is point-in-time evidence only. No port scans were performed, and no origin IP was inferred from CDN records.
+
+
+## Representative routing enrichment (2026-12-15)
+
+A five-address sample was enriched through RIPEstat network-info and ASN overview:
+| DNS address | Announced prefix | ASN | Registered/announced holder |
+|---|---|---:|---|
+| `192.99.246.184` (ZeroPoint) | `192.99.0.0/16` | AS16276 | OVH SAS |
+| `172.65.193.243` (EMCD Cloudflare alias) | `172.65.192.0/20` | AS13335 | Cloudflare, Inc. |
+| `149.210.234.234` (Litecoinpool EU) | `149.210.128.0/17` | AS20857 | TransIP / Signet B.V. |
+| `34.36.110.93` (Luxor Bitcoin TLS) | `34.32.0.0/11` | AS396982 | Google Cloud Platform |
+| `54.37.137.114` (Nanopool EU) | `54.37.0.0/16` | AS16276 | OVH SAS |
+
+The two f2pool endpoints were also DNS-checked: `btc.f2pool.com` and `etc.f2pool.com` both resolve through Cloudflare CNAME chains, with edge answers `172.65.196.131` and `172.65.254.95`. This is another confirmed case where the visible DNS address is a proxy edge, not an origin server.
+
+RDAP lookups for several sample addresses timed out during this spot-check; their RDAP enrichment remains pending and is not inferred from the ASN. Network registration/ASN ownership is not a physical geolocation claim.
