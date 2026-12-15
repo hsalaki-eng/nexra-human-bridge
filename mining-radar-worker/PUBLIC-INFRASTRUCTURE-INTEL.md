@@ -202,3 +202,12 @@ VALUES
 ```
 
 Generate a high-entropy token locally with Node.js `crypto.randomBytes(32).toString("base64url")`, calculate its SHA-256 hash locally, and store only the hash in the database. Keep the plaintext token in the router/exporter's secret store; never put it in chat, source control, or ordinary logs. Disable the source and rotate its token if authorization expires or is revoked.
+
+
+### Normalized flow batch contract
+
+The gateway expects JSON produced by an authorized exporter/classifier, not raw packet captures. Each flow record includes stable `flowId`, observed start/end timestamps, client/destination IPs, transport, destination port, protocol signature and classifier confidence, repeated-session count, and optional accepted-share/endpoint corroboration. Subscriber and device mappings must be verified and time-aligned with the flow. A verified device mapping also carries a registered `locationRef` and its separate location-authorization reference.
+
+The gateway does not infer a Stratum session from a port number. A producer may set `protocolSequenceVerified` only when its classifier has actually observed the required protocol sequence. For encrypted sessions, a port/TLS flow alone remains insufficient; an authorized endpoint or pool-side corroboration is needed.
+
+No packet payload, username, wallet address, subscriber name, or street address is part of the ingestion contract. Subscriber and device references are pseudonymous hashes. Exact coordinates are stored only in the private authorized location registry and are not returned by the public read API.
