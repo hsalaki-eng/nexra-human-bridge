@@ -48,10 +48,10 @@ test("all 13 mirrored tables have aligned source projections, target columns and
   for (const [table, select, columns, ddl] of MOTHERDUCK_TABLES) {
     const target = columns.split(",");
     const projected = select.split(",").map((expression) => {
-      const alias = expression.match(/\\s+AS\\s+(\\w+)$/i);
-      return alias ? alias[1] : expression.trim().split(/\\s+/).at(-1);
+      const alias = expression.match(/\s+AS\s+(\w+)$/i);
+      return alias ? alias[1] : expression.trim().split(/\s+/).at(-1);
     });
-    const declared = [...ddl.matchAll(/(?:^|,)(\\w+)\\s+(?:TEXT|BOOLEAN|TIMESTAMPTZ|INTEGER|BIGINT|DOUBLE|DATE|JSON|DECIMAL\\(\\d+,\\d+\\)|SMALLINT)(?=,|$)/g)].map((match) => match[1]);
+    const declared = [...ddl.matchAll(/(?:^|,)(\w+)\s+(?:TEXT|BOOLEAN|TIMESTAMPTZ|INTEGER|BIGINT|DOUBLE|DATE|JSON|DECIMAL\(\d+,\d+\)|SMALLINT)(?=,|$)/g)].map((match) => match[1]);
     assert.deepEqual(projected, target, `${table}: SELECT projection and INSERT columns differ`);
     assert.deepEqual(declared, target, `${table}: destination DDL and INSERT columns differ`);
   }
