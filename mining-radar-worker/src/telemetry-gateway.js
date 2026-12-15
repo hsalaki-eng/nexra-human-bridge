@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import pg from "pg";
 import { persistAuthorizedFlowBatch } from "./authorized-telemetry-ingest.js";
 import { ensureAsicTelemetrySchema, persistAsicTelemetryBatch } from "./asic-telemetry-ingest.js";
-import { ensurePublicHardwareListingSchema } from "./hardware-listing-ingest.js";
+import { syncPublicHardwareListingLeads } from "./hardware-listing-ingest.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -190,7 +190,8 @@ const server = createServer((request, response) => {
   });
 });
 
-Promise.all([ensureAsicTelemetrySchema(pool), ensurePublicHardwareListingSchema(pool)]).then(() => {
+Promise.all([ensureAsicTelemetrySchema(pool), syncPublicHardwareListingLeads(pool)]).then(([, hardwareLeads]) => {
+  console.log(JSON.stringify({ service:"nexra-authorized-telemetry-gateway", publicHardwareListingLeads:hardwareLeads }));
   server.listen(PORT, "0.0.0.0", () => {
     console.log(JSON.stringify({ service: "nexra-authorized-telemetry-gateway", port: PORT, deviceTelemetry: true }));
   });
