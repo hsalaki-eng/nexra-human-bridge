@@ -68,6 +68,15 @@ async function ensureSchema(client) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY (scope_id, county, locality)
     );
+    CREATE TABLE IF NOT EXISTS radar_admin_divisions (
+      source_year INTEGER NOT NULL, source_id BIGINT NOT NULL, parent_source_id BIGINT,
+      province TEXT NOT NULL, county TEXT NOT NULL, locality TEXT NOT NULL, code TEXT NOT NULL,
+      division_type INTEGER NOT NULL CHECK (division_type BETWEEN 2 AND 7),
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (source_year, source_id)
+    );
+    CREATE INDEX IF NOT EXISTS radar_admin_divisions_county_type_idx
+      ON radar_admin_divisions(county, division_type);
   `);
   await client.query(`
     INSERT INTO radar_sources (source_key, source_name, source_url, evidence_scope)
@@ -132,7 +141,33 @@ async function ensureSchema(client) {
       ORDER BY locality_type`,
     [GEOGRAPHIC_SCOPE.id]
   );
-  console.log(JSON.stringify({ geographicScopeRows: scopeCounts.rows }));
+  const adminResponse = await fetch("https://raw.githubusercontent.com/hsalaki-eng/nexra-human-bridge/mining-radar-worker/mining-radar-worker/data/admin-divisions-1404.json", {
+    headers: { accept: "application/json", "user-agent": "NEXRA-Mining-Radar/0.3" },
+  });
+  if (!adminResponse.ok) throw new Error(`Administrative dataset HTTP ${adminResponse.status}`);
+  const adminData = await adminResponse.json();
+  if (adminData.recordCount !== 598 || !Array.isArray(adminData.records) || adminData.records.length !== 598) {
+    throw new Error("Administrative dataset failed record-count validation");
+  }
+  await client.query(
+    `INSERT INTO radar_admin_divisions
+      (source_year, source_id, parent_source_id, province, county, locality, code, division_type, metadata)
+     SELECT 1404, x.id, x."parentId", 'تهران', x.county, x.name, x.code, x.type,
+            jsonb_build_object('dataset','IranCountryDivisions','sourceYear',1404,'license','MIT')
+       FROM jsonb_to_recordset($1::jsonb)
+         AS x(id BIGINT, "parentId" BIGINT, name TEXT, code TEXT, type INTEGER, county TEXT)
+     ON CONFLICT (source_year, source_id) DO UPDATE SET
+       parent_source_id=EXCLUDED.parent_source_id, province=EXCLUDED.province,
+       county=EXCLUDED.county, locality=EXCLUDED.locality, code=EXCLUDED.code,
+       division_type=EXCLUDED.division_type, metadata=EXCLUDED.metadata, updated_at=NOW()`,
+    [JSON.stringify(adminData.records)]
+  );
+  const adminCounts = await client.query(
+    `SELECT division_type, COUNT(*)::int AS count
+       FROM radar_admin_divisions WHERE source_year=1404
+       GROUP BY division_type ORDER BY division_type`
+  );
+  console.log(JSON.stringify({ geographicScopeRows: scopeCounts.rows, officialAdminDivisionRows: adminCounts.rows, sourceRecordCount: adminData.recordCount }));
 
 }
 
@@ -144,10 +179,10 @@ const GEOGRAPHIC_SCOPE = {
   province: "تهران",
   counties: [
     { name: "ورامین", towns: ["ورامین", "جوادآباد"] },
-    { name: "پاکدشت", towns: ["پاکدشت", "شریف‌آباد", "فرون‌آباد"] },
-    { name: "پیشوا", towns: ["پیشوا"] },
+    { name: "پاکدشت", towns: ["پاکدشت", "شریف آباد", "فرون‌آباد"] },
+    { name: "پیشوا", towns: ["پیشوا", "جلیل‌آباد"] },
     { name: "قرچک", towns: ["قرچک"] },
-    { name: "دماوند", towns: ["دماوند", "رودهن", "آبعلی", "آبسرد", "کیلان"] },
+    { name: "دماوند", towns: ["دماوند", "کیلان", "آبسرد", "رودهن", "آبعلی"] },
     { name: "فیروزکوه", towns: ["فیروزکوه", "ارجمند"] },
   ],
   includeAllVillagesAndRuralSettlements: true,
