@@ -30,11 +30,17 @@ function send(response, status, payload) {
   response.end(JSON.stringify(payload));
 }
 
-function allowed(sourceId) {
+function allowed(clientAddress) {
   const now = Date.now();
-  const current = requestCounts.get(sourceId);
+  if (requestCounts.size > 10000) {
+    for (const [key, value] of requestCounts) {
+      if (value.resetAt <= now) requestCounts.delete(key);
+    }
+    if (requestCounts.size > 10000) return false;
+  }
+  const current = requestCounts.get(clientAddress);
   if (!current || current.resetAt <= now) {
-    requestCounts.set(sourceId, { count: 1, resetAt: now + 60_000 });
+    requestCounts.set(clientAddress, { count: 1, resetAt: now + 60_000 });
     return true;
   }
   if (current.count >= RATE_LIMIT_PER_MINUTE) return false;
@@ -70,6 +76,11 @@ async function handle(request, response) {
 
   if (url.pathname !== "/v1/telemetry/flows") return send(response, 404, { error: "Not found" });
   if (request.method !== "POST") return send(response, 405, { error: "Method not allowed" });
+  if (!String(request.headers["content-type"] || "").toLowerCase().startsWith("application/json")) {
+    return send(response, 415, { error: "Content-Type must be application/json" });
+  }
+  const clientAddress = request.socket.remoteAddress || "unknown";
+  if (!allowed(clientAddress)) return send(response, 429, { error: "Client rate limit exceeded" });
 
   let body;
   try {
@@ -85,8 +96,6 @@ async function handle(request, response) {
   if (!Array.isArray(body.flows) || body.flows.length < 1 || body.flows.length > 1000) {
     return send(response, 400, { error: "flows must contain between 1 and 1000 records" });
   }
-  if (!allowed(sourceId)) return send(response, 429, { error: "Rate limit exceeded" });
-
   const client = await pool.connect();
   try {
     const registered = await client.query(
