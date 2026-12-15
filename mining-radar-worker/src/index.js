@@ -1,4 +1,5 @@
 import pg from "pg";
+import { unzipSync, strFromU8 } from "fflate";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -77,6 +78,20 @@ async function ensureSchema(client) {
     );
     CREATE INDEX IF NOT EXISTS radar_admin_divisions_county_type_idx
       ON radar_admin_divisions(county, division_type);
+    CREATE TABLE IF NOT EXISTS radar_settlement_points (
+      osm_id TEXT PRIMARY KEY, name TEXT, name_fa TEXT, name_en TEXT,
+      place_class TEXT NOT NULL, longitude DOUBLE PRECISION NOT NULL, latitude DOUBLE PRECISION NOT NULL,
+      province TEXT NOT NULL, county TEXT NOT NULL, adm1_pcode TEXT, adm2_pcode TEXT,
+      source TEXT NOT NULL, source_snapshot DATE, license TEXT NOT NULL,
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS radar_settlement_points_county_idx ON radar_settlement_points(county, place_class);
+    CREATE INDEX IF NOT EXISTS radar_settlement_points_coordinates_idx ON radar_settlement_points(latitude, longitude);
+    CREATE TABLE IF NOT EXISTS radar_dataset_sync (
+      source_key TEXT PRIMARY KEY, source_version TEXT NOT NULL,
+      imported_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), feature_count INTEGER NOT NULL,
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb
+    );
   `);
   await client.query(`
     INSERT INTO radar_sources (source_key, source_name, source_url, evidence_scope)
@@ -280,6 +295,91 @@ async function collectMulticoin(client, details) {
   return { success, failure };
 }
 
+
+function normalizePlaceName(value) {
+  return String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, "");
+}
+const HOT_COUNTY_ALIASES = new Map([
+  ["varamin","ورامین"],["varamincounty","ورامین"],
+  ["pakdasht","پاکدشت"],["pakdashtcounty","پاکدشت"],
+  ["pishva","پیشوا"],["pishvacounty","پیشوا"],
+  ["qarchak","قرچک"],["garchak","قرچک"],["qarchakcounty","قرچک"],
+  ["damavand","دماوند"],["damavandcounty","دماوند"],
+  ["firuzkuh","فیروزکوه"],["firuzkuhcounty","فیروزکوه"],
+  ["firuzkoh","فیروزکوه"],["firoozkooh","فیروزکوه"],["firoozkuh","فیروزکوه"],
+  ["فیروزکوه","فیروزکوه"],["ورامین","ورامین"],["پاکدشت","پاکدشت"],
+  ["پیشوا","پیشوا"],["قرچک","قرچک"],["دماوند","دماوند"]
+]);
+
+async function syncHotSettlementPoints(client) {
+  const url = "https://production-raw-data-api.s3.amazonaws.com/ISO3/IRN/populated_places/hotosm_irn_populated_places_osm_geojson.zip";
+  const sourceKey = "hotosm_irn_populated_places_osm";
+  const head = await fetch(url, { method:"HEAD", headers:{"user-agent":"NEXRA-Mining-Radar/0.4"}, signal:AbortSignal.timeout(20000) });
+  if (!head.ok) throw new Error("HOT dataset HEAD HTTP " + head.status);
+  const version = head.headers.get("etag") || head.headers.get("last-modified") || head.headers.get("content-length") || "unknown";
+  const previous = await client.query("SELECT source_version,feature_count FROM radar_dataset_sync WHERE source_key=$1",[sourceKey]);
+  if (previous.rows[0] && previous.rows[0].source_version === version) {
+    return { status:"unchanged", featureCount:previous.rows[0].feature_count, sourceVersion:version };
+  }
+  const response = await fetch(url, { headers:{accept:"application/zip","user-agent":"NEXRA-Mining-Radar/0.4"}, signal:AbortSignal.timeout(90000) });
+  if (!response.ok) throw new Error("HOT dataset download HTTP " + response.status);
+  const archive = new Uint8Array(await response.arrayBuffer());
+  const files = unzipSync(archive);
+  const geojsonName = Object.keys(files).find((name) => name.toLowerCase().endsWith(".geojson") || name.toLowerCase().endsWith(".json"));
+  if (!geojsonName) throw new Error("HOT archive contains no GeoJSON file");
+  const geojson = JSON.parse(strFromU8(files[geojsonName]));
+  if (!geojson || !Array.isArray(geojson.features)) throw new Error("HOT GeoJSON FeatureCollection validation failed");
+
+  const rows = [];
+  for (const feature of geojson.features) {
+    if (!feature || !feature.geometry || feature.geometry.type !== "Point") continue;
+    const p = feature.properties || {};
+    const province = normalizePlaceName(p.adm1_name || p.adm1 || "");
+    if (province && !province.includes("tehran")) continue;
+    const county = HOT_COUNTY_ALIASES.get(normalizePlaceName(p.adm2_name || p.adm2_name_fa || p.county || ""));
+    if (!county) continue;
+    const placeClass = String(p.place || "").trim();
+    if (!placeClass) continue;
+    const c = feature.geometry.coordinates || [];
+    const longitude = Number(c[0]), latitude = Number(c[1]);
+    if (!Number.isFinite(longitude) || !Number.isFinite(latitude) || longitude < 44 || longitude > 64 || latitude < 24 || latitude > 41) continue;
+    const osmId = String(feature.id || p.id || p.osm_id || "").trim();
+    if (!osmId) continue;
+    rows.push({
+      osm_id:osmId,name:p.name || null,name_fa:p.name_fa || null,name_en:p.name_en || p.name_latin || null,
+      place_class:placeClass,longitude,latitude,province:"تهران",county,
+      adm1_pcode:p.adm1_pcode || null,adm2_pcode:p.adm2_pcode || null,
+      source:"HOT/OSM",source_snapshot:"2026-12-02",license:"ODbL-1.0",
+      metadata:{landuse:p.landuse || null,population:p.population || null,source:p.source || null,
+        adminCountyName:p.adm2_name || null,adminProvinceName:p.adm1_name || null}
+    });
+  }
+  if (!rows.length) throw new Error("HOT import matched zero target-county point settlements; existing data preserved");
+
+  await client.query("BEGIN");
+  try {
+    await client.query("DELETE FROM radar_settlement_points WHERE source='HOT/OSM' AND county = ANY($1::text[])",[["ورامین","پاکدشت","پیشوا","قرچک","دماوند","فیروزکوه"]]);
+    const insertSql = "INSERT INTO radar_settlement_points " +
+      "(osm_id,name,name_fa,name_en,place_class,longitude,latitude,province,county,adm1_pcode,adm2_pcode,source,source_snapshot,license,metadata) " +
+      "SELECT x.osm_id,x.name,x.name_fa,x.name_en,x.place_class,x.longitude,x.latitude,x.province,x.county,x.adm1_pcode,x.adm2_pcode,x.source,NULLIF(x.source_snapshot,'')::date,x.license,x.metadata " +
+      "FROM jsonb_to_recordset($1::jsonb) AS x(osm_id TEXT,name TEXT,name_fa TEXT,name_en TEXT,place_class TEXT,longitude DOUBLE PRECISION,latitude DOUBLE PRECISION,province TEXT,county TEXT,adm1_pcode TEXT,adm2_pcode TEXT,source TEXT,source_snapshot TEXT,license TEXT,metadata JSONB) " +
+      "ON CONFLICT(osm_id) DO UPDATE SET name=EXCLUDED.name,name_fa=EXCLUDED.name_fa,name_en=EXCLUDED.name_en,place_class=EXCLUDED.place_class,longitude=EXCLUDED.longitude,latitude=EXCLUDED.latitude,province=EXCLUDED.province,county=EXCLUDED.county,adm1_pcode=EXCLUDED.adm1_pcode,adm2_pcode=EXCLUDED.adm2_pcode,source=EXCLUDED.source,source_snapshot=EXCLUDED.source_snapshot,license=EXCLUDED.license,metadata=EXCLUDED.metadata,updated_at=NOW()";
+    await client.query(insertSql,[JSON.stringify(rows)]);
+    await client.query(
+      "INSERT INTO radar_dataset_sync(source_key,source_version,feature_count,metadata) VALUES($1,$2,$3,$4::jsonb) " +
+      "ON CONFLICT(source_key) DO UPDATE SET source_version=EXCLUDED.source_version,imported_at=NOW(),feature_count=EXCLUDED.feature_count,metadata=EXCLUDED.metadata",
+      [sourceKey,version,rows.length,JSON.stringify({publisher:"Humanitarian OpenStreetMap Team (HOT)",dataset:"Populated Places of Iran",snapshot:"2026-12-02",license:"ODbL-1.0",geometryImported:"Point features with place=* only",coverageNote:"Volunteer-mapped; may be incomplete in remote settlements"})]
+    );
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  }
+  return {status:"imported",featureCount:rows.length,sourceVersion:version};
+}
+
+
 async function main() {
   const client = await pool.connect();
   let runId;
@@ -292,6 +392,15 @@ async function main() {
       "INSERT INTO radar_collection_runs(status) VALUES ('running') RETURNING id"
     );
     runId = started.rows[0].id;
+
+    try {
+      const settlementSync = await syncHotSettlementPoints(client);
+      details.push({ source:"hotosm_populated_places", status:settlementSync.status, featureCount:settlementSync.featureCount });
+      console.log(JSON.stringify({ settlementDataset:settlementSync }));
+    } catch (error) {
+      details.push({ source:"hotosm_populated_places", status:"error", error:String(error.message || error).slice(0,300) });
+      console.error("HOT settlement import failed:",error);
+    }
 
     const sources = [
       { key: "mempool_hashrate_1w", metric: "bitcoin_hashrate_1w", path: "/v1/mining/hashrate/1w", scope: "Global" },
