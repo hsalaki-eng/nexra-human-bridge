@@ -62,3 +62,21 @@ test("analytical mirror uses only the default main schema and no destructive dat
     assert.match(table, /^radar_[a-z0-9_]+$/);
   }
 });
+
+test("no subscriber, device, exact-location, token, or authorization identifiers enter any analytics table", () => {
+  const forbidden = new Set([
+    "client_ip", "destination_ip", "flow_id", "subscriber_ref_hash",
+    "device_ref_hash", "location_ref", "authorization_reference",
+    "ingest_token_hash", "latitude", "longitude", "evidence_metadata",
+  ]);
+  for (const [table, select, columns] of MOTHERDUCK_TABLES) {
+    for (const name of columns.split(",")) {
+      assert.ok(!forbidden.has(name), `${table} mirrors restricted field ${name}`);
+    }
+    for (const expression of select.split(",")) {
+      const alias = expression.match(/\\s+AS\\s+(\\w+)$/i);
+      const name = alias ? alias[1] : expression.trim().split(/\\s+/).at(-1);
+      assert.ok(!forbidden.has(name), `${table} selects restricted field ${name}`);
+    }
+  }
+});
