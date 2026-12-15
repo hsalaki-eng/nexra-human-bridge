@@ -1,4 +1,4 @@
-name: NEXRA PECPool Stratum endpoint expansion probe
+name: NEXRA public BTC Stratum protocol discovery
 
 on:
   push:
@@ -11,72 +11,104 @@ permissions:
   contents: read
 
 jobs:
-  stratum-handshake:
+  public-stratum-discovery:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
-      - name: Run one-shot Stratum V1 subscribe checks on advertised alternate ports
+      - name: One-shot unauthenticated Stratum V1 subscribe checks
         shell: bash
         run: |
-          python3 - <<'PY' | tee stratum-expansion.jsonl
-          import socket, ssl, json, hashlib, time
+          python3 - <<'PY' | tee stratum-public-discovery.jsonl
+          import socket, ssl, json, time, hashlib
+          # Fixed allowlist of publicly advertised pool endpoints.
+          # One mining.subscribe only; deliberately no authorize, submit, shares,
+          # credentials, account APIs, scanning, or repeated polling.
           targets = [
-              ("btc-as.pecpool.com", "176.65.243.251", 8443, "plain"),
-              ("btc-ir.pecpool.com", "176.65.243.252", 8443, "plain"),
-              ("btc.pecpool.cc", "176.65.243.253", 8443, "plain"),
-              ("btc.pecpool.cc", "176.65.243.253", 443, "plain"),
-              ("btc.pecpool.com", "84.16.240.212", 3333, "plain"),
-              ("btc.pecpool.com", "84.16.240.212", 443, "plain"),
+            ("PECPool", "btc-tls.pecpool.com", 443, "tls"),
+            ("PECPool", "btc-as.pecpool.com", 443, "plain"),
+            ("PECPool", "btc-ir.pecpool.com", 443, "plain"),
+            ("ViaBTC", "btc.viabtc.io", 3333, "plain"),
+            ("ViaBTC", "btc.viabtc.io", 443, "plain"),
+            ("ViaBTC", "btc-ssl.viabtc.io", 551, "tls"),
+            ("AntPool", "ss.antpool.com", 3333, "plain"),
+            ("AntPool", "ss.antpool.com", 443, "plain"),
+            ("F2Pool", "btc.f2pool.com", 1314, "plain"),
+            ("F2Pool", "btc-asia.f2pool.com", 3333, "plain"),
+            ("Braiins", "stratum.braiins.com", 3333, "plain"),
+            ("Braiins", "stratum.braiins.com", 443, "plain"),
+            ("EMCD", "gate.emcd.network", 3333, "plain"),
+            ("EMCD", "eu.emcd.network", 13339, "tls"),
+            ("Luxor", "btc.global.luxor.tech", 700, "plain"),
+            ("OCEAN", "mine.ocean.xyz", 3334, "plain"),
+            ("TrustPool", "btc.trustpool.cc", 3333, "plain"),
+            ("Kryptex", "btc.kryptex.network", 7014, "plain"),
+            ("SpiderPool", "btc-as.spiderpool.com", 3333, "plain"),
+            ("CloverPool", "us.ss.cloverpool.com", 3333, "plain"),
+            ("CloverPool", "eu.ss.cloverpool.com", 3333, "plain"),
           ]
-          for host, ip, port, transport in targets:
-              row = {"host": host, "ip": ip, "port": port, "transport_tested": transport,
-                     "observed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-              conn = None
-              try:
-                  raw = socket.create_connection((ip, port), timeout=5)
-                  row["tcp_connect"] = "connected"
-                  conn = raw
-                  request = {"id": 1, "method": "mining.subscribe", "params": ["NEXRA/0.1"]}
-                  conn.sendall((json.dumps(request, separators=(",", ":")) + chr(10)).encode())
+          for pool, host, port, transport in targets:
+            row={"pool":pool,"host":host,"port":port,"transport":transport,
+                 "observed_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),
+                 "probe":"single unauthenticated mining.subscribe; no mining.authorize/submit"}
+            conn=None
+            try:
+              infos=socket.getaddrinfo(host,port,type=socket.SOCK_STREAM)
+              ips=sorted(set(x[4][0] for x in infos))
+              row["dns_answers"]=ips
+              last_error=None
+              for ip in ips[:2]:
+                try:
+                  raw=socket.create_connection((ip,port),timeout=5)
+                  conn=ssl.create_default_context().wrap_socket(raw,server_hostname=host) if transport=="tls" else raw
+                  row["connected_ip"]=ip
+                  row["tcp_connect"]="connected"
+                  if transport=="tls":
+                    cert=conn.getpeercert(binary_form=True)
+                    row["tls_version"]=conn.version()
+                    row["certificate_sha256"]=hashlib.sha256(cert).hexdigest() if cert else None
+                  req={"id":1,"method":"mining.subscribe","params":["NEXRA-public-probe/0.2"]}
+                  conn.sendall((json.dumps(req,separators=(",",":"))+"\\n").encode())
                   conn.settimeout(4)
-                  buffer = b""
-                  messages = []
-                  deadline = time.monotonic() + 4
-                  while time.monotonic() < deadline and len(buffer) < 8192:
-                      try:
-                          chunk = conn.recv(2048)
-                          if not chunk:
-                              break
-                          buffer += chunk
-                          for line in buffer.decode("utf-8", "replace").splitlines():
-                              try:
-                                  msg = json.loads(line)
-                                  if msg not in messages:
-                                      messages.append(msg)
-                              except Exception:
-                                  pass
-                          if any(isinstance(m, dict) and m.get("id") == 1 for m in messages):
-                              break
-                      except socket.timeout:
-                          break
-                  row["response_text"] = buffer.decode("utf-8", "replace").strip()
-                  row["jsonrpc_messages"] = messages
-                  reply = next((m for m in messages if isinstance(m, dict) and m.get("id") == 1), None)
-                  row["jsonrpc_id"] = reply.get("id") if reply else None
-                  row["jsonrpc_result_present"] = "result" in reply if reply else False
-                  row["jsonrpc_error"] = reply.get("error") if reply else None
-                  row["looks_like_stratum_subscribe_reply"] = bool(reply and ("result" in reply or "error" in reply))
-              except Exception as e:
-                  row["error"] = type(e).__name__ + ": " + str(e)[:300]
-              finally:
-                  if conn is not None:
-                      try: conn.close()
-                      except Exception: pass
-              print(json.dumps(row, ensure_ascii=False))
+                  buf=b""
+                  msgs=[]
+                  deadline=time.monotonic()+4
+                  while time.monotonic()<deadline and len(buf)<8192:
+                    try:
+                      chunk=conn.recv(2048)
+                      if not chunk: break
+                      buf+=chunk
+                      for line in buf.decode("utf-8","replace").splitlines():
+                        try:
+                          m=json.loads(line)
+                          if m not in msgs: msgs.append(m)
+                        except Exception: pass
+                      if any(isinstance(m,dict) and m.get("id")==1 for m in msgs): break
+                    except socket.timeout: break
+                  reply=next((m for m in msgs if isinstance(m,dict) and m.get("id")==1),None)
+                  row["jsonrpc_messages"]=msgs
+                  row["jsonrpc_id"]=reply.get("id") if reply else None
+                  row["jsonrpc_result_present"]=bool(reply and "result" in reply and reply.get("result") is not None)
+                  row["jsonrpc_error"]=reply.get("error") if reply else None
+                  row["protocol_confirmed"]="stratum_v1_subscribe_reply" if reply and ("result" in reply or "error" in reply) else "unconfirmed"
+                  break
+                except Exception as e:
+                  last_error=type(e).__name__+": "+str(e)[:250]
+                  if conn:
+                    try: conn.close()
+                    except Exception: pass
+                    conn=None
+              if not conn and last_error: row["error"]=last_error
+            except Exception as e:
+              row["error"]=type(e).__name__+": "+str(e)[:250]
+            finally:
+              if conn:
+                try: conn.close()
+                except Exception: pass
+            print(json.dumps(row,ensure_ascii=False))
           PY
-      - name: Preserve probe evidence
+      - name: Preserve machine-readable evidence
         uses: actions/upload-artifact@v4
         with:
-          name: nexra-pecpool-stratum-expansion
-          path: stratum-expansion.jsonl
-          retention-days: 3
+          name: nexra-public-btc-stratum-discovery
+          path: stratum-public-discovery.jsonl
+          retention-days: 7
