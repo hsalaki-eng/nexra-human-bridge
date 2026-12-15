@@ -178,3 +178,12 @@ The persistence function refuses any source not already registered with matching
 A flow can become a candidate only with repeated sessions plus either a verified mining-protocol sequence or a high-confidence classifier. A verified local result additionally requires time-aligned subscriber mapping, device mapping with a location reference, and independent endpoint evidence. Port numbers, ASN, RDAP, GeoIP and pool-server IPs are not protocol evidence.
 
 The current cloud collector does not receive telemetry from the target counties. This ingestion path is prepared for an owner-operated router/exporter or an ISP that explicitly authorizes and supplies NetFlow/IPFIX plus NAT/DHCP/RADIUS mapping. It does not create that access by itself.
+
+
+### HTTP ingestion gateway
+
+A dedicated Node HTTP gateway is included at `src/telemetry-gateway.js` and starts with `npm run start:telemetry`. It accepts only `POST /v1/telemetry/flows` with a per-source bearer token, a registered source ID, and a batch of 1–1000 normalized flow records. It applies a 1 MB body limit and per-source rate limit. Health is exposed at `GET /health`.
+
+The database stores only a SHA-256 hash of each source token (`ingest_token_hash`); the plaintext token is never stored. The gateway compares tokens using a constant-time comparison, verifies the source is enabled and authorization-verified, then persists normalized evidence in a transaction. The gateway has been staged as a separate Railway service, but it has not been deployed and has no active ingest endpoint yet.
+
+After a network owner has granted and documented authorization, an administrator must register that exact source in `radar_authorized_telemetry_sources` with `authorization_verified = TRUE`, `enabled = TRUE`, and the SHA-256 token hash. Do not mark a source verified or enable it until the authorization record has been checked. The router/exporter then sends flow batches to the gateway over HTTPS with `Authorization: Bearer <token>`. No ISP credentials, subscriber records, or device identifiers should be sent through chat.
