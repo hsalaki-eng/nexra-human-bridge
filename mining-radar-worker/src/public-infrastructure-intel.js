@@ -147,6 +147,49 @@ async function resolveDns(hostname, type) {
   };
 }
 
+export function summarizeBgpStatus(payload) {
+  const data = payload?.data || {};
+  const first = data.first_seen || null;
+  const last = data.last_seen || null;
+  const visibility = data.visibility || {};
+  return {
+    resource: data.resource || null,
+    queryTime: data.query_time || payload?.time || null,
+    firstSeen: first ? { time: first.time || null, prefix: first.prefix || null, originAsn: first.origin || null } : null,
+    lastSeen: last ? { time: last.time || null, prefix: last.prefix || null, originAsn: last.origin || null } : null,
+    visibility: {
+      ipv4PeersSeeing: visibility.v4?.ris_peers_seeing ?? null,
+      ipv4TotalPeers: visibility.v4?.total_ris_peers ?? null,
+      ipv6PeersSeeing: visibility.v6?.ris_peers_seeing ?? null,
+      ipv6TotalPeers: visibility.v6?.total_ris_peers ?? null,
+    },
+    currentOrigins: (data.origins || []).map((item) => item.origin).filter((value) => value !== undefined),
+  };
+}
+
+export function summarizeBgpHistory(payload) {
+  const groups = payload?.data?.by_origin || [];
+  const originSummaries = groups.slice(0, 20).map((group) => {
+    const timelines = (group.prefixes || []).flatMap((item) => item.timelines || []);
+    const latest = timelines.reduce((best, item) =>
+      !best || String(item.endtime || "") > String(best.endtime || "") ? item : best, null);
+    return {
+      originAsn: group.origin || null,
+      prefixCount: (group.prefixes || []).length,
+      timelineCount: timelines.length,
+      latestObservedEnd: latest?.endtime || null,
+      latestObservedStart: latest?.starttime || null,
+      latestPeerVisibility: latest?.full_peers_seeing ?? null,
+    };
+  });
+  return {
+    queryStart: payload?.data?.query_starttime || null,
+    queryEnd: payload?.data?.query_endtime || null,
+    origins: originSummaries,
+    truncatedOrWarnings: (payload?.messages || []).filter((item) => item?.[0] === "warning").map((item) => item[1]).slice(0, 5),
+  };
+}
+
 async function enrichIp(ip) {
   const [routing, registration] = await Promise.allSettled([
     getJson(`https://stat.ripe.net/data/network-info/data.json?resource=${encodeURIComponent(ip)}`),
@@ -155,6 +198,31 @@ async function enrichIp(ip) {
 
   const routeData = routing.status === "fulfilled" ? routing.value?.data : null;
   const rdapData = registration.status === "fulfilled" ? registration.value : null;
+  let bgpStatus = null;
+  let bgpHistory = null;
+  let bgpStatusError = null;
+  let bgpHistoryError = null;
+
+  if (routeData?.prefix) {
+    const now = new Date();
+    const start = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+    const params = new URLSearchParams({
+      resource: routeData.prefix,
+      starttime: start.toISOString(),
+      endtime: now.toISOString(),
+      max_rows: "10",
+      min_peers: "20",
+    });
+    const results = await Promise.allSettled([
+      getJson(`https://stat.ripe.net/data/routing-status/data.json?resource=${encodeURIComponent(ip)}`),
+      getJson(`https://stat.ripe.net/data/routing-history/data.json?${params.toString()}`),
+    ]);
+    if (results[0].status === "fulfilled") bgpStatus = summarizeBgpStatus(results[0].value);
+    else bgpStatusError = String(results[0].reason?.message || results[0].reason).slice(0, 240);
+    if (results[1].status === "fulfilled") bgpHistory = summarizeBgpHistory(results[1].value);
+    else bgpHistoryError = String(results[1].reason?.message || results[1].reason).slice(0, 240);
+  }
+
   return {
     ip,
     addressFamily: isIP(ip) === 4 ? "IPv4" : "IPv6",
@@ -163,6 +231,7 @@ async function enrichIp(ip) {
       asns: Array.isArray(routeData.asns) ? routeData.asns : [],
       holder: routeData.holder || null,
     } : null,
+    bgp: { status: bgpStatus, history365d: bgpHistory },
     registration: rdapData ? {
       handle: rdapData.handle || null,
       name: rdapData.name || null,
@@ -174,8 +243,10 @@ async function enrichIp(ip) {
     lookupErrors: {
       routing: routing.status === "rejected" ? String(routing.reason?.message || routing.reason) : null,
       registration: registration.status === "rejected" ? String(registration.reason?.message || registration.reason) : null,
+      bgpStatus: bgpStatusError,
+      bgpHistory: bgpHistoryError,
     },
-    locationPolicy: "IP registration country/ASN is not a physical miner location.",
+    locationPolicy: "BGP origin/prefix and IP registration do not establish physical server or miner location.",
   };
 }
 
