@@ -1,5 +1,6 @@
 import pg from "pg";
 import { unzipSync, strFromU8 } from "fflate";
+import { collectPublicInfrastructureIntel } from "./public-infrastructure-intel.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -43,6 +44,30 @@ async function ensureSchema(client) {
       enabled BOOLEAN NOT NULL DEFAULT TRUE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS radar_public_infrastructure_observations (
+      id BIGSERIAL PRIMARY KEY,
+      observed_at TIMESTAMPTZ NOT NULL,
+      hostname TEXT NOT NULL,
+      ip INET,
+      record_type TEXT,
+      dns_ttl INTEGER,
+      provider TEXT,
+      service_role TEXT NOT NULL,
+      routing_prefix TEXT,
+      asns JSONB NOT NULL DEFAULT '[]'::jsonb,
+      rdap_metadata JSONB,
+      evidence_url TEXT,
+      evidence_scope TEXT NOT NULL DEFAULT 'public_pool_infrastructure'
+        CHECK (evidence_scope = 'public_pool_infrastructure'),
+      miner_attribution TEXT NOT NULL DEFAULT 'not_established'
+        CHECK (miner_attribution = 'not_established'),
+      raw_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS radar_public_infra_observed_idx
+      ON radar_public_infrastructure_observations(observed_at DESC);
+    CREATE INDEX IF NOT EXISTS radar_public_infra_hostname_idx
+      ON radar_public_infrastructure_observations(hostname, observed_at DESC);
     CREATE TABLE IF NOT EXISTS radar_collection_runs (
       id BIGSERIAL PRIMARY KEY,
       started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -392,6 +417,45 @@ async function main() {
       "INSERT INTO radar_collection_runs(status) VALUES ('running') RETURNING id"
     );
     runId = started.rows[0].id;
+
+    try {
+      const infra = await collectPublicInfrastructureIntel();
+      let infraRows = 0;
+      for (const observation of infra.observations || []) {
+        const addresses = observation.publicAddresses || [];
+        const rows = addresses.length ? addresses : [null];
+        for (const address of rows) {
+          await client.query(
+            `INSERT INTO radar_public_infrastructure_observations
+              (observed_at,hostname,ip,record_type,dns_ttl,provider,service_role,
+               routing_prefix,asns,rdap_metadata,evidence_url,raw_payload)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb)`,
+            [
+              observation.observedAt, observation.hostname, address?.ip || null,
+              address?.recordType || null, address?.ttl ?? null, observation.provider,
+              observation.role, address?.routing?.prefix || null,
+              JSON.stringify(address?.routing?.asns || []),
+              JSON.stringify(address?.registration || null), observation.evidenceUrl,
+              JSON.stringify({ ...observation, publicAddresses: undefined, address }),
+            ]
+          );
+          infraRows += 1;
+        }
+      }
+      details.push({
+        source: "public_infrastructure_intel",
+        status: infra.failures?.length ? "partial" : "ok",
+        observations: infra.observations?.length || 0,
+        addressRows: infraRows,
+        failures: infra.failures || [],
+        evidenceScope: "public_pool_infrastructure",
+        minerAttribution: "not_established",
+      });
+      console.log(JSON.stringify({ publicInfrastructureIntel: { observations: infra.observations?.length || 0, addressRows: infraRows, failures: infra.failures || [] } }));
+    } catch (error) {
+      details.push({ source: "public_infrastructure_intel", status: "error", error: String(error.message || error).slice(0, 300) });
+      console.error("Public infrastructure intelligence failed:", error);
+    }
 
     try {
       const settlementSync = await syncHotSettlementPoints(client);
