@@ -73,8 +73,13 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     throw new Error("acceptedShareCount must be a non-negative integer");
   }
 
-  const subscriberMapping = verifiedMapping(flow.subscriberMapping, startMs, endMs);
-  const deviceMapping = verifiedMapping(flow.deviceMapping, startMs, endMs);
+  const subscriberMapping = verifiedMapping(flow.subscriberMapping, startMs, endMs) &&
+    typeof flow.subscriberMapping.referenceHash === "string" && flow.subscriberMapping.referenceHash.trim().length > 0;
+  const deviceMapping = verifiedMapping(flow.deviceMapping, startMs, endMs) &&
+    typeof flow.deviceMapping.referenceHash === "string" && flow.deviceMapping.referenceHash.trim().length > 0;
+  if (flow.destinationPort != null && (!Number.isInteger(flow.destinationPort) || flow.destinationPort < 1 || flow.destinationPort > 65535)) {
+    throw new Error("destinationPort must be an integer between 1 and 65535");
+  }
   const endpointVerified = flow.endpointEvidence?.verified === true &&
     typeof flow.endpointEvidence?.reference === "string" &&
     flow.endpointEvidence.reference.trim().length > 0;
@@ -139,4 +144,58 @@ export function prepareAuthorizedFlowBatch(source, flows = []) {
   if (!Array.isArray(flows)) throw new Error("flows must be an array");
   if (flows.length > 5000) throw new Error("A single batch cannot exceed 5000 flows");
   return flows.map((flow) => prepareAuthorizedFlowEvidence(source, flow));
+}
+
+
+/**
+ * Persist only normalized metadata after checking the source's authorization
+ * against the registered source record. No packet contents are stored.
+ */
+export async function persistAuthorizedFlowBatch(client, source, flows = []) {
+  validateTelemetrySource(source);
+  const registered = await client.query(
+    `SELECT source_type, authorization_reference, authorization_verified, enabled
+       FROM radar_authorized_telemetry_sources WHERE source_id = $1`,
+    [source.sourceId],
+  );
+  const row = registered.rows?.[0];
+  if (!row || row.enabled !== true || row.authorization_verified !== true ||
+      row.source_type !== source.sourceType ||
+      row.authorization_reference !== source.authorizationReference.trim()) {
+    throw new Error("Telemetry source is not registered with matching verified authorization");
+  }
+
+  const prepared = prepareAuthorizedFlowBatch(source, flows);
+  let inserted = 0;
+  for (const item of prepared) {
+    const result = await client.query(
+      `INSERT INTO radar_authorized_flow_evidence
+        (source_id, flow_id, observed_start_at, observed_end_at, client_ip, destination_ip,
+         destination_port, transport, protocol_signature, classifier_confidence,
+         repeated_session_count, accepted_share_count, subscriber_ref_hash, device_ref_hash,
+         location_ref, mapping_verified, classification, score, score_reasons,
+         evidence_metadata, authorization_reference)
+       VALUES ($1,$2,$3,$4,$5::inet,$6::inet,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,
+               $19::jsonb,$20::jsonb,$21)
+       ON CONFLICT (source_id, flow_id) DO NOTHING
+       RETURNING id`,
+      [
+        item.sourceId, item.flowId, item.observedStart, item.observedEnd, item.clientIp,
+        item.destinationIp, item.destinationPort, item.transport, item.protocolSignature,
+        item.classifierConfidence, item.repeatedSessionCount, item.acceptedShareCount,
+        item.subscriberRefHash, item.deviceRefHash, item.locationRef, item.mappingVerified,
+        item.classification, item.score, JSON.stringify(item.scoreReasons),
+        JSON.stringify(item.evidenceMetadata), item.authorizationReference,
+      ],
+    );
+    inserted += result.rowCount || 0;
+  }
+  return {
+    received: prepared.length,
+    inserted,
+    duplicates: prepared.length - inserted,
+    minerCandidates: prepared.filter((item) => item.classification === "miner_candidate").length,
+    verifiedLocalMiners: prepared.filter((item) => item.classification === "verified_local_miner").length,
+    evidenceScope: "authorized_network_telemetry",
+  };
 }
