@@ -590,5 +590,85 @@
       "claim_status": "service_offer_only",
       "notes": "Full ad describes buying/selling, installation, silent boxes and hashboard/PSU repair; no actual unit or operating site disclosed."
     }
+  ],
+  "component_fingerprints": [
+    {
+      "manufacturer": "Bitmain",
+      "model_family": "Antminer S9j",
+      "component": "ASIC hash chip",
+      "reported_chip_family": "BM1387",
+      "process_nm": 16,
+      "chips_per_hashboard": 63,
+      "hashboard_count": 3,
+      "total_chip_count": 189,
+      "confidence": "medium_high",
+      "evidence_type": "secondary_repair_reference_plus_manufacturer_chip_count",
+      "sources": [
+        "https://support.bitmain.com/hc/en-us/articles/360020079754-S9j-Specifications",
+        "https://d-central.tech/antminer-s9j-specifications/"
+      ],
+      "limitations": "BITMAIN confirms 189 total chips and 3 hashboards; BM1387 and 63-per-board are corroborated by secondary repair references. BM1387 is a chip family code, not a unique chip serial."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model_family": "Whatsminer M30S++",
+      "component": "ASIC hash chip",
+      "reported_chip_family": [
+        "KF1950",
+        "KF1968",
+        "KF1968E"
+      ],
+      "process_nm": null,
+      "chips_per_hashboard": null,
+      "hashboard_count": 3,
+      "total_chip_count": null,
+      "confidence": "medium",
+      "evidence_type": "secondary_repair_reference",
+      "sources": [
+        "https://lys-sz.com/blogs/news/whatsminer-m30s-common-failures-repair-guide"
+      ],
+      "limitations": "Repair reference says chip type depends on hashboard revision and instructs checking physical chip marking; exact part must not be inferred from model name alone."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model_family": "Whatsminer M30S++",
+      "component": "control board",
+      "reported_board_family": "CB6_V10",
+      "reported_board_revision": "V1.3",
+      "confidence": "high",
+      "evidence_type": "manufacturer_support_kb",
+      "sources": [
+        "https://support.whatsminer.com/en-US/article/676"
+      ],
+      "limitations": "Manufacturer support article cites CB6_V10 V1.3 as original board for one M30S++ case and describes air-cooled CB6_V10, hydro CB6_V5, immersion CB6_V7. Revisions may vary."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model_family": "Whatsminer M50S",
+      "component": "ASIC hash chip",
+      "reported_chip_family": "MicroBT proprietary ASIC",
+      "process_nm": null,
+      "chips_per_hashboard": null,
+      "hashboard_count": 3,
+      "total_chip_count": 280,
+      "confidence": "low_medium",
+      "evidence_type": "secondary_repair_reference",
+      "sources": [
+        "https://d-central.tech/whatsminer-m50s-specs"
+      ],
+      "limitations": "Approximate chip count and proprietary ASIC description are secondary-source claims, not a manufacturer datasheet. Not a unique identifier."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model_family": "Whatsminer M50S",
+      "component": "control board",
+      "reported_board_family": "CB6_V10",
+      "confidence": "medium",
+      "evidence_type": "secondary_compatibility_reference",
+      "sources": [
+        "https://lys-sz.com/blogs/news/whatsminer-control-board-identification-replacement-guide"
+      ],
+      "limitations": "Compatibility lists are revision-sensitive; do not assume every M50S revision has the same control board without label/firmware telemetry."
+    }
   ]
 }
