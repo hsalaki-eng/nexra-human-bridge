@@ -1,6 +1,10 @@
 import pg from "pg";
 import { unzipSync, strFromU8 } from "fflate";
-import { collectPublicInfrastructureIntel } from "./public-infrastructure-intel.js";
+import {
+  collectPublicInfrastructureIntel,
+  buildInfrastructureSnapshot,
+  diffInfrastructureSnapshots,
+} from "./public-infrastructure-intel.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -74,6 +78,28 @@ async function ensureSchema(client) {
       ON radar_public_infrastructure_observations(observed_at DESC);
     CREATE INDEX IF NOT EXISTS radar_public_infra_hostname_idx
       ON radar_public_infrastructure_observations(hostname, observed_at DESC);
+    CREATE TABLE IF NOT EXISTS radar_public_infrastructure_snapshots (
+      hostname TEXT PRIMARY KEY,
+      observed_at TIMESTAMPTZ NOT NULL,
+      snapshot_payload JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS radar_public_infrastructure_events (
+      id BIGSERIAL PRIMARY KEY,
+      observed_at TIMESTAMPTZ NOT NULL,
+      hostname TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      changed_fields JSONB NOT NULL DEFAULT '[]'::jsonb,
+      previous_snapshot JSONB,
+      current_snapshot JSONB NOT NULL,
+      evidence_scope TEXT NOT NULL DEFAULT 'public_pool_infrastructure'
+        CHECK (evidence_scope = 'public_pool_infrastructure'),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS radar_public_infra_events_time_idx
+      ON radar_public_infrastructure_events(observed_at DESC);
+    CREATE INDEX IF NOT EXISTS radar_public_infra_events_host_idx
+      ON radar_public_infrastructure_events(hostname, observed_at DESC);
     CREATE TABLE IF NOT EXISTS radar_collection_runs (
       id BIGSERIAL PRIMARY KEY,
       started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -427,7 +453,33 @@ async function main() {
     try {
       const infra = await collectPublicInfrastructureIntel();
       let infraRows = 0;
+      let infraEvents = 0;
       for (const observation of infra.observations || []) {
+        const snapshot = buildInfrastructureSnapshot(observation);
+        const previousResult = await client.query(
+          "SELECT snapshot_payload FROM radar_public_infrastructure_snapshots WHERE hostname=$1",
+          [observation.hostname]
+        );
+        const previousSnapshot = previousResult.rows[0]?.snapshot_payload || null;
+        const detectedEvents = diffInfrastructureSnapshots(previousSnapshot, snapshot);
+        for (const event of detectedEvents) {
+          await client.query(
+            `INSERT INTO radar_public_infrastructure_events
+              (observed_at,hostname,event_type,changed_fields,previous_snapshot,current_snapshot)
+             VALUES ($1,$2,$3,$4::jsonb,$5::jsonb,$6::jsonb)`,
+            [observation.observedAt, observation.hostname, event.eventType,
+             JSON.stringify(event.changedFields), JSON.stringify(previousSnapshot),
+             JSON.stringify(snapshot)]
+          );
+          infraEvents += 1;
+        }
+        await client.query(
+          `INSERT INTO radar_public_infrastructure_snapshots(hostname,observed_at,snapshot_payload,updated_at)
+           VALUES($1,$2,$3::jsonb,NOW())
+           ON CONFLICT(hostname) DO UPDATE SET observed_at=EXCLUDED.observed_at,
+             snapshot_payload=EXCLUDED.snapshot_payload,updated_at=NOW()`,
+          [observation.hostname, observation.observedAt, JSON.stringify(snapshot)]
+        );
         const addresses = observation.publicAddresses || [];
         const rows = addresses.length ? addresses : [null];
         for (const address of rows) {
@@ -455,12 +507,13 @@ async function main() {
         status: infra.failures?.length ? "partial" : "ok",
         observations: infra.observations?.length || 0,
         addressRows: infraRows,
+        changeEvents: infraEvents,
         failures: infra.failures || [],
         requestCache: infra.requestCache || null,
         evidenceScope: "public_pool_infrastructure",
         minerAttribution: "not_established",
       });
-      console.log(JSON.stringify({ publicInfrastructureIntel: { observations: infra.observations?.length || 0, addressRows: infraRows, failures: infra.failures || [], requestCache: infra.requestCache || null } }));
+      console.log(JSON.stringify({ publicInfrastructureIntel: { observations: infra.observations?.length || 0, addressRows: infraRows, changeEvents: infraEvents, failures: infra.failures || [], requestCache: infra.requestCache || null } }));
     } catch (error) {
       details.push({ source: "public_infrastructure_intel", status: "error", error: String(error.message || error).slice(0, 300) });
       console.error("Public infrastructure intelligence failed:", error);
