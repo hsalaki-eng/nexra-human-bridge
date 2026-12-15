@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import pg from "pg";
 import { persistAuthorizedFlowBatch } from "./authorized-telemetry-ingest.js";
 import { ensureAsicTelemetrySchema, persistAsicTelemetryBatch } from "./asic-telemetry-ingest.js";
+import { ensurePublicHardwareListingSchema } from "./hardware-listing-ingest.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -72,6 +73,43 @@ async function handle(request, response) {
       return send(response, 200, { ok: true, service: "nexra-authorized-telemetry-gateway" });
     } catch {
       return send(response, 503, { ok: false });
+    }
+  }
+
+  if (url.pathname === "/v1/hardware-leads/summary" && request.method === "GET") {
+    try {
+      const [totals, areas, algorithms, services] = await Promise.all([
+        pool.query(`SELECT COUNT(*)::int AS listing_leads,
+                           COUNT(*) FILTER (WHERE claim_payload->>'farmLiquidationClaim' = 'true')::int AS farm_liquidation_claims,
+                           MAX(observed_at) AS latest_observed_at
+                      FROM radar_public_hardware_listing_leads
+                     WHERE expires_at > NOW()`),
+        pool.query(`SELECT ad_area, COUNT(*)::int AS count
+                      FROM radar_public_hardware_listing_leads
+                     WHERE expires_at > NOW()
+                     GROUP BY ad_area ORDER BY count DESC, ad_area`),
+        pool.query(`SELECT algorithm, COUNT(*)::int AS count
+                      FROM radar_public_hardware_listing_leads
+                     WHERE expires_at > NOW()
+                     GROUP BY algorithm ORDER BY count DESC, algorithm`),
+        pool.query(`SELECT ad_area, signal_type, COUNT(*)::int AS count
+                      FROM radar_public_hardware_service_signals
+                     WHERE expires_at > NOW()
+                     GROUP BY ad_area, signal_type ORDER BY ad_area, signal_type`)
+      ]);
+      return send(response, 200, {
+        evidenceScope: "public_listing_lead",
+        minerAttribution: "not_established",
+        localScoring: "excluded",
+        totals: totals.rows[0],
+        areas: areas.rows,
+        algorithms: algorithms.rows,
+        serviceSignals: services.rows,
+        locationSemantics: "ad_area_only_not_verified_device_site"
+      });
+    } catch (error) {
+      console.error("Hardware lead summary unavailable:", String(error?.message || error).slice(0, 200));
+      return send(response, 503, { error: "Hardware lead summary unavailable" });
     }
   }
 
@@ -152,7 +190,7 @@ const server = createServer((request, response) => {
   });
 });
 
-ensureAsicTelemetrySchema(pool).then(() => {
+Promise.all([ensureAsicTelemetrySchema(pool), ensurePublicHardwareListingSchema(pool)]).then(() => {
   server.listen(PORT, "0.0.0.0", () => {
     console.log(JSON.stringify({ service: "nexra-authorized-telemetry-gateway", port: PORT, deviceTelemetry: true }));
   });
