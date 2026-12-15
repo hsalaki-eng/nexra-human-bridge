@@ -205,7 +205,6 @@ export function buildInfrastructureSnapshot(observation) {
       type,
       name: String(record.name || "").toLowerCase(),
       data: String(record.data || "").toLowerCase(),
-      ttl: Number.isFinite(Number(record.ttl)) ? Number(record.ttl) : null,
     }))
   ).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 
