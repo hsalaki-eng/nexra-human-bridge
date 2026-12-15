@@ -1,5 +1,6 @@
 import pg from "pg";
 import { unzipSync, strFromU8 } from "fflate";
+import { syncMotherDuck } from "./motherduck-sync.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -431,6 +432,11 @@ async function main() {
       "UPDATE radar_collection_runs SET finished_at=NOW(), status=$2, successful_sources=$3, failed_sources=$4, notes=$5::jsonb WHERE id=$1",
       [runId, failure === 0 ? "success" : success > 0 ? "partial" : "failed", success, failure, JSON.stringify({ details, geographic_scope: GEOGRAPHIC_SCOPE, local_detection_count: 0, local_detection_status: "not_established_by_global_or_pool_data" })]
     );
+    if (process.env.MOTHERDUCK_TOKEN) {
+      await syncMotherDuck(pool).catch((error) => console.error("MotherDuck sync fatal:", String(error.message || error).slice(0, 300)));
+    } else {
+      console.log("MotherDuck sync not configured; PostgreSQL remains the source of truth.");
+    }
     console.log(JSON.stringify({ runId, successfulSources: success, failedSources: failure, details }));
     if (success === 0) process.exitCode = 1;
   } catch (error) {
