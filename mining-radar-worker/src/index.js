@@ -455,6 +455,8 @@ async function main() {
       let infraRows = 0;
       let infraEvents = 0;
       for (const observation of infra.observations || []) {
+        await client.query("BEGIN");
+        try {
         const snapshot = buildInfrastructureSnapshot(observation);
         const previousResult = await client.query(
           "SELECT snapshot_payload FROM radar_public_infrastructure_snapshots WHERE hostname=$1",
@@ -500,6 +502,11 @@ async function main() {
             ]
           );
           infraRows += 1;
+        }
+        await client.query("COMMIT");
+        } catch (error) {
+          await client.query("ROLLBACK");
+          throw error;
         }
       }
       details.push({
