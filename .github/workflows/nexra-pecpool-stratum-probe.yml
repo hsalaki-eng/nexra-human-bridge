@@ -67,7 +67,7 @@ jobs:
                     row["tls_version"]=conn.version()
                     row["certificate_sha256"]=hashlib.sha256(cert).hexdigest() if cert else None
                   req={"id":1,"method":"mining.subscribe","params":["NEXRA-public-probe/0.2"]}
-                  conn.sendall((json.dumps(req,separators=(",",":"))+"\\n").encode())
+                  conn.sendall((json.dumps(req,separators=(",",":"))+"\n").encode())
                   conn.settimeout(4)
                   buf=b""
                   msgs=[]
