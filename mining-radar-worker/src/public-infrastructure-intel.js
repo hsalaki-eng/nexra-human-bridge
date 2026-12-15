@@ -54,7 +54,7 @@ function isPublicIp(ip) {
 }
 
 async function resolveDns(hostname, type) {
-  const url = new URL("https://cloudflare-dns.com/dns-query");
+  const url = new URL("https://dns.google/resolve");
   url.searchParams.set("name", hostname);
   url.searchParams.set("type", type);
   const payload = await getJson(url.toString(), "application/dns-json");
