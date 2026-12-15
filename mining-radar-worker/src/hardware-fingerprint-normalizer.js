@@ -19,8 +19,8 @@ const ALGORITHMS = {
   "Antminer S21":"SHA-256","Antminer S19":"SHA-256","Antminer S9j":"SHA-256","Antminer L3+":"Scrypt","Antminer Z15":"Equihash"
 };
 function extractHashrate(text) {
-  const multi=String(text||"").match(/(?:^|\\s)(\\d{2,3}(?:\\s+\\d{2,3}){1,3})\\s*تراهش/i);
-  if(multi) return multi[1].trim().split(/\\s+/).map(x=>({value:Number(x),unit:"TH/s"}));
+  const multi=String(text||"").match(/(?:^|\s)(\d{2,3}(?:\s+\d{2,3}){1,3})\s*تراهش/i);
+  if(multi) return multi[1].trim().split(/\s+/).map(x=>({value:Number(x),unit:"TH/s"}));
   const values=[];
   const re=/(\d+(?:[.,]\d+)?)\s*(TH\/s|THS|تراهش|GH\/s|GHS|گیگاهش|MH\/s|MHS|مگاهش)/gi;
   for(const m of String(text||"").matchAll(re)) {
@@ -29,11 +29,9 @@ function extractHashrate(text) {
     values.push({value:n*scale,unit:unit.startsWith("th")||unit==="تراهش"?"TH/s":unit.startsWith("gh")||unit==="گیگاهش"?"GH/s":"MH/s"});
   }
   if(values.length) return values;
-  const multi=String(text||"").match(/(?:^|\s)(\d{2,3}(?:\s+\d{2,3}){1,3})\s*تراهش/i);
-  if(multi) return multi[1].trim().split(/\s+/).map(x=>({value:Number(x),unit:"TH/s"}));
   return [];
 }
-function norm(s){return String(s||"").toLowerCase().replace(/[\\s_-]/g,"");}
+function norm(s){return String(s||"").toLowerCase().replace(/[\s_-]/g,"");}
 export function normalizeHardwareListing({title="",description="",catalog={model_reference:[]},source="unknown",url=null,area=null,observedAt=null}={}) {
   const text=[title,description].join(" ");
   let model=null;
