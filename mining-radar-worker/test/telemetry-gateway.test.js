@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hashIngestToken, tokenMatches } from "../src/telemetry-gateway.js";
+import { hashIngestToken, tokenMatches } from "../src/telemetry-auth.js";
 
 test("ingest tokens are stored as SHA-256 hashes and compared safely", () => {
   const token = "nexra-test-token-never-use-in-production";
