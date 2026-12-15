@@ -13,10 +13,10 @@ Build a repeatable, evidence-led system that discovers public mining infrastruct
 Maintain a versioned catalog of pool hostnames, coin/protocol, documented ports, provider source, first/last seen timestamps, DNS answers, TTL, CNAME chain, BGP origin, RDAP metadata, and historical changes.
 
 Initial provider-documented Iran-labelled leads:
-- EMCD: `ir.emcd.io` and alternate `gate.emcd.io`; the provider's Persian public channel lists BTC and LTC/DOGE Stratum ports.
-- PECPool: `btc-ir.pecpool.com` and alternate `btc.pecpool.cc`; provider documentation lists an Iran-designated BTC endpoint.
+- EMCD: its Persian public channel lists `ir.emcd.io` and BTC/LTC-DOGE Stratum ports. At the 2026-12-15 DNS check, both A and AAAA queries returned no address records, so this hostname is documented but excluded from active DNS polling until it resolves again. `gate.emcd.io` is retained only as a public alternate pool endpoint, not labelled Iran-specific.
+- PECPool: `btc-ir.pecpool.com` and alternate `btc.pecpool.cc`; provider documentation lists an Iran-designated BTC endpoint. Both names currently resolve to `176.65.243.252` and `176.65.243.253` respectively. RIPEstat maps both addresses to `176.65.243.0/24`, origin ASN `43754`; RDAP identifies the allocation as `IR-ASIATECH-NET` (country code IR). This is a useful local-network infrastructure clue, but it does not prove exact server placement or identify miners connecting to the pool.
 
-A provider's regional label is not proof of physical hosting location. A pool endpoint is never classified as a miner.
+A provider's regional label is not proof of physical hosting location. An Iranian ASN/RDAP allocation is stronger routing/registration evidence about the endpoint network, but still does not identify a miner. A pool endpoint is never classified as a miner.
 
 ### 2. Publicly indexed exposed mining services
 
