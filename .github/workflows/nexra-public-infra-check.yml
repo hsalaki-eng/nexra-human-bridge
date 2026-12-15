@@ -33,4 +33,5 @@ jobs:
           node --check mining-radar-worker/src/authorized-telemetry-ingest.js
           node --check mining-radar-worker/src/telemetry-auth.js
           node --check mining-radar-worker/src/telemetry-gateway.js
+          node --check mining-radar-worker/src/mining-flow-features.js
           node --test mining-radar-worker/test/*.test.js
