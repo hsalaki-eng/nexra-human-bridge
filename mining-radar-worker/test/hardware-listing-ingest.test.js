@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { preparePublicHardwareListingBatch, syncPublicHardwareListingLeads } from "../src/hardware-listing-ingest.js";
+
+test("public Divar catalog becomes separate non-scoring hardware leads",()=>{
+ const batch=preparePublicHardwareListingBatch();
+ assert.equal(batch.listings.length,11);
+ assert.equal(batch.serviceSignals.length,2);
+ assert.ok(batch.listings.every(x=>x.evidenceScope==="public_listing_lead"&&x.locationSemantics==="ad_area_only"&&x.eligibleForLocalScoring===false));
+ assert.ok(batch.serviceSignals.every(x=>x.claimStatus==="service_offer_only"));
+});
+
+test("Qarchak farm liquidation remains an unverified ad claim, not 30 confirmed miners",()=>{
+ const batch=preparePublicHardwareListingBatch();
+ const q=batch.listings.find(x=>x.adArea?.includes("قرچک"));
+ assert.equal(q.claimPayload.farmLiquidationClaim,true);
+ assert.equal(q.claimPayload.coolingBoxCount,3);
+ assert.equal(q.claimPayload.coolingBoxCapacityEach,10);
+ assert.equal(q.claimPayload.unitCountUnknown,true);
+ assert.equal(q.eligibleForLocalScoring,false);
+});
+
+test("Z15 stays in Equihash and KSol/s is not converted into SHA-256 TH/s",()=>{
+ const batch=preparePublicHardwareListingBatch();
+ const z=batch.listings.find(x=>x.sellerClaimModel==="Antminer Z15");
+ assert.equal(z.algorithm,"Equihash");
+ assert.equal(z.claimPayload.sellerClaimVariantToken,"420");
+ assert.equal(z.claimPayload.sellerClaimHashrateKsolS,undefined);
+});
+
+test("sync creates schema and idempotently upserts listing and service leads",async()=>{
+ const calls=[];
+ const client={query:async(sql,args)=>{calls.push({sql:String(sql),args});return {rowCount:1,rows:[]};}};
+ const result=await syncPublicHardwareListingLeads(client);
+ assert.equal(result.status,"success");
+ assert.equal(result.listingObservations,11);
+ assert.equal(result.serviceSignals,2);
+ assert.equal(result.localScoring,"excluded");
+ assert.ok(calls.some(x=>x.sql.includes("CREATE TABLE IF NOT EXISTS radar_public_hardware_listing_leads")));
+ assert.ok(calls.some(x=>x.sql.includes("eligible_for_local_scoring")));
+});
