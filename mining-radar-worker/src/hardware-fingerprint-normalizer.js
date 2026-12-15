@@ -28,8 +28,8 @@ function extractHashrate(text) {
   const re=/(\d+(?:[.,]\d+)?)\s*(TH\/s|THS|تراهش|GH\/s|GHS|گیگاهش|MH\/s|MHS|مگاهش)/gi;
   for(const m of String(text||"").matchAll(re)) {
     const n=Number(m[1].replace(",",".")), unit=m[2].toLowerCase();
-    const scale=unit.startsWith("th")||unit==="تراهش"?1:unit.startsWith("gh")||unit==="گیگاهش"?0.001:0.000001;
-    values.push({value:n*scale,unit:unit.startsWith("th")||unit==="تراهش"?"TH/s":unit.startsWith("gh")||unit==="گیگاهش"?"GH/s":"MH/s"});
+    const scale=unit.startsWith("th")||unit==="تراهش"||unit.startsWith("ksol")?1:unit.startsWith("gh")||unit==="گیگاهش"?0.001:0.000001;
+    values.push({value:n*scale,unit:unit.startsWith("th")||unit==="تراهش"?"TH/s":unit.startsWith("ksol")?"KSol/s":unit.startsWith("gh")||unit==="گیگاهش"?"GH/s":"MH/s"});
   }
   if(values.length) return values;
   return [];
