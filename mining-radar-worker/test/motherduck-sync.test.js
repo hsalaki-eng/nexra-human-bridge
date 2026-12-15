@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MOTHERDUCK_TABLES } from "../src/motherduck-sync.js";
+import { MOTHERDUCK_TABLES } from "../src/motherduck-schema.js";
 
 const byName = new Map(MOTHERDUCK_TABLES.map(([name, select, columns, ddl]) => [name, { select, columns, ddl }]));
 
