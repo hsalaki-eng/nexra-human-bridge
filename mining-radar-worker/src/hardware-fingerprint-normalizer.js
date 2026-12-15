@@ -1,17 +1,17 @@
 const MODEL_PATTERNS = [
-  ["Whatsminer M50S++", /\\bm50s\\s*\\+\\s*\\+/i],
-  ["Whatsminer M50S+", /\\bm50s\\s*\\+/i],
-  ["Whatsminer M50S", /\\bm50s\\b/i],
-  ["Whatsminer M50", /\\bm50\\b/i],
-  ["Whatsminer M30S++", /\\bm30s\\s*\\+\\s*\\+/i],
-  ["Whatsminer M61", /\\bm61\\b/i],
-  ["Whatsminer M32", /\\bm32\\b/i],
-  ["Whatsminer M31+", /\\bm31s?\\s*\\+/i],
-  ["Antminer S21", /\\bs21(?:\\s*(?:pro|xp|hydro|j))?\\b/i],
-  ["Antminer S19", /\\bs19(?:\\s*(?:jpro|kpro|hydro|pro))?\\b/i],
-  ["Antminer S9j", /\\bs9j\\b/i],
-  ["Antminer L3+", /\\bl3\\s*\\+/i],
-  ["Antminer Z15", /\\bz15\\b/i]
+  ["Whatsminer M50S++", /\bm50s\s*\+\s*\+/i],
+  ["Whatsminer M50S+", /\bm50s\s*\+/i],
+  ["Whatsminer M50S", /\bm50s\b/i],
+  ["Whatsminer M50", /\bm50\b/i],
+  ["Whatsminer M30S++", /\bm30s\s*\+\s*\+/i],
+  ["Whatsminer M61", /\bm61\b/i],
+  ["Whatsminer M32", /\bm32\b/i],
+  ["Whatsminer M31+", /\bm31s?\s*\+/i],
+  ["Antminer S21", /\bs21(?:\s*(?:pro|xp|hydro|j))?\b/i],
+  ["Antminer S19", /\bs19(?:\s*(?:jpro|kpro|hydro|pro))?\b/i],
+  ["Antminer S9j", /\bs9j\b/i],
+  ["Antminer L3+", /\bl3\s*\+/i],
+  ["Antminer Z15", /\bz15\b/i]
 ];
 const ALGORITHMS = {
   "Whatsminer M50S++":"SHA-256","Whatsminer M50S+":"SHA-256","Whatsminer M50S":"SHA-256","Whatsminer M50":"SHA-256",
@@ -20,15 +20,15 @@ const ALGORITHMS = {
 };
 function extractHashrate(text) {
   const values=[];
-  const re=/(\\d+(?:[.,]\\d+)?)\\s*(TH\\/s|THS|تراهش|GH\\/s|GHS|گیگاهش|MH\\/s|MHS|مگاهش)/gi;
+  const re=/(\d+(?:[.,]\d+)?)\s*(TH\/s|THS|تراهش|GH\/s|GHS|گیگاهش|MH\/s|MHS|مگاهش)/gi;
   for(const m of String(text||"").matchAll(re)) {
     const n=Number(m[1].replace(",",".")), unit=m[2].toLowerCase();
     const scale=unit.startsWith("th")||unit==="تراهش"?1:unit.startsWith("gh")||unit==="گیگاهش"?0.001:0.000001;
     values.push({value:n*scale,unit:unit.startsWith("th")||unit==="تراهش"?"TH/s":unit.startsWith("gh")||unit==="گیگاهش"?"GH/s":"MH/s"});
   }
   if(values.length) return values;
-  const multi=String(text||"").match(/(?:^|\\s)(\\d{2,3}(?:\\s+\\d{2,3}){1,3})\\s*تراهش/i);
-  if(multi) return multi[1].trim().split(/\\s+/).map(x=>({value:Number(x),unit:"TH/s"}));
+  const multi=String(text||"").match(/(?:^|\s)(\d{2,3}(?:\s+\d{2,3}){1,3})\s*تراهش/i);
+  if(multi) return multi[1].trim().split(/\s+/).map(x=>({value:Number(x),unit:"TH/s"}));
   return [];
 }
 function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
