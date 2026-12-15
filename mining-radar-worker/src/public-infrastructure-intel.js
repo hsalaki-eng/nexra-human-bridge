@@ -97,6 +97,15 @@ export const PUBLIC_INFRASTRUCTURE_SEEDS = [
   },
 ];
 
+export function createPublicIntelCache() {
+  return { ip: new Map(), prefixHistory: new Map() };
+}
+
+export function memoizePublicIntelRequest(cache, key, loader) {
+  if (!cache.has(key)) cache.set(key, Promise.resolve().then(loader));
+  return cache.get(key);
+}
+
 async function getJson(url, accept = "application/json") {
   const response = await fetch(url, {
     headers: { accept, "user-agent": USER_AGENT },
@@ -190,9 +199,10 @@ export function summarizeBgpHistory(payload) {
   };
 }
 
-async function enrichIp(ip) {
+async function enrichIp(ip, caches) {
+  return memoizePublicIntelRequest(caches.ip, ip, async () => {
   const [routing, registration] = await Promise.allSettled([
-    getJson(`https://stat.ripe.net/data/network-info/data.json?resource=${encodeURIComponent(ip)}`),
+    getJson(`https://stat.ripe.net/data/network-info/data.json?resource=${encodeURIComponent(ip)}&sourceapp=nexra_mining_radar`),
     getJson(`https://rdap.org/ip/${encodeURIComponent(ip)}`),
   ]);
 
@@ -214,12 +224,14 @@ async function enrichIp(ip) {
       min_peers: "20",
     });
     const results = await Promise.allSettled([
-      getJson(`https://stat.ripe.net/data/routing-status/data.json?resource=${encodeURIComponent(ip)}`),
-      getJson(`https://stat.ripe.net/data/routing-history/data.json?${params.toString()}`),
+      getJson(`https://stat.ripe.net/data/routing-status/data.json?resource=${encodeURIComponent(ip)}&sourceapp=nexra_mining_radar`),
+      memoizePublicIntelRequest(caches.prefixHistory, routeData.prefix, async () =>
+        summarizeBgpHistory(await getJson(`https://stat.ripe.net/data/routing-history/data.json?${params.toString()}&sourceapp=nexra_mining_radar`))
+      ),
     ]);
     if (results[0].status === "fulfilled") bgpStatus = summarizeBgpStatus(results[0].value);
     else bgpStatusError = String(results[0].reason?.message || results[0].reason).slice(0, 240);
-    if (results[1].status === "fulfilled") bgpHistory = summarizeBgpHistory(results[1].value);
+    if (results[1].status === "fulfilled") bgpHistory = results[1].value;
     else bgpHistoryError = String(results[1].reason?.message || results[1].reason).slice(0, 240);
   }
 
@@ -248,9 +260,11 @@ async function enrichIp(ip) {
     },
     locationPolicy: "BGP origin/prefix and IP registration do not establish physical server or miner location.",
   };
+  });
 }
 
 export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUCTURE_SEEDS) {
+  const caches = createPublicIntelCache();
   const observations = [];
   const failures = [];
 
@@ -288,7 +302,7 @@ export async function collectPublicInfrastructureIntel(seeds = PUBLIC_INFRASTRUC
       // Preserve endpoint evidence, but never label a DNS answer as an origin or miner.
       const enriched = await Promise.all(unique.map(async (address) => ({
         ...address,
-        ...(await enrichIp(address.ip)),
+        ...(await enrichIp(address.ip, caches)),
       })));
 
       observations.push({
