@@ -138,7 +138,7 @@ jobs:
                   if transport == "tls":
                     attempt["tls_version"] = conn.version()
                   req = {"id": 1, "method": "mining.subscribe", "params": ["NEXRA-rrset/0.1"]}
-                  conn.sendall((json.dumps(req, separators=(",", ":")) + "\\n").encode())
+                  conn.sendall((json.dumps(req, separators=(",", ":")) + "\n").encode())
                   conn.settimeout(4)
                   buf, messages = b"", []
                   deadline = time.monotonic() + 4
