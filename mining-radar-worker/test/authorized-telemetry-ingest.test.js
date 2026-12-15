@@ -82,6 +82,23 @@ test("verified local classification requires time-aligned subscriber, device and
   assert.equal(result.locationRef, "site-varamin-01");
 });
 
+test("subscriber/device mappings without a verified location reference cannot become local", () => {
+  const result = prepareAuthorizedFlowEvidence(source, {
+    ...baseFlow,
+    subscriberMapping: {
+      verified: true, referenceHash: "sub_hash",
+      validFrom: "2026-12-15T09:00:00Z", validTo: "2026-12-15T11:00:00Z",
+    },
+    deviceMapping: {
+      verified: true, referenceHash: "device_hash",
+      validFrom: "2026-12-15T09:00:00Z", validTo: "2026-12-15T11:00:00Z",
+    },
+    endpointEvidence: { verified: true, reference: "endpoint-attestation" },
+  });
+  assert.equal(result.classification, "miner_candidate");
+  assert.equal(result.locationRef, null);
+});
+
 test("time-misaligned mappings do not verify a local miner", () => {
   const result = prepareAuthorizedFlowEvidence(source, {
     ...baseFlow,
