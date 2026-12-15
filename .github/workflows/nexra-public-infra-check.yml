@@ -1,0 +1,26 @@
+name: NEXRA public infrastructure module checks
+
+on:
+  push:
+    branches:
+      - research/public-infrastructure-intel
+    paths:
+      - "mining-radar-worker/src/**"
+      - ".github/workflows/nexra-public-infra-check.yml"
+  pull_request:
+    paths:
+      - "mining-radar-worker/src/**"
+      - ".github/workflows/nexra-public-infra-check.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check collector syntax
+        run: |
+          node --check mining-radar-worker/src/index.js
+          node --check mining-radar-worker/src/public-infrastructure-intel.js
