@@ -86,3 +86,25 @@ A five-address sample was enriched through RIPEstat network-info and ASN overvie
 The two f2pool endpoints were also DNS-checked: `btc.f2pool.com` and `etc.f2pool.com` both resolve through Cloudflare CNAME chains, with edge answers `172.65.196.131` and `172.65.254.95`. This is another confirmed case where the visible DNS address is a proxy edge, not an origin server.
 
 RDAP lookups for several sample addresses timed out during this spot-check; their RDAP enrichment remains pending and is not inferred from the ASN. Network registration/ASN ownership is not a physical geolocation claim.
+
+
+## Public index screening and false-positive controls (2026-12-15)
+
+Public Censys search results containing the word `Stratum` included NTP time-header fields (for example, Stratum 3/11), not cryptocurrency mining protocol evidence. Those records are rejected as mining evidence. A Shodan public host record tagged `cryptocurrency` exposed Bitcoin/Monero/Dogecoin node services and TCP/3333, but did not expose a verified Stratum mining handshake; it is therefore not a miner candidate. An Iran-located Shodan result inspected in this pass was in Shiraz, outside NEXRA's six-county scope, and showed only ordinary web services. No local miner candidate was established from these public-index checks.
+
+The Censys host dataset is an index of internet-facing hosts/services, not a source of subscriber identity or reliable physical location. Public index matches must be checked at the service/banner level; a port number, a broad `cryptocurrency` tag, or the word `Stratum` alone is insufficient.
+
+## Miner-candidate scoring contract
+
+The separate `src/miner-candidate-scoring.js` module scores only authorized network/endpoint telemetry. Current evidence weights:
+- 40 points: directly observed mining-protocol method sequence.
+- 30 points: flow classifier confidence at least 0.90 (e.g. a validated Stratum traffic classifier).
+- 15 points: repeated sessions.
+- 10 points: destination independently matches a documented pool endpoint.
+- 20 points: accepted-share evidence.
+- 15 points: corroborating endpoint telemetry.
+- Maximum score: 100. A candidate requires at least 70 points, protocol-level evidence (direct sequence or high-confidence classifier), and repeated sessions.
+
+**A score never establishes a physical location.** The status `verified_local_miner` is emitted only when the evidence also contains authorized, time-aligned subscriber attribution, device mapping, and independent endpoint evidence. Pool/proxy endpoints are explicitly excluded. Open ports, ASN, RDAP country, and geographic IP databases are not scoring inputs.
+
+Automated tests cover port-only false positives, pool/proxy exclusion, candidate thresholds, and the extra requirements for local verification.
