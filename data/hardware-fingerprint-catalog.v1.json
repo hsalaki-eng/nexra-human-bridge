@@ -499,25 +499,6 @@
     },
     {
       "source": "Divar",
-      "ad_title": "ماینر 92 100 108 تراهش",
-      "ad_area": "قرچک / مهدیه",
-      "ad_condition": "در حد نو",
-      "seller_claim_hashrate_th_s": [
-        92,
-        100,
-        108
-      ],
-      "seller_claim_model": null,
-      "asking_price_toman": 55000000,
-      "observed_at": "2026-12-16",
-      "relative_age_label": "پریروز",
-      "listing_url": "https://divar.ir/s/qarchak?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
-      "claim_status": "underspecified",
-      "location_confidence": "ad_area_only",
-      "notes": "Retained as the clearest currently re-fetched local listing; no model disclosed."
-    },
-    {
-      "source": "Divar",
       "ad_title": "ماینر s9j",
       "ad_area": "پاکدشت",
       "ad_condition": "در حد نو",
