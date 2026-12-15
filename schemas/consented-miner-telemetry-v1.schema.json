@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexra.example/schemas/consented-miner-telemetry-v1.json",
+  "title": "NEXRA Consented Miner Telemetry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "observation_id",
+    "observed_at",
+    "authorization",
+    "device",
+    "mining_evidence",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "observation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "subject_scope",
+        "valid_from",
+        "valid_until",
+        "consent_receipt_id"
+      ],
+      "properties": {
+        "basis": {
+          "const": "owner_explicit_consent"
+        },
+        "subject_scope": {
+          "enum": [
+            "single_device",
+            "owner_managed_fleet"
+          ]
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "consent_receipt_id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "revoked": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer",
+        "model",
+        "firmware",
+        "asset_token"
+      ],
+      "properties": {
+        "manufacturer": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "firmware": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "asset_token": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{20,128}$",
+          "description": "Locally keyed pseudonym; never raw serial, QR, MAC, IP, wallet or worker name."
+        },
+        "controller_board": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "hashboard_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      }
+    },
+    "asic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chip_family": {
+          "type": "string",
+          "enum": [
+            "BM1362",
+            "BM1366",
+            "BM1368",
+            "BM1370",
+            "BM1398",
+            "BM1489",
+            "other",
+            "unknown"
+          ]
+        },
+        "chip_id_bytes": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f ]{2,64}$"
+        },
+        "asic_count_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "source": {
+          "enum": [
+            "firmware_api",
+            "local_bus_readout",
+            "physical_inspection",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "hashboards": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chain_index",
+          "pcb_family",
+          "asic_count",
+          "source"
+        ],
+        "properties": {
+          "chain_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          },
+          "pcb_family": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "revision": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "asic_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "source": {
+            "enum": [
+              "firmware_api",
+              "physical_inspection"
+            ]
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hashrate_th_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "accepted_shares_delta": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected_shares_delta": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uptime_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "temperatures_c": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -20,
+            "maximum": 150
+          },
+          "maxItems": 64
+        },
+        "fan_rpm": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30000
+          },
+          "maxItems": 16
+        }
+      }
+    },
+    "mining_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "evidence_types"
+      ],
+      "properties": {
+        "classification": {
+          "enum": [
+            "not_assessed",
+            "mining_likely",
+            "active_mining_confirmed"
+          ]
+        },
+        "evidence_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "owner_device_hashrate",
+              "accepted_share_counter",
+              "pool_side_owner_export",
+              "stratum_flow_metadata",
+              "physical_inspection"
+            ]
+          }
+        },
+        "window_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 604800
+        }
+      }
+    },
+    "network_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "access_type": {
+          "enum": [
+            "residential_isp",
+            "mobile",
+            "datacenter",
+            "vpn",
+            "proxy",
+            "tor",
+            "hosting",
+            "cloud",
+            "unknown"
+          ]
+        },
+        "asn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observation_vantage": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "is_tunnel_egress_only": {
+          "type": "boolean"
+        },
+        "device_origin_location_inferred": {
+          "const": false
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "method"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unknown",
+            "coarse_verified",
+            "site_verified"
+          ]
+        },
+        "method": {
+          "enum": [
+            "none",
+            "owner_opt_in_gps",
+            "authorized_site_inventory",
+            "authorized_physical_inspection"
+          ]
+        },
+        "geohash": {
+          "type": "string",
+          "maxLength": 7
+        },
+        "site_token": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,128}$"
+        },
+        "accuracy_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "const": "none"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "geohash"
+                  ]
+                },
+                {
+                  "required": [
+                    "site_token"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "coarse_verified"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "owner_opt_in_gps",
+                  "authorized_site_inventory"
+                ]
+              },
+              "geohash": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "geohash"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "site_verified"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "const": "authorized_physical_inspection"
+              }
+            },
+            "required": [
+              "site_token"
+            ]
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collector_id",
+        "collector_version",
+        "integrity"
+      ],
+      "properties": {
+        "collector_id": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "collector_version": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "integrity": {
+          "enum": [
+            "signed",
+            "unsigned",
+            "signature_invalid"
+          ]
+        },
+        "signature": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      }
+    }
+  }
+}
