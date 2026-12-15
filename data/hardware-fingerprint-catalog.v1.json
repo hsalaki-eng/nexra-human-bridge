@@ -263,6 +263,101 @@
       "reference_type": "model-family identification",
       "source_url": null,
       "source_note": "Not a Bitcoin SHA-256 miner; exact variant/specification not validated in this initial catalog."
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer S9j",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC",
+        "BCH"
+      ],
+      "hashrate_th_s": [
+        14,
+        14.5
+      ],
+      "power_w": [
+        1320,
+        1350
+      ],
+      "efficiency_j_th": [
+        94,
+        93
+      ],
+      "cooling": "air",
+      "hashboard_count": 3,
+      "asic_chip_count": 189,
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/360020079754-S9j-Specifications",
+      "source_note": "Manufacturer lists 14T/14.5T variants, 3 hashboards and 189 chips total. A seller's 16 TH/s claim is overclocked and not the nominal factory rating."
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer S19 Hydro",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC",
+        "BCH"
+      ],
+      "hashrate_th_s": [
+        132,
+        138.5,
+        145,
+        151.3,
+        158
+      ],
+      "power_w": [
+        4554,
+        4778,
+        5003,
+        5227,
+        5451
+      ],
+      "efficiency_j_th": [
+        34.5,
+        34.5,
+        34.5,
+        34.5,
+        34.5
+      ],
+      "cooling": "hydro",
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/8240690910233-S19-Hydro-Specifications",
+      "source_note": "Base S19 Hydro variants; three-phase AC input 342–418 V and water cooling. Do not conflate with Pro+ Hydro."
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer S19 Pro+ Hydro",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC",
+        "BCH"
+      ],
+      "hashrate_th_s": [
+        170,
+        177,
+        184,
+        191,
+        198
+      ],
+      "power_w": [
+        4675,
+        4868,
+        5060,
+        5253,
+        5445
+      ],
+      "efficiency_j_th": [
+        27.5,
+        27.5,
+        27.5,
+        27.5,
+        27.5
+      ],
+      "cooling": "hydro",
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/8240119889305-S19-Pro-Hyd-Specifications",
+      "source_note": "The 184–198 TH/s values in a Divar title align with Pro+ Hydro variants, not the base S19 Hydro table."
     }
   ],
   "public_listing_observations": [
@@ -321,15 +416,20 @@
       "ad_area": "پاکدشت / مامازند",
       "ad_condition": "کارکرده",
       "seller_claim_hashrate_th_s": null,
-      "seller_claim_hashrate_mh_s": 580,
+      "seller_claim_hashrate_mh_s": 560,
       "seller_claim_model": "Antminer L3+",
       "asking_price_toman": 8000000,
       "observed_at": "2026-12-16",
       "relative_age_label": "یک هفته پیش",
-      "listing_url": "https://divar.ir/s/pakdasht?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
+      "listing_url": "https://divar.ir/v/%DB%8C%DA%A9-%D8%AF%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-%D9%85%D8%A7%DB%8C%D9%86%D8%B1-l3-580%D9%85%DA%AF%D8%A7%D9%87%D8%B4/waTswQ7K",
       "claim_status": "unverified_non_sha256",
       "location_confidence": "ad_area_only",
-      "notes": "Scrypt family; not a Bitcoin SHA-256 miner."
+      "notes": "Full ad states 560 MH/s normal and 600–700 MH/s overclocked; original listing title says 580 MH/s. Seller claims only, not verified.",
+      "publication_date": "2026-12-04",
+      "seller_claim_overclock_mh_s": [
+        600,
+        700
+      ]
     },
     {
       "source": "Divar",
@@ -415,6 +515,59 @@
       "claim_status": "underspecified",
       "location_confidence": "ad_area_only",
       "notes": "Retained as the clearest currently re-fetched local listing; no model disclosed."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "ماینر s9j",
+      "ad_area": "پاکدشت",
+      "ad_condition": "در حد نو",
+      "seller_claim_model": "Antminer S9j",
+      "seller_claim_hashrate_th_s": null,
+      "seller_claim_overclock_th_s": 16,
+      "seller_claim_power_current_a": 6,
+      "asking_price_toman": 3300000,
+      "observed_at": "2026-12-16",
+      "publication_date": null,
+      "listing_url": "https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-s9j/gaC3qLyt",
+      "claim_status": "overclock_claim_unverified",
+      "location_confidence": "ad_area_only",
+      "notes": "Full ad says overclocked up to 16 TH/s and 6 A, plus two 48-port switches. Current cannot be converted to watts without voltage/power-factor details. BITMAIN nominal reference is 14–14.5 TH/s and 1.32–1.35 kW."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "دستگاه S19 hydro (184 th198 th)",
+      "ad_area": "تهران",
+      "ad_condition": "نو",
+      "seller_claim_model": "Antminer S19 Hydro",
+      "seller_claim_hashrate_th_s": [
+        184,
+        198
+      ],
+      "asking_price_toman": 1000000,
+      "observed_at": "2026-12-16",
+      "publication_date": "2026-11-07",
+      "listing_url": "https://divar.ir/v/%D8%AF%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-s19-hydro-184-th198-th/gavvjnxC",
+      "claim_status": "possible_variant_name_mismatch",
+      "location_confidence": "ad_area_only",
+      "notes": "Full ad claims 184–198 TH/s, hydro cooling and three-phase power. Those rates match S19 Pro+ Hydro variants; base S19 Hydro official variants are 132–158 TH/s. Price appears placeholder-like."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "دستگاه ماینر M30s++100th استوک تمیز",
+      "ad_area": "تهران",
+      "ad_condition": "در حد نو",
+      "seller_claim_model": "Whatsminer M30S++",
+      "seller_claim_hashrate_th_s": [
+        100,
+        106
+      ],
+      "asking_price_toman": 79000000,
+      "observed_at": "2026-12-16",
+      "publication_date": "2026-11-18",
+      "listing_url": "https://divar.ir/v/%D8%AF%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-%D9%85%D8%A7%DB%8C%D9%86%D8%B1-m30s-100th-%D8%A7%D8%B3%D8%AA%D9%88%DA%A9-%D8%AA%D9%85%DB%8C%D8%B2/ga9TsGjo",
+      "claim_status": "mixed_variant_claim",
+      "location_confidence": "ad_area_only",
+      "notes": "Full description says M30S++ 100 TH/s and 106 TH/s variants are available. Manufacturer online shop page for M30S++ lists 108 TH/s and 3224 W; other variants require exact SKU verification."
     }
   ],
   "detection_use": {
@@ -432,5 +585,29 @@
       "ASIC_die_identity_from_public_IP"
     ],
     "confidence_rule": "A listing contributes only a low-confidence model-family lead. Upgrade confidence only with independent authorized endpoint/device telemetry or other independently verified evidence."
-  }
+  },
+  "service_market_signals": [
+    {
+      "source": "Divar",
+      "signal_type": "miner_installation_repair_silent_box_service",
+      "ad_area": "ورامین",
+      "ad_title": "خدمات تخصصی ماینر و ساخت سایلنت باکس",
+      "observed_at": "2026-12-16",
+      "relative_age_label": "۴ روز پیش",
+      "listing_url": "https://divar.ir/v/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%AA%D8%AE%D8%B5%D8%B5%DB%8C-%D9%85%D8%A7%DB%8C%D9%86%D8%B1-%D9%88-%D8%B3%D8%A7%D8%AE%D8%AA-%D8%B3%D8%A7%DB%8C%D9%84%D9%86%D8%AA-%D8%A8%D8%A7%DA%A9%D8%B3/wacoSxpj",
+      "claim_status": "service_offer_only",
+      "notes": "Full ad lists installation, farm preparation, dedicated electrical wiring, silent boxes, hot-air exhaust and cooling systems. This is a local service-market signal, not proof of any installed miner."
+    },
+    {
+      "source": "Divar",
+      "signal_type": "miner_buy_sell_repair_service",
+      "ad_area": "ورامین",
+      "ad_title": "خرید و فروش ماینر در ورامین",
+      "observed_at": "2026-12-16",
+      "relative_age_label": "۲ دسامبر ۲۰۲۶",
+      "listing_url": "https://divar.ir/v/%D8%AE%D8%B1%DB%8C%D8%AF-%D9%88-%D9%81%D8%B1%D9%88%D8%B4-%D9%85%D8%A7%DB%8C%D9%86%D8%B1/waQwyXIp",
+      "claim_status": "service_offer_only",
+      "notes": "Full ad describes buying/selling, installation, silent boxes and hashboard/PSU repair; no actual unit or operating site disclosed."
+    }
+  ]
 }
