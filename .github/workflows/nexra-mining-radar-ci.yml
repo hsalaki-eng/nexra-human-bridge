@@ -1,0 +1,30 @@
+name: NEXRA mining-radar checks
+
+on:
+  pull_request:
+    paths:
+      - "mining-radar-worker/**"
+      - ".github/workflows/nexra-mining-radar-ci.yml"
+  push:
+    branches:
+      - "research/iran-pool-endpoints-web-intel"
+    paths:
+      - "mining-radar-worker/**"
+      - ".github/workflows/nexra-mining-radar-ci.yml"
+
+jobs:
+  node-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mining-radar-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check worker source
+        run: |
+          for file in src/*.js; do node --check "$file"; done
+      - name: Run unit tests
+        run: npm test
