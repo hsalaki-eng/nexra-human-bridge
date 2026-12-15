@@ -6,6 +6,7 @@ on:
     branches:
       - research/public-infrastructure-intel
       - research/motherduck-analytics-sync
+      - research/motherduck-privacy-mirror
     paths:
       - "mining-radar-worker/src/**"
       - "mining-radar-worker/test/**"
@@ -32,6 +33,7 @@ jobs:
         run: |
           node --check mining-radar-worker/src/index.js
           node --check mining-radar-worker/src/motherduck-sync.js
+          node --check mining-radar-worker/src/motherduck-schema.js
           node --check mining-radar-worker/src/public-infrastructure-intel.js
           node --check mining-radar-worker/src/miner-candidate-scoring.js
           node --check mining-radar-worker/src/authorized-telemetry-ingest.js
