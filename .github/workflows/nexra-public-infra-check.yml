@@ -1,4 +1,5 @@
 name: NEXRA public infrastructure module checks
+# Includes DNS safety guards and the public-infrastructure snapshot contract.
 
 on:
   push:
