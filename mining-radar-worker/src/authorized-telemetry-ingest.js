@@ -81,7 +81,9 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     typeof flow.subscriberMapping.referenceHash === "string" && flow.subscriberMapping.referenceHash.trim().length > 0;
   const deviceMapping = verifiedMapping(flow.deviceMapping, startMs, endMs) &&
     typeof flow.deviceMapping.referenceHash === "string" && flow.deviceMapping.referenceHash.trim().length > 0 &&
-    typeof flow.deviceMapping.locationRef === "string" && flow.deviceMapping.locationRef.trim().length > 0;
+    typeof flow.deviceMapping.locationRef === "string" && flow.deviceMapping.locationRef.trim().length > 0 &&
+    typeof flow.deviceMapping.authorizationReference === "string" &&
+    flow.deviceMapping.authorizationReference.trim().length > 0;
   if (flow.destinationPort != null && (!Number.isInteger(flow.destinationPort) || flow.destinationPort < 1 || flow.destinationPort > 65535)) {
     throw new Error("destinationPort must be an integer between 1 and 65535");
   }
@@ -128,6 +130,9 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     locationRef: subscriberMapping && deviceMapping && endpointVerified
       ? String(flow.deviceMapping.locationRef || "") || null
       : null,
+    locationAuthorizationReference: subscriberMapping && deviceMapping && endpointVerified
+      ? flow.deviceMapping.authorizationReference.trim()
+      : null,
     mappingVerified: subscriberMapping && deviceMapping && endpointVerified,
     classification: score.classification,
     score: score.score,
@@ -173,6 +178,18 @@ export async function persistAuthorizedFlowBatch(client, source, flows = []) {
   const prepared = prepareAuthorizedFlowBatch(source, flows);
   let inserted = 0;
   for (const item of prepared) {
+    if (item.classification === "verified_local_miner") {
+      const location = await client.query(
+        `SELECT location_ref FROM radar_authorized_locations
+          WHERE location_ref = $1 AND verified = TRUE
+            AND county = ANY($2::text[]) AND authorization_reference = $3`,
+        [item.locationRef, ["ورامین", "پاکدشت", "پیشوا", "قرچک", "دماوند", "فیروزکوه"],
+         item.locationAuthorizationReference],
+      );
+      if (!location.rows?.length) {
+        throw new Error("Verified local attribution requires a registered, authorized in-scope location");
+      }
+    }
     const result = await client.query(
       `INSERT INTO radar_authorized_flow_evidence
         (source_id, flow_id, observed_start_at, observed_end_at, client_ip, destination_ip,
