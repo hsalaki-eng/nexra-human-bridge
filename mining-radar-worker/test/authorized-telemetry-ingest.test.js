@@ -180,7 +180,7 @@ test("verified-local persistence requires a registered authorized in-scope locat
   assert.equal(result.verifiedLocalMiners, 1);
   await assert.rejects(
     () => persistAuthorizedFlowBatch(makeClient([]), source, [localFlow]),
-    /registered, authorized, in-scope location/,
+    /registered, authorized in-scope location/,
   );
 });
 
