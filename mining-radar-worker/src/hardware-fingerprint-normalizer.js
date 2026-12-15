@@ -25,7 +25,7 @@ function extractHashrate(text) {
   const multi=String(text||"").match(/(?:^|\s)(\d{2,3}(?:\s+\d{2,3}){1,3})\s*تراهش/i);
   if(multi) return multi[1].trim().split(/\s+/).map(x=>({value:Number(x),unit:"TH/s"}));
   const values=[];
-  const re=/(\d+(?:[.,]\d+)?)\s*(TH\/s|THS|تراهش|GH\/s|GHS|گیگاهش|MH\/s|MHS|مگاهش)/gi;
+  const re=/(\d+(?:[.,]\d+)?)\s*(TH\/s|THS|تراهش|GH\/s|GHS|گیگاهش|MH\/s|MHS|مگاهش|KSol\/s|KSOL\/s|KSol|KSOL)/gi;
   for(const m of String(text||"").matchAll(re)) {
     const n=Number(m[1].replace(",",".")), unit=m[2].toLowerCase();
     const scale=unit.startsWith("th")||unit==="تراهش"||unit.startsWith("ksol")?1:unit.startsWith("gh")||unit==="گیگاهش"?0.001:0.000001;
