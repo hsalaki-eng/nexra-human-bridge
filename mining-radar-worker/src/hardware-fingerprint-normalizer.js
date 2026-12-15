@@ -16,7 +16,7 @@ const MODEL_PATTERNS = [
 const ALGORITHMS = {
   "Whatsminer M50S++":"SHA-256","Whatsminer M50S+":"SHA-256","Whatsminer M50S":"SHA-256","Whatsminer M50":"SHA-256",
   "Whatsminer M30S++":"SHA-256","Whatsminer M61":"SHA-256","Whatsminer M32":"SHA-256","Whatsminer M31+":"SHA-256",
-  "Antminer S21":"SHA-256","Antminer S19":"SHA-256","Antminer S9j":"SHA-256","Antminer L3+":"Scrypt","Antminer Z15":"Equihash"
+  "Antminer S21":"SHA-256","Antminer S19 Pro+ Hydro":"SHA-256","Antminer S19 Pro Hydro":"SHA-256","Antminer S19 Hydro":"SHA-256","Antminer S19":"SHA-256","Antminer S9j":"SHA-256","Antminer L3+":"Scrypt","Antminer Z15":"Equihash"
 };
 function extractHashrate(text) {
   const multi=String(text||"").match(/(?:^|\s)(\d{2,3}(?:\s+\d{2,3}){1,3})\s*تراهش/i);
