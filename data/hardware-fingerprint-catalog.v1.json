@@ -257,12 +257,17 @@
         "ZEC"
       ],
       "hashrate_th_s": null,
-      "power_w": null,
+      "power_w": [
+        1510
+      ],
       "efficiency_j_th": null,
       "cooling": "air",
-      "reference_type": "model-family identification",
-      "source_url": null,
-      "source_note": "Not a Bitcoin SHA-256 miner; exact variant/specification not validated in this initial catalog."
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/900001323646-Z15-Series-Specifications",
+      "source_note": "Manufacturer specifies Equihash/Zcash, 420 KSol/s and 1,510 W. Do not mix with SHA-256 TH/s models.",
+      "hashrate_ksol_s": [
+        420
+      ]
     },
     {
       "manufacturer": "Bitmain",
@@ -375,10 +380,17 @@
       "asking_price_toman": 55000000,
       "observed_at": "2026-12-16",
       "relative_age_label": "پریروز",
-      "listing_url": "https://divar.ir/s/qarchak?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
+      "listing_url": "https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-92-100-108-%D8%AA%D8%B1%D8%A7%D9%87%D8%B4/wae0LROd",
       "claim_status": "underspecified",
       "location_confidence": "ad_area_only",
-      "notes": "Model/manufacturer absent in title; not evidence of installed or operating equipment."
+      "notes": "Full ad says multiple miners are being sold due to farm liquidation and mentions three 10-unit cooling boxes with full electrical panels. This suggests an advertised cooling capacity of up to 30 units, not proof that 30 miners are present or operating. Seller claims most units are locally modified/iranized and legal; unverified.",
+      "farm_liquidation_claim": true,
+      "seller_claim_multiple_units": true,
+      "cooling_box_count": 3,
+      "cooling_box_capacity_each": 10,
+      "seller_claim_localized_or_iranized_units": true,
+      "unit_count_unknown": true,
+      "price_basis": "unknown_per_unit_or_lot"
     },
     {
       "source": "Divar",
@@ -441,10 +453,16 @@
       "asking_price_toman": 1950000000,
       "observed_at": "2026-12-16",
       "relative_age_label": "دو هفته پیش",
-      "listing_url": "https://divar.ir/s/damavand?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
+      "listing_url": "https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-z15-420-%D8%B3%D9%86%D8%AF-%D8%AF%D8%A7%D8%B1-%D9%82%D8%A7%D9%86%D9%88%D9%86%DB%8C/waOgKOQ6",
       "claim_status": "unverified_non_sha256",
       "location_confidence": "ad_area_only",
-      "notes": "Equihash family; not a Bitcoin SHA-256 miner."
+      "notes": "Full ad confirms a Z15 420 model claim and mentions a silent box, immediate power cut-off and a 1,800 W Bitmain PSU. The PSU rating is not the miner's measured consumption; manufacturer Z15 specification is 420 KSol/s Equihash and 1,510 W.",
+      "seller_claim_hashrate_ksol_s": [
+        420
+      ],
+      "seller_claim_psu_rating_w": 1800,
+      "silent_box_included": true,
+      "breaker_included": true
     },
     {
       "source": "Divar",
