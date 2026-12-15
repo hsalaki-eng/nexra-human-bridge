@@ -63,10 +63,13 @@ async function ensureSchema(client) {
         CHECK (miner_attribution = 'not_established'),
       raw_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
       address_role TEXT NOT NULL DEFAULT 'pool_endpoint_address_unverified',
+      bgp_metadata JSONB,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     ALTER TABLE radar_public_infrastructure_observations
       ADD COLUMN IF NOT EXISTS address_role TEXT NOT NULL DEFAULT 'pool_endpoint_address_unverified';
+    ALTER TABLE radar_public_infrastructure_observations
+      ADD COLUMN IF NOT EXISTS bgp_metadata JSONB;
     CREATE INDEX IF NOT EXISTS radar_public_infra_observed_idx
       ON radar_public_infrastructure_observations(observed_at DESC);
     CREATE INDEX IF NOT EXISTS radar_public_infra_hostname_idx
@@ -431,8 +434,8 @@ async function main() {
           await client.query(
             `INSERT INTO radar_public_infrastructure_observations
               (observed_at,hostname,ip,record_type,dns_ttl,provider,service_role,
-               routing_prefix,asns,rdap_metadata,evidence_url,raw_payload,address_role)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13)`,
+               routing_prefix,asns,rdap_metadata,evidence_url,raw_payload,address_role,bgp_metadata)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13,$14::jsonb)`,
             [
               observation.observedAt, observation.hostname, address?.ip || null,
               address?.recordType || null, address?.ttl ?? null, observation.provider,
@@ -441,6 +444,7 @@ async function main() {
               JSON.stringify(address?.registration || null), observation.evidenceUrl,
               JSON.stringify({ ...observation, publicAddresses: undefined, address }),
               address?.addressRole || "no_public_address_answer",
+              JSON.stringify(address?.bgp || null),
             ]
           );
           infraRows += 1;
