@@ -79,6 +79,14 @@ async function ensureSchema(client) {
       source_name=EXCLUDED.source_name, source_url=EXCLUDED.source_url, evidence_scope=EXCLUDED.evidence_scope;
   `);
 
+  // Keep county and same-named county-seat city rows distinct.
+  await client.query(
+    `DELETE FROM radar_geographic_scope
+      WHERE scope_id = $1 AND locality_type = 'county'
+        AND locality = county`,
+    [GEOGRAPHIC_SCOPE.id]
+  );
+
   // Persist the configured counties, towns, and village-coverage targets.
   for (const county of GEOGRAPHIC_SCOPE.counties) {
     await client.query(
@@ -86,9 +94,10 @@ async function ensureSchema(client) {
         (scope_id, province, county, locality, locality_type, boundary_status, metadata)
        VALUES ($1,$2,$3,$4,'county','configured_admin_scope',$5::jsonb)
        ON CONFLICT (scope_id, county, locality) DO UPDATE SET
-         province=EXCLUDED.province, boundary_status=EXCLUDED.boundary_status,
+         province=EXCLUDED.province, locality_type=EXCLUDED.locality_type,
+         boundary_status=EXCLUDED.boundary_status,
          metadata=EXCLUDED.metadata, updated_at=NOW()`,
-      [GEOGRAPHIC_SCOPE.id, GEOGRAPHIC_SCOPE.province, county.name, county.name,
+      [GEOGRAPHIC_SCOPE.id, GEOGRAPHIC_SCOPE.province, county.name, `شهرستان ${county.name}`,
        JSON.stringify({ scopeLabel: GEOGRAPHIC_SCOPE.label })]
     );
     for (const town of county.towns) {
