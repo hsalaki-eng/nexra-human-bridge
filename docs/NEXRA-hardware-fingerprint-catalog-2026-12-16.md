@@ -87,6 +87,12 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - This adapter currently targets CGMiner-compatible firmware only. It does not support MicroBT Whatsminer M-series API; a separate authenticated 4433 adapter is needed for those models.
 - No owner device has been enrolled or polled. The public local-detection API still reports zero authorized sources, zero flow records, zero miner candidates and zero verified local miners.
 
+## Agent syntax/deployment check — 2026-12-16
+- Added a startup preflight that runs node --check on the CGMiner agent before both collector and telemetry-gateway processes start.
+- Railway collector deployment e0293ab0-48d4-401c-be00-6d5b9ef33a4e and gateway deployment 3110dcc4-4262-4964-af39-3e1c6b172b14 both reached SUCCESS on commit 24cc59425ad79cf440ea47cb0a65f0198b924235. The gateway health endpoint and 12-listing/4-service summary both returned successfully afterward.
+- Added node:test coverage for private-IP allowlisting, read-only command restriction, response parsing, TH/s normalization, share deltas, no-IP/no-serial output and explicit location evidence. These tests are wired into the GitHub workflow; a new Actions run for this latest agent change has not yet been observed, so do not mark the new unit tests as passed.
+- No miner has been enrolled: the latest local-detection API still reports 0 registered authorized sources, 0 retained flow records, 0 miner candidates and 0 verified local miners.
+
 ## Important limits
 1. Divar ad location is where an ad is displayed, not a verified installation site.
 2. An ad may be a reseller, repair shop, buyer request, or inactive/expired offer.
