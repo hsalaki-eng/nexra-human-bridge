@@ -56,10 +56,22 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 
 ## Current catalog totals after update
 - 12 public listing observations.
-- 2 service-market signals.
+- 4 service-market signals.
 - No seller identities, phone numbers, exact coordinates, device IPs or wallet identifiers.
 - All classified-ad evidence remains excluded from local miner scoring and physical-device geolocation.
 
+## Additional miner-panel market signals — 2026-12-16
+- Tehran / Jey: a direct Divar ad for a **three-phase hydro-miner electrical panel** claims SMS control, temperature control, a metal enclosure and capacity for two miners per panel. Displayed asking price: 50,000,000 toman. Direct ad: https://divar.ir/v/تابلو-برق-ماینر-هیدرو-۳-فاز/wacoSbjK
+- Tehran: a separate panel-assembly service ad explicitly advertises farm distribution/protection panels and remote device control for claimed groups from 3 to 100 miners, plus PLC/HMI programming and inverter commissioning. Displayed asking price: 10,000,000 toman (service listing; scope/price basis not clarified). Direct ad: https://divar.ir/v/مونتاژ-تابلو-برق-صنعتی-و-ماینر-برنامه-plc-اینورتر/waIUQXlx
+- These two ads provide a stronger technical fingerprint than generic three-phase electrical listings: SMS telemetry, temperature sensing, three-phase distribution, remote control, PLC/HMI and stated miner-count ranges. They remain service/equipment-market evidence only, not evidence that the seller installed a panel at any specific operating site.
+- A generic Varamin industrial panel ad and a generic Damavand three-phase panel ad were deliberately excluded from mining-specific evidence because their full descriptions did not mention miners or mining farms.
+- Service-market signals now total four (two Varamin, two Tehran). The collector schema preserves claimed capacity, control features and displayed asking price as unverified listing metadata.
+
+## Live system verification after the 12-listing refresh
+- Railway collector deployment `e3477f99-9607-4f63-bc5a-69d069a9b995` and gateway deployment `b118e463-a678-458f-add1-5ce8bbf40cef` both report SUCCESS on commit `6225b5473a3f4778b80c1a0e1acf16e7a6c6a503`.
+- The live hardware-leads summary returned 12 listing leads, 1 farm-liquidation claim, 2 multi-unit claims, 1 smart-control-panel claim and 3 seller-claimed units. Model counts included two M50S claims and two M30S++ claims. It explicitly retained minerAttribution=not_established and localScoring=excluded.
+- The read API's latest collector run #36 (04:01 UTC) was successful across 11 sources with zero failed sources, but its hardware sub-result still showed the previous 11-observation catalog because that run predated the new deployment. The gateway startup seed is the source of the verified 12-lead live summary. The next hourly collector run is needed to confirm 12 lead upserts through the scheduled collector path.
+- Local detection remains awaiting_authorized_telemetry: zero registered authorized sources, zero retained flow records, zero miner candidates and zero verified local miners.
 ## Important limits
 1. Divar ad location is where an ad is displayed, not a verified installation site.
 2. An ad may be a reseller, repair shop, buyer request, or inactive/expired offer.
@@ -103,7 +115,7 @@ It extracts known model tokens (longest suffix first), algorithm family and sell
 
 Eight Node.js tests passed locally on Node 22: suffix disambiguation, mismatched M50S claim, ambiguous multi-rate listing, Scrypt/Equihash separation, ad-scoring exclusion, S19 Hydro vs Pro+ Hydro, S9j overclock mismatch, and KSol/s unit preservation. The GitHub Actions run could not be confirmed from the available run lookup, so this is not represented as a green remote CI result.
 
-The structured catalog now contains 13 model references, 12 unique listing observations and 2 separate service-market signals, plus five component-level fingerprints (ASIC chip family / controller board) with explicit evidence confidence and limitations.
+The structured catalog now contains 13 model references, 12 unique listing observations and 4 separate service-market signals, plus five component-level fingerprints (ASIC chip family / controller board) with explicit evidence confidence and limitations.
 
 ## Collector ingestion and live summary
 - Added `mining-radar-worker/src/hardware-listing-ingest.js` and packaged the seed catalog under `mining-radar-worker/data/hardware-fingerprint-catalog.v1.json`.
