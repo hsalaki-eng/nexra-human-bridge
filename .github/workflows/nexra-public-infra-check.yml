@@ -17,6 +17,7 @@ on:
   pull_request:
     paths:
       - "mining-radar-worker/src/**"
+      - "mining-radar-worker/agent/**"
       - "mining-radar-worker/test/**"
       - "mining-radar-worker/data/**"
       - "mining-radar-worker/package.json"
