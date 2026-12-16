@@ -83,7 +83,7 @@ async function handle(request, response) {
                            COUNT(*) FILTER (WHERE claim_payload->>'farmLiquidationClaim' = 'true')::int AS farm_liquidation_claims,
                            COUNT(*) FILTER (WHERE claim_payload->>'sellerClaimMultipleUnits' = 'true')::int AS multi_unit_claims,
                            COUNT(*) FILTER (WHERE claim_payload->>'sellerClaimControlPanel' IS NOT NULL) AS smart_control_panel_claims,
-                           SUM(CASE WHEN claim_payload->>'sellerClaimUnitCount' ~ '^[0-9]+
+                           SUM(CASE WHEN jsonb_typeof(claim_payload->'sellerClaimUnitCount') = 'number' THEN (claim_payload->>'sellerClaimUnitCount')::int ELSE 0 END)::int AS seller_claimed_unit_total,
         pool.query(`SELECT ad_area, COUNT(*)::int AS count
                       FROM radar_public_hardware_listing_leads
                      WHERE expires_at > NOW()
