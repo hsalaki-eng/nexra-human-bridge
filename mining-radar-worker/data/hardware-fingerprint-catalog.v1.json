@@ -123,7 +123,39 @@
       "cooling": "air",
       "reference_type": "Braiins supported-model catalog",
       "source_url": "https://academy.braiins.com/braiins-manager/supported-models",
-      "source_note": "Reference variants; advertised 130 TH/s is not an exact match to these rows."
+      "source_note": "Braiins supported-model catalog rows include 126/128 TH/s; MicroBT's own manuals show different M50S ranges (110–120 and 120–130 TH/s) across documents. Exact variant, serial/nameplate and PSU must be verified before matching.",
+      "manufacturer_manual_references": [
+        {
+          "source": "MicroBT WhatsMiner Air-Cooling Miner Operation Guide V1.1",
+          "source_url": "https://aws-microbt-com-bucket.s3.us-west-2.amazonaws.com/1704696306790WhatsMiner%20Air-Cooling%20Miner%20Operation%20Guide%20V1.1.pdf",
+          "hashrate_th_s": [
+            110,
+            120
+          ],
+          "power_w": [
+            3190,
+            3480
+          ],
+          "power_ratio_j_th": 29,
+          "network": "Ethernet",
+          "note": "Manufacturer manual table lists 110–120 TH/s and 3,190–3,480 W for its M50S example."
+        },
+        {
+          "source": "MicroBT Product Manual, M50 Series",
+          "source_url": "https://aws-microbt-com-bucket.s3.us-west-2.amazonaws.com/product%20manual.pdf",
+          "hashrate_th_s": [
+            120,
+            130
+          ],
+          "power_w": [
+            3120,
+            3380
+          ],
+          "power_ratio_j_th": 26,
+          "network": "Ethernet",
+          "note": "A separate manufacturer product-manual table lists 120–130 TH/s and 3,120–3,380 W. Treat this as a distinct variant/document range, not a single combined specification."
+        }
+      ]
     },
     {
       "manufacturer": "MicroBT",
