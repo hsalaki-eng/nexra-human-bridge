@@ -155,7 +155,36 @@
           "network": "Ethernet",
           "note": "A separate manufacturer product-manual table lists 120–130 TH/s and 3,120–3,380 W. Treat this as a distinct variant/document range, not a single combined specification."
         }
-      ]
+      ],
+      "airflow_cfm": [
+        350
+      ],
+      "input_voltage_ac_v": [
+        220,
+        240
+      ],
+      "psu_models": [
+        "P221B",
+        "P222B"
+      ],
+      "network": "Ethernet",
+      "derived_three_unit_reference": {
+        "unit_count": 3,
+        "combined_hashrate_th_s": [
+          330,
+          390
+        ],
+        "miner_load_kw": [
+          9.36,
+          10.44
+        ],
+        "energy_kwh_per_24h": [
+          224.64,
+          250.56
+        ],
+        "calculation_basis": "Three times the broad envelope across two distinct MicroBT M50S manual references; excludes cooling, ventilation and facility overhead.",
+        "evidence_type": "derived_reference_estimate_not_measured"
+      }
     },
     {
       "manufacturer": "MicroBT",
