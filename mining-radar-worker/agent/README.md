@@ -7,7 +7,7 @@ This is a read-only telemetry adapter for a miner that its owner controls and ha
 - CGMiner-compatible read-only API (summary, stats, version) on TCP 4028.
 - IPv4 target must be a private/local address. The default recommended target is the miner's LAN address reachable from the agent host.
 - The API should be restricted to the agent host by the miner's own API allow-list/firewall. Never expose port 4028 to the public Internet.
-- The current adapter does not support MicroBT's native Whatsminer API. A separate authenticated adapter is required for M-series devices.
+- A separate read-only MicroBT WhatsMiner API v3 adapter is also available on TCP 4433. It uses only documented get.* commands and does not use write-command authentication or any set.* command.
 
 ## Prerequisites
 
