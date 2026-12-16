@@ -687,6 +687,49 @@
       "listing_url": "https://divar.ir/v/%D8%AE%D8%B1%DB%8C%D8%AF-%D9%88-%D9%81%D8%B1%D9%88%D8%B4-%D9%85%D8%A7%DB%8C%D9%86%D8%B1/waQwyXIp",
       "claim_status": "service_offer_only",
       "notes": "Full ad describes buying/selling, installation, silent boxes and hashboard/PSU repair; no actual unit or operating site disclosed."
+    },
+    {
+      "source": "Divar",
+      "signal_type": "miner_hydro_three_phase_control_panel",
+      "ad_area": "تهران / جی",
+      "ad_title": "تابلو برق ماینر هیدرو ۳ فاز",
+      "observed_at": "2026-12-16",
+      "relative_age_label": "۴ روز پیش هنگام مشاهده",
+      "listing_url": "https://divar.ir/v/%D8%AA%D8%A7%D8%A8%D9%84%D9%88-%D8%A8%D8%B1%D9%82-%D9%85%D8%A7%DB%8C%D9%86%D8%B1-%D9%87%DB%8C%D8%AF%D8%B1%D9%88-%DB%B3-%D9%81%D8%A7%D8%B2/wacoSbjK",
+      "claim_status": "service_offer_only",
+      "asking_price_toman": 50000000,
+      "claimed_miner_capacity": 2,
+      "control_features": [
+        "سه‌فاز",
+        "کنترل پیامکی",
+        "کنترل دما",
+        "باکس فلزی"
+      ],
+      "notes": "آگهی مدعی است هر تابلو برای دو دستگاه ماینر هیدرو طراحی شده و کنترل پیامکی/دما دارد. این ادعای فروش تجهیزات است، نه اثبات وجود فارم یا نصب در محل آگهی."
+    },
+    {
+      "source": "Divar",
+      "signal_type": "miner_farm_plc_remote_control_panel_service",
+      "ad_area": "تهران",
+      "ad_title": "مونتاژ تابلو برق صنعتی و ماینر، برنامه PLC و اینورتر",
+      "observed_at": "2026-12-16",
+      "relative_age_label": null,
+      "listing_url": "https://divar.ir/v/%D9%85%D9%88%D9%86%D8%AA%D8%A7%DA%98-%D8%AA%D8%A7%D8%A8%D9%84%D9%88-%D8%A8%D8%B1%D9%82-%D8%B5%D9%86%D8%B9%D8%AA%DB%8C-%D9%88-%D9%85%D8%A7%DB%8C%D9%86%D8%B1-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87-plc-%D8%A7%DB%8C%D9%86%D9%88%D8%B1%D8%AA%D8%B1/waIUQXlx",
+      "claim_status": "service_offer_only",
+      "asking_price_toman": 10000000,
+      "claimed_miner_capacity": [
+        3,
+        100
+      ],
+      "control_features": [
+        "تقسیم برق",
+        "حفاظت",
+        "کنترل از راه دور",
+        "PLC",
+        "HMI",
+        "راه‌اندازی اینورتر"
+      ],
+      "notes": "آگهی خدمات مونتاژ تابلو فارم، حفاظت و کنترل از راه دور برای مجموعه‌های ۳ تا ۱۰۰ دستگاه را تبلیغ می‌کند. این ظرفیت ادعایی خدمات است، نه تعداد دستگاه‌های نصب‌شده."
     }
   ],
   "component_fingerprints": [
