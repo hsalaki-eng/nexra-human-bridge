@@ -566,6 +566,26 @@
       "claim_status": "mixed_variant_claim",
       "location_confidence": "ad_area_only",
       "notes": "Full description says M30S++ 100 TH/s and 106 TH/s variants are available. Manufacturer online shop page for M30S++ lists 108 TH/s and 3224 W; other variants require exact SKU verification."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "Miner m50s",
+      "ad_area": "ورامین",
+      "ad_condition": "در حد نو",
+      "seller_claim_model": "Whatsminer M50S",
+      "seller_claim_hashrate_th_s": null,
+      "seller_claim_multiple_units": true,
+      "seller_claim_unit_count": 3,
+      "seller_claim_control_panel": "تابلو برق فرمان کنترلر هوشمند اختصاصی (ادعای فروشنده)",
+      "seller_claim_operating_history": "فروشنده مدعی است دستگاه‌ها یک سال نگهداری شده و مجموعاً یک هفته کار کرده‌اند؛ تأییدنشده",
+      "asking_price_toman": 500000,
+      "price_basis": "قیمت توافقی؛ ۵۰۰٬۰۰۰ تومان آگهی احتمالاً مبلغ صوری/پیش‌فرض است و ارزش معاملاتی ندارد",
+      "observed_at": "2026-12-16",
+      "relative_age_label": "۸ ساعت پیش هنگام مشاهده",
+      "listing_url": "https://divar.ir/v/miner-m50s/wahMajQV",
+      "claim_status": "three_unit_and_control_panel_claim_unverified_price_anomalous",
+      "location_confidence": "ad_area_only",
+      "notes": "صفحه مستقیم آگهی سه دستگاه M50S را ادعا می‌کند و می‌گوید یک تابلو برق فرمان/کنترلر هوشمند اختصاصی برای این کار ساخته شده است. این یک سرنخ فروشنده درباره تعداد و کنترل برق است، نه اثبات وجود، روشن بودن یا محل نصب فعلی دستگاه‌ها. قیمت ۵۰۰٬۰۰۰ تومان را نباید قیمت واقعی دستگاه یا سه‌تایی تلقی کرد."
     }
   ],
   "detection_use": {
