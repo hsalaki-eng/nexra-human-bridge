@@ -143,7 +143,7 @@ export function buildCgminerObservation({ summaryResponse, statsResponse, versio
       },
       asic: {
         chipFamily: "unknown",
-        source: "unknown",
+        source: "device_api",
         countTotal: boards.length ? boards.reduce((sum, board) => sum + board.asicCount, 0) : undefined,
       },
       hashboards: boards,
@@ -208,7 +208,6 @@ export function loadAgentConfig(env = process.env) {
     consentValidFrom,
     consentValidUntil,
     location,
-    intervalSeconds,
     statePath: env.NEXRA_STATE_PATH || join(homedir(), ".nexra", "cgminer-state.json"),
   };
 }
