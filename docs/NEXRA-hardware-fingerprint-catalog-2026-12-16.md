@@ -32,6 +32,27 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - Braiins supported-model catalog lists Whatsminer M50S variants at 126/128 TH/s and M50S++ variants up to 160 TH/s. Thus an ad claiming M50S 130 TH/s is a mismatch to the listed standard variants; do not automatically label it false.
 - Braiins reference lists M30S++ variants including 108 TH/s and M61 variants 202–206 TH/s. A listing claiming M61 182 TH/s needs clarification rather than normalization.
 
+## New direct-page verification — Varamin M50S (2026-12-16)
+- Search page surfaced a current Divar item titled **Miner m50s**; the individual listing page was opened and read directly: https://divar.ir/v/miner-m50s/wahMajQV
+- The full description says **three M50S machines** are being sold; the seller claims they were stored for about one year and operated for about one week in total, and that a dedicated smart command/control electrical panel was built for them.
+- Displayed area: Varamin. The listing's displayed price is 500,000 toman, while the description says “price negotiable”; treat the displayed amount as anomalous/placeholder-like and do not use it as a market price.
+- Catalog classification: 3-unit seller claim + dedicated smart panel claim, both unverified; model claim Whatsminer M50S; algorithm family SHA-256 by model family; no claimed hashrate, no device serial, no board/chip markings, no evidence of current operation.
+- This is a more informative equipment-and-control-system lead than the earlier Varamin search-page-only observation. It is still an advertisement, not proof the three devices are physically present or active in Varamin.
+- Added as a 12th public listing observation. The ingest normalizer now preserves seller-claimed unit count, control-panel description and operating history as claims, with eligible_for_local_scoring=false and location_semantics=ad_area_only.
+- The new ad was fetched live at observation time; Divar page metadata did not expose a publication timestamp, so only the observation date and relative-age label are retained.
+
+## New Tehran cooling-system references — 2026-12-16
+- A live Tehran category fetch returned a new silent-box ad explicitly listing S19, T17 and M30 compatibility; its full description claims cellulose cooling, a 7 cm acoustic insulation layer, an industrial electrical-panel body, remote control, and modem. Displayed asking price: 28,000,000 toman. This is a seller claim and a cooling accessory listing, not a miner installation: https://divar.ir/v/سایلنت-باکس-ماینر-l3-s9-m3-m20-a1-فارم-هوشمند/QaIXeXH_
+- Another Tehran silent-box listing describes a centrifugal blower, automatic air cut-off, remote control, and digital current/voltage meters; displayed asking price 9,000,000 toman. This is a separate equipment-market signal: https://divar.ir/v/دنیای-سایلنت-باکس-برای-ماینرهای-s19-t17-m30و/Aazf4z-S
+- Tehran fan/cooling category also surfaced a 2,400–2,500 RPM centrifugal fan advertised for miners/silent boxes; one displayed price was 10,000 toman and appears placeholder-like. Do not treat this as reliable pricing.
+- Fresh query pass returned no directly relevant miner listings in Pishva, Qarchak or Damavand, and no new miner listing in Pakdasht. This is search-result coverage only, not evidence that no equipment or miners exist.
+
+## Current catalog totals after update
+- 12 public listing observations.
+- 2 service-market signals.
+- No seller identities, phone numbers, exact coordinates, device IPs or wallet identifiers.
+- All classified-ad evidence remains excluded from local miner scoring and physical-device geolocation.
+
 ## Important limits
 1. Divar ad location is where an ad is displayed, not a verified installation site.
 2. An ad may be a reseller, repair shop, buyer request, or inactive/expired offer.
@@ -73,7 +94,7 @@ It extracts known model tokens (longest suffix first), algorithm family and sell
 
 Eight Node.js tests passed locally on Node 22: suffix disambiguation, mismatched M50S claim, ambiguous multi-rate listing, Scrypt/Equihash separation, ad-scoring exclusion, S19 Hydro vs Pro+ Hydro, S9j overclock mismatch, and KSol/s unit preservation. The GitHub Actions run could not be confirmed from the available run lookup, so this is not represented as a green remote CI result.
 
-The structured catalog now contains 13 model references, 11 unique listing observations and 2 separate service-market signals, plus five component-level fingerprints (ASIC chip family / controller board) with explicit evidence confidence and limitations.
+The structured catalog now contains 13 model references, 12 unique listing observations and 2 separate service-market signals, plus five component-level fingerprints (ASIC chip family / controller board) with explicit evidence confidence and limitations.
 
 ## Collector ingestion and live summary
 - Added `mining-radar-worker/src/hardware-listing-ingest.js` and packaged the seed catalog under `mining-radar-worker/data/hardware-fingerprint-catalog.v1.json`.
