@@ -57,3 +57,19 @@ The workflow uses the repository's automatic `GITHUB_TOKEN` to create a release 
 - GitHub Release assets are a separate storage surface, but not an immutable/offline archive. Protect repository permissions and retain the offline private key.
 - No successful backup or restore is claimed until the workflow runs and a restore test passes.
 - No production database schema or data was modified while preparing this workflow.
+
+
+## Live database health inspection — 2026-12-16
+
+Read-only inspection of the production Railway PostgreSQL service confirmed:
+
+- Engine PostgreSQL 18.7; standalone topology.
+- Volume capacity 500 MB; used 120.88 MB at inspection.
+- PITR disabled; backup schedule empty; no volume backups.
+- Current connections 1/100; cache hit 99.92%; deadlocks 0; blocked queries none; vacuum health clean.
+- Application data tables include 646 public-infrastructure observations, 546 general observations, 228 infrastructure events, 598 administrative divisions, 324 settlement points, 12 public hardware listing leads, 4 hardware service signals, and 38 collection-run records.
+- Authorized flow evidence, authorized device telemetry, authorized locations, and authorized telemetry source tables currently have zero rows.
+- `pg_stat_statements` is not installed, so per-statement query timing is unavailable.
+- Railway variable names include `DATABASE_URL`, but values were withheld by the connected OAuth integration; no credential was read or copied.
+
+These are a point-in-time health observations, not a database backup. No rows, schema, indexes, database settings, or production variables were changed during this inspection.
