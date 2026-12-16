@@ -33,14 +33,26 @@ export function prepareAsicTelemetryObservation(source,input,now=Date.now()) {
   const m=input.metrics||{}, hashrate=m.hashrateThS==null?null:num(m.hashrateThS,"hashrateThS",0,1000000);
   const accepted=m.acceptedSharesDelta==null?0:int(m.acceptedSharesDelta,"acceptedSharesDelta",0,1e9);
   const rejected=m.rejectedSharesDelta==null?0:int(m.rejectedSharesDelta,"rejectedSharesDelta",0,1e9);
-  const metrics={hashrateThS:hashrate,acceptedSharesDelta:accepted,rejectedSharesDelta:rejected,uptimeSeconds:m.uptimeSeconds==null?null:int(m.uptimeSeconds,"uptimeSeconds",0,315360000),temperaturesC:(m.temperaturesC||[]).map((v)=>num(v,"temperature",-20,150)),fanRpm:(m.fanRpm||[]).map(v=>int(v,"fanRpm",0,30000))};
+  const metrics={
+    hashrateThS:hashrate,
+    acceptedSharesDelta:accepted,
+    rejectedSharesDelta:rejected,
+    uptimeSeconds:m.uptimeSeconds==null?null:int(m.uptimeSeconds,"uptimeSeconds",0,315360000),
+    temperaturesC:(m.temperaturesC||[]).map((v)=>num(v,"temperature",-20,150)),
+    fanRpm:(m.fanRpm||[]).map(v=>int(v,"fanRpm",0,30000)),
+    powerWatts:m.powerWatts==null?null:num(m.powerWatts,"powerWatts",0,1000000),
+    inputVoltageV:m.inputVoltageV==null?null:num(m.inputVoltageV,"inputVoltageV",0,1000),
+    inputCurrentA:m.inputCurrentA==null?null:num(m.inputCurrentA,"inputCurrentA",0,10000),
+    poolAcceptedWorkThsDelta:m.poolAcceptedWorkThsDelta==null?null:num(m.poolAcceptedWorkThsDelta,"poolAcceptedWorkThsDelta",0,1e15),
+    minerWorkingReported:typeof m.minerWorkingReported==="boolean"?m.minerWorkingReported:null
+  };
   if(metrics.temperaturesC.length>64||metrics.fanRpm.length>16) throw new Error("Too many sensor readings");
   const loc=input.location||{status:"unknown",method:"none"};
   const validLoc=(loc.status==="unknown"&&loc.method==="none")||(loc.status==="coarse_verified"&&["owner_opt_in_gps","authorized_site_inventory"].includes(loc.method))||(loc.status==="site_verified"&&loc.method==="authorized_physical_inspection");
   if(!validLoc) throw new Error("Unsupported location evidence");
   const siteToken=loc.status==="unknown"?null:loc.siteToken;
   if(loc.status!=="unknown"&&(typeof siteToken!=="string"||!/^[A-Za-z0-9_-]{16,128}$/.test(siteToken))) throw new Error("Verified location requires pseudonymous siteToken");
-  return {observationId:input.observationId||randomUUID(),observedAt:new Date(observed).toISOString(),consentReceiptId:c.receiptId.trim(),assetToken:d.assetToken,device:{manufacturer:d.manufacturer.trim().slice(0,80),model:d.model.trim().slice(0,100),firmware:d.firmware.trim().slice(0,100),controllerBoard:d.controllerBoard?String(d.controllerBoard).slice(0,100):null,hashboardCount:d.hashboardCount==null?normalizedBoards.length:int(d.hashboardCount,"hashboardCount",0,32)},asic:{chipFamily:family,source:asicSource,countTotal:a.countTotal==null?null:int(a.countTotal,"asicCountTotal",0,10000)},hashboards:normalizedBoards,metrics,location:{status:loc.status,method:loc.method,siteToken},classification:hashrate>0&&accepted>0?"active_mining_confirmed":hashrate>0?"mining_likely":"not_assessed"};
+  return {observationId:input.observationId||randomUUID(),observedAt:new Date(observed).toISOString(),consentReceiptId:c.receiptId.trim(),assetToken:d.assetToken,device:{manufacturer:d.manufacturer.trim().slice(0,80),model:d.model.trim().slice(0,100),firmware:d.firmware.trim().slice(0,100),controllerBoard:d.controllerBoard?String(d.controllerBoard).slice(0,100):null,hashboardCount:d.hashboardCount==null?normalizedBoards.length:int(d.hashboardCount,"hashboardCount",0,32)},asic:{chipFamily:family,source:asicSource,countTotal:a.countTotal==null?null:int(a.countTotal,"asicCountTotal",0,10000),vendorChipDataCode:a.vendorChipDataCode==null?null:String(a.vendorChipDataCode).replace(/[^A-Za-z0-9._,-]/g,"").slice(0,80)||null},hashboards:normalizedBoards,metrics,location:{status:loc.status,method:loc.method,siteToken},classification:hashrate>0&&accepted>0?"active_mining_confirmed":hashrate>0?"mining_likely":"not_assessed"};
 }
 export async function ensureAsicTelemetrySchema(client) {
   await client.query(`
