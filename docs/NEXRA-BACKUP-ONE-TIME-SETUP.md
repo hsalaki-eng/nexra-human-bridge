@@ -1,7 +1,6 @@
 # NEXRA PostgreSQL backup — one-time setup
 
-The scheduled encrypted backup workflow is installed on the repository's default branch.
-It runs every Sunday at 02:15 UTC and can also be started manually from GitHub Actions.
+The encrypted backup workflow is installed on the repository's default branch and is currently manual-only. The weekly schedule will be enabled after the first successful backup, so the repository does not generate recurring failed runs while credentials are missing.
 
 ## 1. Create an age keypair on a trusted computer
 
@@ -32,7 +31,7 @@ object-storage destination before the first run.
 ## 3. Run and verify
 
 Open Actions → NEXRA encrypted PostgreSQL backup → Run workflow.
-A successful run creates a prerelease containing a `.dump.age` file and a SHA-256 file.
+A successful run creates a prerelease containing a `.dump.age` file and a SHA-256 file. After confirming the first run and restore drill, add a weekly schedule (Sunday 02:15 UTC) to the workflow.
 The job validates the PostgreSQL custom archive before encryption. This is not a restore test.
 
 ## 4. Restore test (required before calling the backup proven)
@@ -52,6 +51,6 @@ expected schemas/table counts. Never restore over production during a test.
 
 - The private age identity is the recovery key; losing it makes encrypted backups unrecoverable.
 - Rotate the Railway database credential if it has ever been exposed. Never put it in repository files.
-- GitHub Actions scheduled workflows run from the default branch. This workflow is installed on `main`.
+- GitHub Actions scheduled workflows run from the default branch. The workflow is installed on `main`; its schedule is intentionally paused until credentials are configured and the first backup is verified.
 - The schedule does not prove a backup exists: verify the Actions run and release asset after setup.
 - Railway PITR remains unavailable on the current non-Pro workspace. This workflow is an independent backup path, not PITR.
