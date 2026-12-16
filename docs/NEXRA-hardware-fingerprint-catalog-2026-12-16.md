@@ -101,7 +101,14 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - Added mining-radar-worker/agent/nexra-whatsminer-agent.js. It connects only to a single owner-configured private IPv4 address on port 4433; sends only get.device.info(miner/system/power) and get.miner.status(summary/edevs); does not request network, salt, pools or logs; does not issue any set.* commands; and never stores raw API responses.
 - It preserves control-board model, hashboard family, effective chip counts, vendor chip-data code, hashrate, power, voltage/current, temperatures, fan RPM, working flag and pool-accepted-work delta. The vendor chip-data code is not mapped to a commercial chip family without independent evidence.
 - MicroBT API v3 documentation lists firmware support from May 2024 onward. The adapter intentionally does not fall back to legacy API v2 on port 4028. The Varamin M50S advertisement does not disclose firmware version, so compatibility remains unknown until an owner-authorized device reports it.
-- Tests were added for frame parsing, read-only command allowlisting, private-IP restriction, sanitization of IP/MAC/serials, chip/board mapping, power telemetry and explicit location evidence. These tests are included in the repository's Node test suite; no new GitHub Actions run has yet been observed.
+- Tests were added for frame parsing, read-only command allowlisting, private-IP restriction, sanitization of IP/MAC/serials, chip/board mapping, power telemetry and explicit location evidence. GitHub Actions run #271 completed successfully on 2026-12-16: 80 tests passed, 0 failed; syntax checks for both agent files passed.
+
+## Final validation snapshot — 2026-12-16 05:03 UTC
+- GitHub Actions run #271: SUCCESS; Node test suite 80 passed / 0 failed; both CGMiner and WhatsMiner agent syntax checks passed.
+- Railway collector and gateway both deployed successfully on commit 31bb4490cce859a5482dcf6a259884ebe8c307ab; gateway health endpoint returned ok.
+- Collector run #37: SUCCESS; 11 sources successful, 0 failed; hardware catalog 12 listing upserts and 4 service upserts.
+- Live hardware summary: 12 listings, 1 farm-liquidation claim, 2 multi-unit claims, 1 smart-control-panel claim, 3 seller-claimed units; 4 miner-related service signals. Model counts are listing claims, not device census.
+- Local detection remains awaiting_authorized_telemetry: 0 registered authorized sources, 0 flow records, 0 miner candidates and 0 verified local miners.
 
 ## Important limits
 1. Divar ad location is where an ad is displayed, not a verified installation site.
