@@ -103,7 +103,7 @@ function normalizeServiceSignal(item) {
     listingUrl: item.listing_url,
     observedAt: new Date(observed).toISOString(),
     claimStatus: "service_offer_only",
-    metadata: { relativeAgeLabel: item.relative_age_label || null, askingPriceToman: Number.isFinite(Number(item.asking_price_toman)) ? Number(item.asking_price_toman) : null, claimedMinerCapacity: item.claimed_miner_capacity || null, controlFeatures: Array.isArray(item.control_features) ? item.control_features : [], notes: item.notes || null },
+    metadata: { relativeAgeLabel: item.relative_age_label || null, askingPriceToman: item.asking_price_toman != null && Number.isFinite(Number(item.asking_price_toman)) ? Number(item.asking_price_toman) : null, claimedMinerCapacity: item.claimed_miner_capacity || null, controlFeatures: Array.isArray(item.control_features) ? item.control_features : [], notes: item.notes || null },
   };
 }
 
