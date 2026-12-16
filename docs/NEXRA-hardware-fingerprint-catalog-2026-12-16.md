@@ -41,6 +41,13 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - Added as a 12th public listing observation. The ingest normalizer now preserves seller-claimed unit count, control-panel description and operating history as claims, with eligible_for_local_scoring=false and location_semantics=ad_area_only.
 - The new ad was fetched live at observation time; Divar page metadata did not expose a publication timestamp, so only the observation date and relative-age label are retained.
 
+## M50S power-and-airflow fingerprint (manufacturer manuals)
+- MicroBT's air-cooling operation guide describes M50S as 110–120 TH/s, 3,190–3,480 W, 29 J/TH, Ethernet, 350 CFM airflow, 220–240 V AC and PSU models P221B/P222B.
+- A separate MicroBT M50 Series product manual describes M50S as 120–130 TH/s, 3,120–3,380 W, 26 J/TH, Ethernet, 350 CFM and P221B/P222B PSU. These are separate document/variant ranges; do not collapse them into one exact rating.
+- For the Varamin ad's claimed three devices, the broad manufacturer-reference envelope is approximately 330–390 TH/s combined and 9.36–10.44 kW of miner load. At uninterrupted operation, this corresponds to approximately 224.6–250.6 kWh/day, excluding cooling, ventilation, conversion losses and other facility loads.
+- These are engineering estimates, not measured load or proof that the three advertised machines ever ran together. The seller's own description says they were stored for about a year and used for about one week in total; current operation is not established.
+- This creates a useful consent-based meter/telemetry fingerprint: model family + sustained load band + device-side hashrate/share telemetry + cooling status. A household or site power reading alone is not sufficient to label a miner or locate a private operator.
+
 ## New Tehran cooling-system references — 2026-12-16
 - A live Tehran category fetch returned a new silent-box ad explicitly listing S19, T17 and M30 compatibility; its full description claims cellulose cooling, a 7 cm acoustic insulation layer, an industrial electrical-panel body, remote control, and modem. Displayed asking price: 28,000,000 toman. This is a seller claim and a cooling accessory listing, not a miner installation: https://divar.ir/v/سایلنت-باکس-ماینر-l3-s9-m3-m20-a1-فارم-هوشمند/QaIXeXH_
 - Another Tehran silent-box listing describes a centrifugal blower, automatic air cut-off, remote control, and digital current/voltage meters; displayed asking price 9,000,000 toman. This is a separate equipment-market signal: https://divar.ir/v/دنیای-سایلنت-باکس-برای-ماینرهای-s19-t17-m30و/Aazf4z-S
