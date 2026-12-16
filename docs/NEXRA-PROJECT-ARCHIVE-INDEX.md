@@ -1,0 +1,82 @@
+# NEXRA Project Archive & Recovery Index
+
+Last verified: 2026-12-16T05:13:25Z
+Primary repository: https://github.com/hsalaki-eng/nexra-human-bridge
+Working research branch: `research/public-infrastructure-intel`
+Branch head at archive creation: `35302e7826aa598a6c575fb2a03eb4e17af8bf92`
+
+## Purpose
+This file is the durable entry point for resuming NEXRA Mining Radar without reconstructing the project from chat history. Keep it updated whenever architecture, evidence, data schemas, deployments, or operational state change.
+
+## System-of-record layers
+1. **Source code and technical decisions:** Git repository and branch history.
+2. **Operational structured data:** Railway PostgreSQL (primary database).
+3. **Analytics mirror:** MotherDuck `nexra_analytics` (secondary mirror; previously verified 13 tables / 1,625 rows). This is not a substitute for source DB backups.
+4. **Runtime:** Railway production services.
+5. **Current public aggregate snapshot:** `docs/archive/NEXRA-live-state-2026-12-16.json`.
+6. **Research evidence:** all dated `docs/NEXRA-*.md` reports and GitHub Actions workflow runs.
+
+## Repository branches
+- `main` — baseline branch; do not assume it contains all research/deployed changes.
+- `research/public-infrastructure-intel` — primary implementation and deployed collector/gateway work; archive branch.
+- `research/pecpool-stratum-handshake-probe` — PECPool and multi-pool Stratum protocol evidence.
+- Other focused branches preserve access-network fingerprinting, pool endpoints, regional evidence, and MotherDuck work. See GitHub branches page.
+
+## Architecture / deployed services
+- Railway project: **NEXRA Mining Radar**, production.
+- Collector: `nexra-radar-collector` (hourly cron, `0 * * * *`).
+- Gateway: `nexra-authorized-telemetry-gateway`.
+- Read API: `nexra-radar-read-api`.
+- Gateway health: https://nexra-authorized-telemetry-gateway-production.up.railway.app/health
+- Read API summary: https://nexra-radar-read-api-production.up.railway.app/v1/radar/summary
+- Hardware leads: https://nexra-authorized-telemetry-gateway-production.up.railway.app/v1/hardware-leads/summary
+- Local detection: https://nexra-radar-read-api-production.up.railway.app/v1/radar/local-detection/summary
+
+## Key implementation modules
+- `mining-radar-worker/src/telemetry-gateway.js` — authenticated telemetry gateway.
+- `mining-radar-worker/src/asic-telemetry-ingest.js` — consent-checked, privacy-preserving ASIC telemetry normalization and persistence.
+- `mining-radar-worker/src/authorized-telemetry-ingest.js` — authorized flow telemetry ingestion.
+- `mining-radar-worker/src/mining-flow-features.js` and `miner-candidate-scoring.js` — flow features and candidate scoring.
+- `mining-radar-worker/src/hardware-listing-ingest.js` — public hardware listing/service-lead ingestion.
+- `mining-radar-worker/agent/nexra-cgminer-agent.js` — read-only CGMiner/Antminer agent.
+- `mining-radar-worker/agent/nexra-whatsminer-agent.js` — read-only MicroBT WhatsMiner API v3 agent.
+- `mining-radar-worker/agent/README.md` — owner-side setup and operating notes.
+
+## Evidence reports to preserve
+- `docs/NEXRA-hardware-fingerprint-catalog-2026-12-16.md`
+- `docs/NEXRA-authorized-telemetry-onboarding.md`
+- `docs/NEXRA-ASIC-chip-traceability-assessment-2026-12-16.md`
+- `docs/NEXRA-pecpool-bgp-origin-validation-2026-12-16.md` (on the PECPool research branch)
+- `docs/NEXRA-dns-rrset-asn-correlation-2026-12-15.md` (on the PECPool research branch)
+- `docs/NEXRA-ripe-atlas-regional-coverage-refresh-2026-12-16.md`
+- `docs/NEXRA-ripe-atlas-target-region-coverage-2026-12-15.md`
+- `docs/NEXRA-pecpool-stratum-protocol-verification.md` (on the PECPool research branch)
+
+## Latest validated state
+See the machine-readable snapshot file beside this document. At capture time:
+- Collector run #37 succeeded: 11 sources successful, 0 failed.
+- Public pool infrastructure: 612 observations, 12 hostnames, 34 addresses; attribution to local miners is explicitly not established.
+- Hardware lead catalog: 12 public listing leads, 4 service signals; ad locations are not verified device sites.
+- Local detection: awaiting authorized telemetry; 0 registered sources, 0 flow records, 0 candidates, 0 verified local miners.
+- CI had passed 80/80 tests for the CGMiner and WhatsMiner agent work.
+- Collector and gateway deployments were previously verified successful. Re-check live health before relying on this historical status.
+
+## Evidence and privacy rules
+- Preserve evidence scope, source URL, observed timestamp, retrieval timestamp, confidence, and limitations.
+- Keep `global`, `pool-level`, `public infrastructure`, `public listing lead`, and `authorized local telemetry` as separate evidence classes.
+- Pool endpoint IP, ASN, DNS, RDAP, GeoIP, BGP peer location, RIPE Atlas probes, and marketplace ad location do **not** establish a miner's physical location.
+- VPN/proxy egress location is distinct from device location. If direct authorized evidence is absent, device location remains `unknown`.
+- Never commit bearer tokens, API keys, passwords, private IP/MAC/serials, wallet/worker identities, subscriber identifiers, or raw location coordinates.
+
+## Recovery procedure
+1. Clone the repository and checkout `research/public-infrastructure-intel`.
+2. Read this index, the live-state JSON snapshot, and `mining-radar-worker/agent/README.md`.
+3. Inspect the latest GitHub Actions checks and Railway deployments before changing production.
+4. Reconnect to Railway PostgreSQL and MotherDuck using the account's secret manager; never put credentials in Git.
+5. Run tests before deploying. Keep PostgreSQL as source of truth; verify MotherDuck mirror freshness separately.
+6. For local miner detection, onboard an owner-authorized telemetry source; do not infer device location from public pool or VPN data.
+
+## Backup status and remaining hardening
+- Git history and the analytics mirror provide separate recovery surfaces, but a verified off-platform/offline database backup was **not** confirmed in this snapshot.
+- Next resilience task: configure scheduled encrypted PostgreSQL backups to storage independent of Railway, plus periodic restore tests. Keep secrets in a managed secret store.
+- Do not merge research branches into `main` or merge open PRs without an explicit decision.
