@@ -155,9 +155,7 @@ export function buildCgminerObservation({ summaryResponse, statsResponse, versio
         temperaturesC: readTemperatures(summary, stats),
         fanRpm: readFans(summary, stats),
       },
-      location: config.siteToken
-        ? { status: "site_verified", method: "authorized_physical_inspection", siteToken: config.siteToken }
-        : { status: "unknown", method: "none" },
+      location: config.location || { status: "unknown", method: "none" },
     },
     nextCounters: { accepted: acceptedTotal, rejected: rejectedTotal },
   };
@@ -177,20 +175,39 @@ export function loadAgentConfig(env = process.env) {
   const intervalSeconds = Number(env.NEXRA_POLL_INTERVAL_SECONDS || DEFAULT_INTERVAL_SECONDS);
   if (!Number.isInteger(intervalSeconds) || intervalSeconds < 30 || intervalSeconds > 86400) throw new Error("Poll interval must be 30–86400 seconds");
   const siteToken = String(env.NEXRA_SITE_TOKEN || "").trim() || null;
+  const locationMethod = String(env.NEXRA_LOCATION_EVIDENCE_METHOD || "").trim();
+  let location = { status: "unknown", method: "none", siteToken: null };
+  if (siteToken && locationMethod === "authorized_site_inventory") {
+    location = { status: "coarse_verified", method: locationMethod, siteToken };
+  } else if (siteToken && locationMethod === "authorized_physical_inspection") {
+    location = { status: "site_verified", method: locationMethod, siteToken };
+  } else if (siteToken || locationMethod) {
+    throw new Error("Location claims require an explicit supported evidence method and site token");
+  }
+  const gatewayUrl = required(env, "NEXRA_GATEWAY_URL").replace(/\/$/, "");
+  if (!gatewayUrl.startsWith("https://")) throw new Error("NEXRA_GATEWAY_URL must use HTTPS");
+  const assetToken = required(env, "NEXRA_ASSET_TOKEN");
+  if (!/^[A-Za-z0-9_-]{20,128}$/.test(assetToken)) throw new Error("NEXRA_ASSET_TOKEN must be a 20–128 character pseudonymous token");
+  const consentValidFrom = required(env, "NEXRA_CONSENT_VALID_FROM");
+  const consentValidUntil = required(env, "NEXRA_CONSENT_VALID_UNTIL");
+  const from = Date.parse(consentValidFrom), until = Date.parse(consentValidUntil);
+  if (!Number.isFinite(from) || !Number.isFinite(until) || until <= from || Date.now() < from || Date.now() > until) {
+    throw new Error("Owner consent validity window is invalid or expired");
+  }
   return {
     host, port, intervalSeconds,
-    gatewayUrl: required(env, "NEXRA_GATEWAY_URL").replace(/\/$/, ""),
+    gatewayUrl,
     sourceId: required(env, "NEXRA_SOURCE_ID"),
     ingestToken: required(env, "NEXRA_INGEST_TOKEN"),
-    assetToken: required(env, "NEXRA_ASSET_TOKEN"),
+    assetToken,
     manufacturer: required(env, "NEXRA_DEVICE_MANUFACTURER"),
     model: required(env, "NEXRA_DEVICE_MODEL"),
     firmware: String(env.NEXRA_DEVICE_FIRMWARE || "").trim() || null,
     controllerBoard: String(env.NEXRA_CONTROLLER_BOARD || "").trim() || null,
     consentReceiptId: required(env, "NEXRA_CONSENT_RECEIPT_ID"),
-    consentValidFrom: required(env, "NEXRA_CONSENT_VALID_FROM"),
-    consentValidUntil: required(env, "NEXRA_CONSENT_VALID_UNTIL"),
-    siteToken,
+    consentValidFrom,
+    consentValidUntil,
+    location,
     intervalSeconds,
     statePath: env.NEXRA_STATE_PATH || join(homedir(), ".nexra", "cgminer-state.json"),
   };
