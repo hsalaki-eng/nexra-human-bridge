@@ -72,6 +72,13 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - The live hardware-leads summary returned 12 listing leads, 1 farm-liquidation claim, 2 multi-unit claims, 1 smart-control-panel claim and 3 seller-claimed units. Model counts included two M50S claims and two M30S++ claims. It explicitly retained minerAttribution=not_established and localScoring=excluded.
 - The read API's latest collector run #36 (04:01 UTC) was successful across 11 sources with zero failed sources, but its hardware sub-result still showed the previous 11-observation catalog because that run predated the new deployment. The gateway startup seed is the source of the verified 12-lead live summary. The next hourly collector run is needed to confirm 12 lead upserts through the scheduled collector path.
 - Local detection remains awaiting_authorized_telemetry: zero registered authorized sources, zero retained flow records, zero miner candidates and zero verified local miners.
+## Collector run #37 — post-refresh confirmation
+- Triggered a single manual Run Now after the latest collector deployment; schedule unchanged.
+- Run #37 completed successfully at 2026-12-16T04:56:03.683Z: 11 successful sources, 0 failed sources.
+- The collector recorded 12 listing upserts and 4 service-signal upserts from the refreshed catalog. Public infrastructure intel also completed with 34 address rows, 12 change events and 12 observations.
+- Live gateway summary exposes the four service signals with their seller-claimed capacities, control features and displayed prices. Health check and summary endpoint returned successfully.
+- Local detection endpoint remains awaiting_authorized_telemetry with 0 registered authorized sources, 0 flow records, 0 miner candidates and 0 verified local miners.
+
 ## Important limits
 1. Divar ad location is where an ad is displayed, not a verified installation site.
 2. An ad may be a reseller, repair shop, buyer request, or inactive/expired offer.
