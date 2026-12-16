@@ -9,7 +9,9 @@
   "scripts": {
     "start": "node src/index.js",
     "start:telemetry": "node src/telemetry-gateway.js",
-    "agent:cgminer": "node agent/nexra-cgminer-agent.js"
+    "agent:cgminer": "node agent/nexra-cgminer-agent.js",
+    "prestart": "node --check agent/nexra-cgminer-agent.js",
+    "prestart:telemetry": "node --check agent/nexra-cgminer-agent.js"
   },
   "dependencies": {
     "pg": "^8.13.1",
