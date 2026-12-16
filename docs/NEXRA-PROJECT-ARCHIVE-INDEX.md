@@ -80,3 +80,13 @@ See the machine-readable snapshot file beside this document. At capture time:
 - Git history and the analytics mirror provide separate recovery surfaces, but a verified off-platform/offline database backup was **not** confirmed in this snapshot.
 - Next resilience task: configure scheduled encrypted PostgreSQL backups to storage independent of Railway, plus periodic restore tests. Keep secrets in a managed secret store.
 - Do not merge research branches into `main` or merge open PRs without an explicit decision.
+
+
+## Database backup hardening update — 2026-12-16
+- Live Railway inspection found the primary PostgreSQL service is standalone, 500 MB volume, about 120.9 MB used at inspection time; PITR disabled; no volume backup schedule; no existing volume backups.
+- Railway explicitly refused manual/scheduled volume backups because the workspace is not on the Pro plan. No setting or database content was changed by that attempt.
+- Prepared a manual encrypted export workflow: `.github/workflows/nexra-postgres-backup.yml`.
+- Runbook: `docs/NEXRA-POSTGRES-BACKUP-AND-RECOVERY-RUNBOOK.md`.
+- Workflow requires owner-configured GitHub Actions secret `NEXRA_DATABASE_URL` and repository variable `NEXRA_BACKUP_AGE_RECIPIENT`. Keep the age private identity offline; never place it in chat, GitHub, or Railway.
+- Workflow remains manual and has not been run. No encrypted dump or restore test is claimed. First run must verify GitHub runner connectivity to Railway and a separate isolated restore.
+- MotherDuck remains an analytics mirror, not a full verified backup.
