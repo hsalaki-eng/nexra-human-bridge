@@ -2,8 +2,6 @@ name: NEXRA encrypted PostgreSQL backup
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "15 2 * * 0"
 
 permissions:
   contents: write
