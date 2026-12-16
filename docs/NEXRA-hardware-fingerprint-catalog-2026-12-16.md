@@ -79,6 +79,14 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - Live gateway summary exposes the four service signals with their seller-claimed capacities, control features and displayed prices. Health check and summary endpoint returned successfully.
 - Local detection endpoint remains awaiting_authorized_telemetry with 0 registered authorized sources, 0 flow records, 0 miner candidates and 0 verified local miners.
 
+## Owner-consented device agent prototype
+- Added a read-only CGMiner-compatible agent at mining-radar-worker/agent/nexra-cgminer-agent.js with a local setup guide at mining-radar-worker/agent/README.md.
+- The agent accepts only one explicitly configured private IPv4 miner address; it does not scan networks, does not send miner IP/MAC/serial/wallet/pool username, and uses only summary/stats/version read commands on port 4028.
+- It posts normalized hashrate, share-counter deltas, board counts, temperatures and fan RPM to the existing owner-consented device telemetry endpoint. ASIC family remains unknown unless independently observed; location remains unknown unless an explicit site-evidence method and site token are supplied.
+- Owner consent receipt and validity window, registered endpoint_agent source, source ID, local bearer token and pseudonymous asset token are required. Secrets remain on the owner-controlled machine and must never be pasted into chat or committed.
+- This adapter currently targets CGMiner-compatible firmware only. It does not support MicroBT Whatsminer M-series API; a separate authenticated 4433 adapter is needed for those models.
+- No owner device has been enrolled or polled. The public local-detection API still reports zero authorized sources, zero flow records, zero miner candidates and zero verified local miners.
+
 ## Important limits
 1. Divar ad location is where an ad is displayed, not a verified installation site.
 2. An ad may be a reseller, repair shop, buyer request, or inactive/expired offer.
