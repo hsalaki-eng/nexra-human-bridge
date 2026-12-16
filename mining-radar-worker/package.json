@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node src/index.js",
-    "start:telemetry": "node src/telemetry-gateway.js"
+    "start:telemetry": "node src/telemetry-gateway.js",
+    "agent:cgminer": "node agent/nexra-cgminer-agent.js"
   },
   "dependencies": {
     "pg": "^8.13.1",
