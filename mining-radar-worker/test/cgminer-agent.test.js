@@ -57,6 +57,7 @@ test("observation converts GHS to TH/s, computes share deltas and strips network
   assert.equal(o.hashboards.length, 2);
   assert.equal(o.asic.countTotal, 220);
   assert.equal(o.asic.chipFamily, "unknown");
+  assert.equal(o.asic.source, "device_api");
   assert.equal(o.classification, undefined);
   assert.deepEqual(o.location, { status: "unknown", method: "none" });
   const serialized = JSON.stringify(o).toLowerCase();
