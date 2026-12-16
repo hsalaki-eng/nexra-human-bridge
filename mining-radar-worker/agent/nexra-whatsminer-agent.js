@@ -93,7 +93,7 @@ function locationFromConfig(config) {
 export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, summary, edevs, config, previousCounters = {}, now = Date.now() }) {
   const boards = boardReadings(edevs, minerInfo["hash-board"]);
   const hashboardsCount = Math.max(0, Math.min(32, Math.floor(numeric(minerInfo["board-num"]) ?? boards.length)));
-  const hashrateThS = getNumber(summary, ["hash-average", "hash-realtime", "hash-15min", "hash-1min", "factory-hash"]);
+  const hashrateThS = getNumber(summary, ["hash-average", "hash-realtime", "hash-15min", "hash-1min"]);
   const poolAcceptedWork = numeric(summary["power-on-stats"]?.["total-pool-ths"]);
   const poolAcceptedWorkThsDelta = poolAcceptedWork == null ? null :
     (Number.isFinite(previousCounters.poolAcceptedWorkThs) && poolAcceptedWork >= previousCounters.poolAcceptedWorkThs
@@ -134,6 +134,7 @@ export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, s
         chipFamily: "other",
         source: "device_api",
         countTotal: chipCount,
+        chipCountSemantics: "effective_chips_reported",
         vendorChipDataCode: chipCodeFromMinerInfo(minerInfo),
       },
       hashboards: boards,
@@ -201,6 +202,7 @@ export function loadWhatsminerConfig(env = process.env) {
 
 export function requestWhatsminer(host, port, command, param, timeoutMs = 7000) {
   if (!isPrivateWhatsminerAddress(host)) return Promise.reject(new Error("WhatsMiner host must be private/local"));
+  if (port !== 4433) return Promise.reject(new Error("WhatsMiner API v3 uses TCP 4433"));
   let request;
   try { request = encodeWhatsminerRequest(command, param); }
   catch (error) { return Promise.reject(error); }
