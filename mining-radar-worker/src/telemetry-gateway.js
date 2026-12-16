@@ -100,7 +100,8 @@ async function handle(request, response) {
                       FROM radar_public_hardware_listing_leads
                      WHERE expires_at > NOW()
                      GROUP BY 1 ORDER BY listing_count DESC, model`),
-        pool.query(`SELECT ad_area, signal_type, COUNT(*)::int AS count
+        pool.query(`SELECT ad_area, signal_type, COUNT(*)::int AS count,
+                           jsonb_agg(metadata) AS claim_metadata
                       FROM radar_public_hardware_service_signals
                      WHERE expires_at > NOW()
                      GROUP BY ad_area, signal_type ORDER BY ad_area, signal_type`)
