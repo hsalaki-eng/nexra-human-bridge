@@ -82,6 +82,8 @@ This is a model-reference and public-listing seed catalog for the NEXRA Mining R
 - Secondary M50S ASIC family/count reference: https://d-central.tech/whatsminer-m50s-specs
 - Braiins supported models (133 models / 337 variants; page says updated 2026-10-21): https://academy.braiins.com/braiins-manager/supported-models
 - MicroBT M50 series announcement: https://whatsminer.com/src/views/news_detail.html?id=252&title=Staying%20Power%20in%202XJ/T%20Era%20%7C%20MicroBT%20released%20WhatsMiner%20M50%20Series
+- MicroBT WhatsMiner Air-Cooling Miner Operation Guide V1.1: https://aws-microbt-com-bucket.s3.us-west-2.amazonaws.com/1704696306790WhatsMiner%20Air-Cooling%20Miner%20Operation%20Guide%20V1.1.pdf
+- MicroBT Product Manual, M50 Series: https://aws-microbt-com-bucket.s3.us-west-2.amazonaws.com/product%20manual.pdf
 - Divar Qarchak direct farm-liquidation listing: https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-92-100-108-%D8%AA%D8%B1%D8%A7%D9%87%D8%B4/wae0LROd
 - Divar Damavand direct Z15 listing: https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-z15-420-%D8%B3%D9%86%D8%AF-%D8%AF%D8%A7%D8%B1-%D9%82%D8%A7%D9%86%D9%88%D9%86%DB%8C/waOgKOQ6
 - Divar Qarchak search: https://divar.ir/s/qarchak?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1
