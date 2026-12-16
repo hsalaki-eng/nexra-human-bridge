@@ -4,7 +4,7 @@ import { preparePublicHardwareListingBatch, syncPublicHardwareListingLeads } fro
 
 test("public Divar catalog becomes separate non-scoring hardware leads",()=>{
  const batch=preparePublicHardwareListingBatch();
- assert.equal(batch.listings.length,11);
+ assert.equal(batch.listings.length,12);
  assert.equal(batch.serviceSignals.length,2);
  assert.ok(batch.listings.every(x=>x.evidenceScope==="public_listing_lead"&&x.locationSemantics==="ad_area_only"&&x.eligibleForLocalScoring===false));
  assert.ok(batch.serviceSignals.every(x=>x.claimStatus==="service_offer_only"));
@@ -28,12 +28,26 @@ test("Z15 stays in Equihash and KSol/s is not converted into SHA-256 TH/s",()=>{
  assert.equal(z.claimPayload.sellerClaimHashrateKsolS,undefined);
 });
 
+test("Varamin M50S lead preserves three-unit and smart-panel claims without confirming operation",()=>{
+ const batch=preparePublicHardwareListingBatch();
+ const v=batch.listings.find(x=>x.listingUrl.endsWith("/wahMajQV"));
+ assert.ok(v);
+ assert.equal(v.algorithm,"SHA-256");
+ assert.equal(v.claimPayload.sellerClaimMultipleUnits,true);
+ assert.equal(v.claimPayload.sellerClaimUnitCount,3);
+ assert.match(v.claimPayload.sellerClaimControlPanel,/هوشمند/);
+ assert.equal(v.claimPayload.askingPriceToman,500000);
+ assert.equal(v.claimPayload.claimStatus,"three_unit_and_control_panel_claim_unverified_price_anomalous");
+ assert.equal(v.locationSemantics,"ad_area_only");
+ assert.equal(v.eligibleForLocalScoring,false);
+});
+
 test("sync creates schema and idempotently upserts listing and service leads",async()=>{
  const calls=[];
  const client={query:async(sql,args)=>{calls.push({sql:String(sql),args});return {rowCount:1,rows:[]};}};
  const result=await syncPublicHardwareListingLeads(client);
  assert.equal(result.status,"success");
- assert.equal(result.listingObservations,11);
+ assert.equal(result.listingObservations,12);
  assert.equal(result.serviceSignals,2);
  assert.equal(result.localScoring,"excluded");
  assert.ok(calls.some(x=>x.sql.includes("CREATE TABLE IF NOT EXISTS radar_public_hardware_listing_leads")));
