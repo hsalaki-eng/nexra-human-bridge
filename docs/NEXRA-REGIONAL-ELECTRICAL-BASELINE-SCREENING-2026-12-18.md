@@ -76,3 +76,31 @@ A fresh read-only Railway service-description request for the NEXRA collector wa
 | CESNET DataZoo | Tooling reference | Current documented datasets differ from MINER22 |
 | Raw target-county ASIC electrical waveforms | Not found in this screening | No verified open raw measured dataset |
 
+
+
+## Follow-up findings — Tehran source lineage and electrical control data
+
+### Tehran Province hourly-load research (2006–2018)
+
+- Open-access paper: Zahra Adel Barkhordar, Samaneh Habibzadeh, Nima Alizadeh, “Deriving electricity consumption patterns using a decomposition approach,” Results in Engineering 16 (2022), article 100628, DOI: https://doi.org/10.1016/j.rineng.2022.100628
+- Full article: https://www.sciencedirect.com/science/article/pii/S2590123022002985
+- The study says hourly distribution-network load data were supplied by national power-system operators; it decomposes Tehran Province aggregate load for 2006–2018 into estimated end-use sector profiles. It explicitly states sectoral data were not directly available and the sector loads are estimated using a decomposition model plus annual energy-balance billing totals.
+- The cited source for the raw aggregate series is Tehran Regional Electric Company (TREC), https://www.trec.co.ir/ . The article does not publish the raw time series or an open download link.
+- Classification: `documented_tehran_province_hourly_load_source_no_public_raw_series`. This is a credible source-lineage lead, but not a usable open dataset and not substation/county-specific evidence. Do not treat modeled sector curves as observed feeder loads or infer mining.
+- Separate 2010 PhD thesis by Hossein Malakooti reports an hourly digital database scanned from electrical division posts and archived by TREC's Consumption Management Administration, with six Tehran-city districts treated separately. The thesis acknowledges TREC as data provider. This is historical source documentation, not public raw data; its six districts refer to Tehran city and must not be conflated with the six NEXRA target counties. Thesis: https://cerea.enpc.fr/fich/ThesisPDF-MALAKOOTI.pdf
+
+### Open high-frequency electrical negative-control data
+
+- Mendeley Data, DOI https://doi.org/10.17632/5jp4r7nnpw.2, “High-Frequency Waveforms and Continuous Power Log Data for Linear and Non-Linear Electrical Loads,” version 2, published 2026-05-21: https://data.mendeley.com/datasets/5jp4r7nnpw/2
+- Contains 10 kHz voltage/current waveforms for a 330 W resistive load, 0.5 HP induction motor, aged ceiling fan, and SMPS charger, plus time-stamped power logs for an induction motor. CC BY 4.0.
+- Classification: `measured_non_asic_electrical_negative_controls`. Potentially useful to test waveform parsing, harmonic extraction, and false-positive rejection for common non-ASIC loads. It is not a miner dataset and must not be represented as ASIC positive data.
+
+### ASIC profile data source status update
+
+- D-Central's current open-data hub advertises 493 power/tuning records across 37 ASIC models, with bench measurement provenance to date on S19k Pro and S17 Pro. Its separately described first-hand bench-measurement series still reports zero published bench-session records pending release. The broader profile catalog is mainly firmware-extracted/cross-referenced operating points, not raw waveform traces.
+- Current hub: https://d-central.tech/data/ ; bench-measurement page: https://d-central.tech/data/bench-measurements/
+- Classification remains `hardware_reference_and_limited_bench_points_no_public_raw_waveforms`; not an ASIC waveform training corpus.
+
+## Revised screening conclusion
+
+The Tehran paper/thesis improve the provenance map for historical aggregate electricity data, but neither supplies downloadable raw series. The Mendeley data provide real 10 kHz non-ASIC waveforms for negative controls only. The ASIC positive-control gap remains: no open raw labeled ASIC waveform series was verified. Do not upgrade local evidence status or CDRC readiness based on these discoveries.
