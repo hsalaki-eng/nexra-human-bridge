@@ -49,6 +49,14 @@ No public, open, sub-hourly feeder/substation waveform dataset for the NEXRA tar
 
 A fresh read-only Railway service-description request for the NEXRA collector was denied with a viewer-role permission error on the alternate connected Railway account as well. No service configuration, cron schedule, or deployment was changed. The last independently verified collector run remains the 2026-12-17 21:14 UTC run until a later run is confirmed.
 
+
+## Follow-up runtime configuration inspection
+
+- The worker README documents the intended Railway cron expression as `0 * * * *` (hourly at minute 0), and `npm start` executes one collection cycle then exits.
+- The GitHub branch contains no `mining-radar-worker/railway.toml` or `railway.json`; therefore the repo alone does not independently prove the live Railway schedule.
+- A fresh `describe_service` request was denied with `viewer` role on the alternate connected Railway identity; the primary identity had previously been denied as well. Runtime schedule and service config remain unverified. No manual cron trigger or configuration mutation was attempted in this follow-up.
+- The live public read API still reports latest run `79`, started `2026-12-17T21:13:33.962Z`, finished `2026-12-17T21:14:01.689Z`, with 11 successful sources and 0 failed. The latest summary generation timestamp is `2026-12-17T21:29:58.947Z`; that is not a newer collector run. Local detection remains `awaiting_authorized_telemetry`, with 0 registered sources, 0 retained flow records, 0 candidates, and 0 verified local miners.
+
 ## Screening disposition
 
 | Source | Disposition | Why |
