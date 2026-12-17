@@ -113,3 +113,14 @@ This verifies encrypted backup creation and remote integrity, but not a full dec
 - Both SHA-256 sidecars were read back from the bucket and matched the corresponding `BACKUP_VERIFIED` runtime log entries.
 - Age emitted its quantum-computer warning because the configured recipient is classical AgeX25519. The current backups are encrypted and integrity-verified, but not post-quantum/hybrid encrypted. Keep the existing private identity for old backups; test any PQ migration separately before switching new backup recipients.
 - **Not yet proven:** owner-side decryption and a complete PostgreSQL restore. The restore drill remains outstanding. Do not claim disaster-recovery readiness until an isolated restore passes.
+
+
+## Age v1.4.0 runtime and PQ readiness — 2026-12-17
+
+- The Dockerfile builds the upstream `filippo.io/age/cmd/age@v1.4.0` binary with Go 1.27.0 and verifies the installed version at image build time.
+- The worker script refuses any other Age version and logs only the engine version and recipient class (`legacy-x25519` or `hybrid-mlkem768-x25519`), never the recipient value or any private material.
+- Deployment `0f9f9d70-00ac-439e-b729-8bddd89424fa` succeeded. The manual run logged `AGE_ENGINE version=v1.4.0 recipient_mode=legacy-x25519` and `BACKUP_VERIFIED`.
+- Verified object: `nexra-postgres/daily/20261217T201808Z/nexra-postgres-20261217T201808Z.dump.age`, 582,477 bytes, SHA-256 `d7497dd2bfd8858bf1a05df38a279089b9fd3920dac20e48f08c2428e436c623`. The sidecar was re-read from the private bucket and matched.
+- Age v1.4.0 supports hybrid post-quantum recipients beginning `age1pq1...`. The active recipient remains the legacy X25519 recipient, so current backups remain classical encrypted. Keep the old identity for all historical backups.
+- PQ migration requires a separately generated owner-controlled PQ identity, two protected offline vault copies, then replacing the Railway `AGE_RECIPIENT` value with only its public recipient. After migration, verify a manual run reports `recipient_mode=hybrid-mlkem768-x25519`.
+- Never send the private identity or passphrase to ChatGPT, GitHub, or Railway. Do not encrypt a backup to both legacy and PQ recipients.
