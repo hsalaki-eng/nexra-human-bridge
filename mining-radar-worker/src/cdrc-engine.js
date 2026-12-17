@@ -47,7 +47,7 @@ function bestLagCorrelation(a,b,maxLag) {
 function circularShiftPValue(a,b,observed,maxLag) {
   if(a.length<12) return null;
   let exceed=0, trials=0;
-  for(let shift=1;shift<a.length;shift++){
+  for(let shift=maxLag+1;shift<a.length-maxLag;shift++){
     const shifted=b.map((_,i)=>b[(i+shift)%b.length]);
     const r=Math.abs(bestLagCorrelation(a,shifted,maxLag).correlation);
     if(r>=Math.abs(observed)-1e-12) exceed++;
