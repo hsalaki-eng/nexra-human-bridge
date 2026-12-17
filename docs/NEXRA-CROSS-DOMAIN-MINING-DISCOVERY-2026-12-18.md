@@ -72,3 +72,17 @@ Cryptanalysis is useful for protocol research, implementation audits, and testin
 - cross_domain_candidate: at least two independent authorized local domains coincide; location remains an area-level hypothesis.
 - verified_local_miner: owner-authorized device/asset mapping plus independent evidence and time-aligned location authorization.
 No label may be upgraded solely by a model score.
+
+## CDRC-0.2 implementation hardening — 2026-12-18
+The executable research engine now requires each local series to declare:
+- a non-empty source identifier;
+- a domain matching the series (electrical, network, or thermal);
+- an independence-group identifier;
+- owner-consented authorization; and
+- coarse aggregation.
+
+Electrical and network inputs are rejected as insufficiently independent when either the source identifier or independence group is shared. This prevents a single feed relabeled twice from satisfying the two-domain gate. Time axes must still match exactly and sampling cadence must be regular. Small samples remain statistically inconclusive.
+
+Important limitation: these provenance fields are declarations, not cryptographic proof that two instruments, organizations, or upstream feeds are independent. The evidence ledger must audit source ownership, collection path, shared upstream dependencies, and consent outside the engine. A statistically significant coincidence is still only a candidate for human review; it does not prove mining, causation, or device location.
+
+CI on 2026-12-18 ran the full Node test suite after this change: 90 tests passed, 0 failed. The workflow also ran JavaScript syntax checks. The CDRC fixtures are synthetic and validate software behavior only; they are not field validation or evidence of local mining.
