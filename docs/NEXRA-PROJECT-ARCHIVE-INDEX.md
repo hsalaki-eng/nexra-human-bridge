@@ -1,6 +1,6 @@
 # NEXRA Project Archive & Recovery Index
 
-Last verified: 2026-12-17T18:47:00Z
+Last verified: 2026-12-17T20:10:17Z
 Primary repository: https://github.com/hsalaki-eng/nexra-human-bridge
 Working research branch: `research/public-infrastructure-intel`
 Branch head at archive creation: `35302e7826aa598a6c575fb2a03eb4e17af8bf92`
@@ -96,7 +96,7 @@ See the machine-readable snapshot file beside this document. At capture time:
 - Private Railway bucket: `nexra-private-backups` (region `ams`); bucket is private/authenticated, not a public release asset.
 - Dedicated cron service: `nexra-private-postgres-backup`; service ID `4af5a8fa-641d-4762-8e2a-5e1413236519`; production environment.
 - Source branch: `nexra/private-postgres-backup`; deployment `73bb5f1a-a146-48ba-b92d-645a75c9834c` succeeded.
-- Schedule: Sunday 02:15 UTC (`15 2 * * 0`). A manual run was also triggered successfully.
+- Schedule at initial deployment: Sunday 02:15 UTC (`15 2 * * 0`); this was subsequently corrected to daily.
 - First verified encrypted backup object: `nexra-postgres/daily/20261217T183213Z/nexra-postgres-20261217T183213Z.dump.age` (565,776 bytes).
 - SHA-256: `a585929595c875087d840fc8eb7dac65fc3f794396517d5db7a98632f0acca54`; checksum sidecar uploaded and re-read from the bucket. Worker log confirmed remote object size and checksum match.
 - Worker validates the PostgreSQL custom archive with `pg_restore --list` before encryption; plaintext temporary dump is removed after the run.
@@ -106,7 +106,7 @@ See the machine-readable snapshot file beside this document. At capture time:
 - Implementation: root `Dockerfile`, `nexra-backup-worker/backup.sh`, and `nexra-backup-worker/README.md` on the dedicated source branch.
 
 
-## Private backup schedule verification — 2026-12-17T18:47Z
+## Private backup schedule verification — 2026-12-17T18:47Z (superseded by daily schedule confirmation)
 - Corrected the backup worker's Railway source to `nexra/private-postgres-backup`; latest deployment `493b52fb-f212-4910-aded-ec423bbc397e` succeeded from commit `ffb0c21073c32acc768d6d4d63b1b8e59f89531b`.
 - Live service configuration independently reports cron schedule `15 2 * * *` (daily at 02:15 UTC / 05:45 Iran time). The daily schedule is now deployed, not merely staged.
 - A manual post-deployment run completed sufficiently to create a second timestamped backup directory in the private bucket:
@@ -114,3 +114,14 @@ See the machine-readable snapshot file beside this document. At capture time:
   - Matching sidecar `.sha256` — 65 bytes; its stored SHA-256 value was re-read from the bucket.
 - The worker's backup script performs archive validation, encryption, upload, checksum-sidecar re-download/compare, remote-size verification, and plaintext-temp cleanup. The second object's presence and sidecar were independently confirmed in the bucket listing.
 - Remaining recovery gap: no full decrypt-and-restore drill has been completed. Do not describe the system as disaster-recovery tested until a restore to an isolated non-production PostgreSQL instance succeeds.
+
+
+## Private backup read-back verification — 2026-12-17T20:10Z
+- Backup worker source is confirmed on `nexra/private-postgres-backup`; deployment `3825145a-3188-46d4-a146-ad9f6f4bc1ec` succeeded from commit `e903eaacf3007c7adfefacdd1291e1b2eac135ab`.
+- Live Railway service config confirms daily cron `15 2 * * *` (02:15 UTC / 05:45 Iran time).
+- Manual run completed at `20261217T201011Z`. New private object:
+  - `nexra-postgres/daily/20261217T201011Z/nexra-postgres-20261217T201011Z.dump.age` — 582,477 bytes.
+  - Sidecar: `nexra-postgres/daily/20261217T201011Z/nexra-postgres-20261217T201011Z.dump.age.sha256` — 65 bytes.
+- The worker downloaded the uploaded ciphertext back from the private bucket, recomputed SHA-256, and checked downloaded byte count against the remote object size. Runtime log emitted `BACKUP_VERIFIED` with 582,477 bytes and SHA-256 `f8ac7b22f7183a79833f3e0b359c96a9dc80c0078a29210ff49425d35c95dc05`. The sidecar was independently re-read from the bucket and contained the same hash.
+- PostgreSQL custom archive validation passed before encryption. The worker emitted Age's quantum-computer warning because the currently configured recipient is classical AgeX25519; this backup is encrypted, but **not post-quantum/hybrid encrypted**. Do not mix classical and PQ recipients in the same encryption operation. A future PQ migration must be tested separately and retain the existing private identity for decrypting older backups.
+- This verifies archive validity, encrypted upload, ciphertext read-back integrity, and checksum consistency. It does **not** verify owner-side decryption or database restoration. Full isolated restore drill remains outstanding; owner must preserve the Age private identity offline in two protected locations.
