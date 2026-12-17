@@ -92,3 +92,16 @@ The run's completion timestamp is 2026-12-17T21:14:01.689Z. At the 2026-12-18 ch
 ## Current conclusion
 
 CESNET-MINER22 / CESNET-MINER22-TS is a usable empirical positive-control source for the network-behavior branch of NEXRA. It does not solve the missing empirical electrical ASIC positive-control problem, and it cannot establish a miner's physical location in Varamin, Pishva, Qarchak, Pakdasht, Damavand or Firuzkuh.
+
+
+## Machine-readable metadata verification
+
+Both Zenodo record APIs were checked read-only on 2026-12-18:
+- CESNET-MINER22 license: `cc-by-4.0`; archive size 350,444,029 bytes; MD5 `723a88b5b930b3af5ae1b6e120fb5ab2`.
+- CESNET-MINER22-TS license: `cc-by-4.0`.
+- TS design flow archive: 560,093,190 bytes; MD5 `9b0a33ffd7f5f41ff1075b228ceb69eb`.
+- TS evaluation flow archive: 329,229,423 bytes; MD5 `19191e9f34fd9379b1ef7efaf5d02f07`.
+- Periodicity features archive: 394,583,291 bytes; MD5 `8e634b1781b984c71cb21767aac827a0`.
+- Flow time-series archive: 350,975,283 bytes; MD5 `8a85ca5198d1d0faca2c00e7222536fd`.
+
+The raw archives have not been downloaded or imported into NEXRA yet. The dataset is currently registered as a reproducible external benchmark lead, not as data already present in the project database.
