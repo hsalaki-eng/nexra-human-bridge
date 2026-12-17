@@ -73,3 +73,30 @@ Read-only inspection of the production Railway PostgreSQL service confirmed:
 - Railway variable names include `DATABASE_URL`, but values were withheld by the connected OAuth integration; no credential was read or copied.
 
 These are a point-in-time health observations, not a database backup. No rows, schema, indexes, database settings, or production variables were changed during this inspection.
+
+
+## Live private backup implementation — 2026-12-17
+
+The original GitHub Release workflow described above is not the active private-backup path. A dedicated Railway cron service now writes encrypted backups to a private Railway bucket.
+
+- Bucket: `nexra-private-backups`, region `ams`.
+- Service: `nexra-private-postgres-backup`, ID `4af5a8fa-641d-4762-8e2a-5e1413236519`.
+- Source branch: `nexra/private-postgres-backup`.
+- Schedule: Sundays at 02:15 UTC; manual run is supported from Railway's cron service controls.
+- Source files: root `Dockerfile`, `nexra-backup-worker/backup.sh`, `nexra-backup-worker/README.md`.
+- Connection settings are Railway variable references to the Postgres service and private bucket; access-key values are not stored in Git.
+- The AgeX25519 public recipient is configured as a Railway service variable. The private identity remains with the owner and must never be copied into Railway, GitHub, or chat.
+
+### First successful backup
+
+- Timestamp: `2026-12-17T18:32:13Z`.
+- Object: `nexra-postgres/daily/20261217T183213Z/nexra-postgres-20261217T183213Z.dump.age`.
+- Size: 565,776 bytes.
+- SHA-256: `a585929595c875087d840fc8eb7dac65fc3f794396517d5db7a98632f0acca54`.
+- Sidecar: `nexra-postgres/daily/20261217T183213Z/nexra-postgres-20261217T183213Z.dump.age.sha256`.
+- Verified by worker: PostgreSQL custom archive passed `pg_restore --list`; encrypted object uploaded; remote object had nonzero size; checksum sidecar was downloaded and matched the local checksum. Bucket listing independently confirmed both objects.
+- Plaintext dump was held only in the temporary job directory and removed on exit.
+
+### Remaining recovery validation
+
+This verifies encrypted backup creation and remote integrity, but not a full decryption or restore. Keep the Age private identity in two protected offline locations. Perform a decrypt-and-restore drill against a disposable PostgreSQL instance; never restore over production. No automatic retention/deletion policy is currently enabled, so storage usage will accumulate until a retention period is selected.
