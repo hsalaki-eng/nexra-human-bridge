@@ -77,8 +77,8 @@ See the machine-readable snapshot file beside this document. At capture time:
 6. For local miner detection, onboard an owner-authorized telemetry source; do not infer device location from public pool or VPN data.
 
 ## Backup status and remaining hardening
-- Git history and the analytics mirror provide separate recovery surfaces, but a verified off-platform/offline database backup was **not** confirmed in this snapshot.
-- Next resilience task: configure scheduled encrypted PostgreSQL backups to storage independent of Railway, plus periodic restore tests. Keep secrets in a managed secret store.
+- Git history and the analytics mirror provide separate recovery surfaces. A private encrypted PostgreSQL backup is now deployed to a Railway private S3-compatible bucket; see the live update below.
+- A full decrypt-and-restore drill is still outstanding. The owner must preserve the Age private identity offline in at least two protected locations.
 - Do not merge research branches into `main` or merge open PRs without an explicit decision.
 
 
@@ -90,3 +90,17 @@ See the machine-readable snapshot file beside this document. At capture time:
 - Workflow requires owner-configured GitHub Actions secret `NEXRA_DATABASE_URL` and repository variable `NEXRA_BACKUP_AGE_RECIPIENT`. Keep the age private identity offline; never place it in chat, GitHub, or Railway.
 - Workflow remains manual and has not been run. No encrypted dump or restore test is claimed. First run must verify GitHub runner connectivity to Railway and a separate isolated restore.
 - MotherDuck remains an analytics mirror, not a full verified backup.
+
+
+## Private encrypted PostgreSQL backup — live update 2026-12-17
+- Private Railway bucket: `nexra-private-backups` (region `ams`); bucket is private/authenticated, not a public release asset.
+- Dedicated cron service: `nexra-private-postgres-backup`; service ID `4af5a8fa-641d-4762-8e2a-5e1413236519`; production environment.
+- Source branch: `nexra/private-postgres-backup`; deployment `73bb5f1a-a146-48ba-b92d-645a75c9834c` succeeded.
+- Schedule: Sunday 02:15 UTC (`15 2 * * 0`). A manual run was also triggered successfully.
+- First verified encrypted backup object: `nexra-postgres/daily/20261217T183213Z/nexra-postgres-20261217T183213Z.dump.age` (565,776 bytes).
+- SHA-256: `a585929595c875087d840fc8eb7dac65fc3f794396517d5db7a98632f0acca54`; checksum sidecar uploaded and re-read from the bucket. Worker log confirmed remote object size and checksum match.
+- Worker validates the PostgreSQL custom archive with `pg_restore --list` before encryption; plaintext temporary dump is removed after the run.
+- Encryption recipient is the owner's AgeX25519 public recipient, stored as a Railway service variable. The private identity was not transferred to Railway or GitHub.
+- No automatic object-retention/deletion policy is configured; backups remain in the bucket until a retention policy is chosen.
+- Important limitation: this is a verified encrypted upload and checksum check, **not** a full decrypt-and-restore test. The private identity must be backed up offline and a separate recovery drill is still required.
+- Implementation: root `Dockerfile`, `nexra-backup-worker/backup.sh`, and `nexra-backup-worker/README.md` on the dedicated source branch.
