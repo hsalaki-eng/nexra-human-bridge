@@ -1,0 +1,98 @@
+// Cross-Domain Residual Coincidence (CDRC), research-only and fail-closed.
+// Inputs must be coarse, lawful, owner-authorized aggregate time series.
+// Pool telemetry is context only and is never a local evidence domain.
+
+const median = (values) => {
+  const a = [...values].sort((x, y) => x - y);
+  if (!a.length) return null;
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+};
+
+function robustResiduals(values) {
+  const clean = values.map(Number);
+  if (clean.some((v) => !Number.isFinite(v))) throw new Error("Series must contain only finite numbers");
+  const center = median(clean);
+  const mad = median(clean.map((v) => Math.abs(v - center)));
+  const scale = mad === 0 ? 1.4826 * (Math.sqrt(clean.reduce((s, v) => s + (v-center)**2, 0) / Math.max(1, clean.length))) : 1.4826 * mad;
+  return { center, scale, z: clean.map((v) => scale > 0 ? (v-center)/scale : 0) };
+}
+
+function pearson(a, b) {
+  if (a.length !== b.length || a.length < 3) return null;
+  const ma = a.reduce((s,v)=>s+v,0)/a.length;
+  const mb = b.reduce((s,v)=>s+v,0)/b.length;
+  let num=0, da=0, db=0;
+  for(let i=0;i<a.length;i++){const x=a[i]-ma,y=b[i]-mb;num+=x*y;da+=x*x;db+=y*y;}
+  const den=Math.sqrt(da*db);
+  return den === 0 ? 0 : num/den;
+}
+
+function bestLagCorrelation(a,b,maxLag) {
+  let best={correlation:0,lag:0};
+  for(let lag=-maxLag;lag<=maxLag;lag++){
+    const x=[],y=[];
+    for(let i=0;i<a.length;i++){
+      const j=i+lag;
+      if(j>=0&&j<b.length){x.push(a[i]);y.push(b[j]);}
+    }
+    const r=pearson(x,y);
+    if(r!=null&&Math.abs(r)>Math.abs(best.correlation)) best={correlation:r,lag};
+  }
+  return best;
+}
+
+// Circular-shift null: preserves each series' internal autocorrelation while
+// destroying cross-domain alignment. Small samples are explicitly inconclusive.
+function circularShiftPValue(a,b,observed,maxLag) {
+  if(a.length<12) return null;
+  let exceed=0, trials=0;
+  for(let shift=1;shift<a.length;shift++){
+    const shifted=b.map((_,i)=>b[(i+shift)%b.length]);
+    const r=Math.abs(bestLagCorrelation(a,shifted,maxLag).correlation);
+    if(r>=Math.abs(observed)-1e-12) exceed++;
+    trials++;
+  }
+  return (exceed+1)/(trials+1);
+}
+
+function summarizeDomain(name, values, threshold, persistence) {
+  if(!Array.isArray(values)||values.length<12) return {name,status:"insufficient",count:values?.length||0};
+  const {center,scale,z}=robustResiduals(values);
+  const anomalous=z.map(v=>Math.abs(v)>=threshold);
+  const count=anomalous.filter(Boolean).length;
+  const longestRun=anomalous.reduce((state,hit)=>({run:hit?state.run+1:0,max:Math.max(state.max,hit?state.run+1:0)}),{run:0,max:0}).max;
+  return {name,status:count>=persistence&&longestRun>=2?"persistent_anomaly":"baseline_or_transient",count,windows:z.length,longestRun,center,robustScale:scale,z};
+}
+
+export function evaluateCdrc(input, options={}) {
+  const threshold=options.zThreshold??3.5;
+  const persistence=options.minAnomalousWindows??3;
+  const maxLag=options.maxLag??1;
+  if(!input||typeof input!=="object") throw new Error("CDRC input object required");
+  const required=["electrical","network"];
+  const domains={};
+  for(const name of ["electrical","network","thermal"]){
+    if(input[name]!=null) domains[name]=summarizeDomain(name,input[name],threshold,persistence);
+  }
+  const missing=required.filter(k=>domains[k]?.status==="insufficient"||!domains[k]);
+  if(missing.length) return {method:"CDRC-0.1",verdict:"insufficient_data",missing,domains:Object.fromEntries(Object.entries(domains).map(([k,v])=>[k,{...v,z:undefined}])),poolContextOnly:input.poolContext??null};
+  const e=domains.electrical,n=domains.network;
+  const aligned=bestLagCorrelation(e.z,n.z,maxLag);
+  const pValue=circularShiftPValue(e.z,n.z,aligned.correlation,maxLag);
+  const bothPersistent=e.status==="persistent_anomaly"&&n.status==="persistent_anomaly";
+  const statisticallySupported=pValue!=null&&pValue<=0.05&&Math.abs(aligned.correlation)>=0.55;
+  const thermalSupport=domains.thermal?.status==="persistent_anomaly"??false;
+  const verdict=bothPersistent&&statisticallySupported
+    ? "cross_domain_candidate_requires_independent_review"
+    : "no_local_candidate";
+  return {
+    method:"CDRC-0.1",
+    verdict,
+    confidenceBand:verdict==="no_local_candidate"?"not_established":thermalSupport?"stronger_cross_domain_support":"provisional_cross_domain_support",
+    evidence:{electrical:e.status,network:n.status,thermal:domains.thermal?.status??"not_provided",bestLag:aligned.lag,correlation:Number(aligned.correlation.toFixed(4)),permutationPValue:pValue==null?null:Number(pValue.toFixed(4)),thermalSupport},
+    caveats:["An anomaly is not proof of cryptocurrency mining.","Correlation does not establish causation or device location.","Pool telemetry is excluded from local scoring.","Requires lawful, independent, coarse measurements and human review."],
+    domains:Object.fromEntries(Object.entries(domains).map(([k,v])=>[k,{...v,z:undefined}])),
+    poolContextOnly:input.poolContext??null
+  };
+}
