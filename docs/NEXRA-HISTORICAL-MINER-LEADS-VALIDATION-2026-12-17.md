@@ -74,3 +74,11 @@ A current local-miner classification still requires owner-authorized telemetry, 
 - Together with the earlier Varamin seven-device report and the Pakdasht/Damavand 12-device report, these establish repeated historical enforcement events in multiple target counties.
 - These are separate events with separate source records; do not sum them into a current-device inventory or infer ongoing operation.
 - The current-location objective remains unresolved. No live local miner is verified in NEXRA's telemetry database.
+
+## Collector verification at 2026-12-17 20:06:01 UTC
+- Railway collector run ID: 76; completed successfully with 11 successful sources and 0 failed sources.
+- Public infrastructure inventory: 12 configured public pool hostnames observed, 34 address rows enriched, 12 infrastructure change events, 0 collection failures.
+- Public hardware catalog sync: 12 listing observations/upserts and 4 service signals/upserts; attribution remains not established and local scoring is excluded.
+- Settlement dataset: unchanged at 324 target settlement points.
+- MotherDuck mirror: successful, 4,786 rows copied; PostgreSQL remains the source of truth.
+- This successful scheduled collector run refreshes public pool infrastructure and hardware leads only; it is not evidence of local miner clients or physical miner locations.
