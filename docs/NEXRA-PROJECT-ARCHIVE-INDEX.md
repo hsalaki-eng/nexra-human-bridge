@@ -78,7 +78,7 @@ See the machine-readable snapshot file beside this document. At capture time:
 
 ## Backup status and remaining hardening
 - Git history and the analytics mirror provide separate recovery surfaces. A private encrypted PostgreSQL backup is now deployed to a Railway private S3-compatible bucket; see the live update below.
-- A full decrypt-and-restore drill is still outstanding. The owner must preserve the Age private identity offline in at least two protected locations.
+- A full decrypt-and-restore drill is still outstanding. The owner must preserve the Age private identity offline in at least two protected locations. Owner-side isolated restore procedure: `docs/NEXRA-PRIVATE-POSTGRES-RESTORE-DRILL.md`.
 - Do not merge research branches into `main` or merge open PRs without an explicit decision.
 
 
