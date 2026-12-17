@@ -19,10 +19,10 @@ The bucket is private. Only encrypted dump files and their SHA-256 sidecars are 
 
 ## Schedule
 
-Configured Railway cron: `15 2 * * *` (daily at 02:15 UTC). The first manual run completed and its encrypted object plus checksum sidecar were verified in the private bucket. After changing the schedule, Railway is rebuilding the same pinned backup branch; confirm the latest deployment succeeds before relying on the daily trigger.
+Configured Railway cron: `15 2 * * *` (daily at 02:15 UTC). The first manual run completed and its encrypted object plus checksum sidecar were verified in the private bucket. The daily schedule is deployed on the pinned `nexra/private-postgres-backup` branch. The live Railway service configuration was checked after deployment.
 
 ## Verification limits
 
-The job validates the PostgreSQL custom archive before encryption, then verifies the uploaded ciphertext's nonzero size and exact SHA-256 sidecar. This does not constitute a full decrypt-and-restore drill. The private Age identity must remain offline on the owner's device and be used for a separate recovery test.
+The job validates the PostgreSQL custom archive before encryption, uploads the ciphertext and SHA-256 sidecar, re-downloads both objects, compares the sidecar, then independently hashes the downloaded ciphertext and checks its exact byte size against the remote object metadata. This verifies the uploaded bytes, but does not constitute a full decrypt-and-restore drill. The private Age identity must remain offline on the owner's device and be used for a separate recovery test.
 
 No automatic retention/deletion is configured yet. Objects remain in the private bucket until a retention policy is explicitly selected.
