@@ -1,6 +1,6 @@
 # NEXRA Project Archive & Recovery Index
 
-Last verified: 2026-12-16T05:13:25Z
+Last verified: 2026-12-17T18:47:00Z
 Primary repository: https://github.com/hsalaki-eng/nexra-human-bridge
 Working research branch: `research/public-infrastructure-intel`
 Branch head at archive creation: `35302e7826aa598a6c575fb2a03eb4e17af8bf92`
@@ -104,3 +104,13 @@ See the machine-readable snapshot file beside this document. At capture time:
 - No automatic object-retention/deletion policy is configured; backups remain in the bucket until a retention policy is chosen.
 - Important limitation: this is a verified encrypted upload and checksum check, **not** a full decrypt-and-restore test. The private identity must be backed up offline and a separate recovery drill is still required.
 - Implementation: root `Dockerfile`, `nexra-backup-worker/backup.sh`, and `nexra-backup-worker/README.md` on the dedicated source branch.
+
+
+## Private backup schedule verification — 2026-12-17T18:47Z
+- Corrected the backup worker's Railway source to `nexra/private-postgres-backup`; latest deployment `493b52fb-f212-4910-aded-ec423bbc397e` succeeded from commit `ffb0c21073c32acc768d6d4d63b1b8e59f89531b`.
+- Live service configuration independently reports cron schedule `15 2 * * *` (daily at 02:15 UTC / 05:45 Iran time). The daily schedule is now deployed, not merely staged.
+- A manual post-deployment run completed sufficiently to create a second timestamped backup directory in the private bucket:
+  - `nexra-postgres/daily/20261217T184647Z/nexra-postgres-20261217T184647Z.dump.age` — 565,776 bytes.
+  - Matching sidecar `.sha256` — 65 bytes; its stored SHA-256 value was re-read from the bucket.
+- The worker's backup script performs archive validation, encryption, upload, checksum-sidecar re-download/compare, remote-size verification, and plaintext-temp cleanup. The second object's presence and sidecar were independently confirmed in the bucket listing.
+- Remaining recovery gap: no full decrypt-and-restore drill has been completed. Do not describe the system as disaster-recovery tested until a restore to an isolated non-production PostgreSQL instance succeeds.
