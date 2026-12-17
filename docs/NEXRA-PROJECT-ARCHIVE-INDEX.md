@@ -133,3 +133,15 @@ See the machine-readable snapshot file beside this document. At capture time:
 - Sidecar: `nexra-postgres/daily/20261217T201025Z/nexra-postgres-20261217T201025Z.dump.age.sha256` — 65 bytes.
 - Runtime log emitted `BACKUP_VERIFIED` after downloading the ciphertext and checking byte count and SHA-256. Hash: `25d0f64eaeaf846ba4b5659c8cb793501d35e3ad889a046e8a4f6da838a479ee`; the sidecar was independently re-read and matched.
 - The two successful runs are separate timestamped objects; no backup objects were deleted.
+
+
+## Age v1.4.0 runtime hardening — 2026-12-17T20:18Z
+- Backup worker now builds upstream Age CLI v1.4.0 from the tagged source with Go 1.27.0; Docker build log confirms the resulting binary reports `v1.4.0`.
+- Backup script enforces the pinned engine version and logs the recipient class without exposing key material.
+- Deployment `0f9f9d70-00ac-439e-b729-8bddd89424fa` succeeded from branch `nexra/private-postgres-backup`, commit `619630bd370ec73c2c99dd92f4565a9ecb80a461`.
+- A post-deployment backup run completed and emitted `AGE_ENGINE version=v1.4.0 recipient_mode=legacy-x25519`, followed by `BACKUP_VERIFIED`.
+- New verified object: `nexra-postgres/daily/20261217T201808Z/nexra-postgres-20261217T201808Z.dump.age` — 582,477 bytes.
+- SHA-256: `d7497dd2bfd8858bf1a05df38a279089b9fd3920dac20e48f08c2428e436c623`; sidecar re-read from private bucket and matched the runtime log.
+- The worker is now ready to encrypt to an `age1pq1...` hybrid ML-KEM-768 + X25519 recipient. The active Railway recipient remains the user's existing classic `age1...` identity, so new backups are still **not post-quantum**. Do not switch until the owner has safely backed up a separate PQ private identity in two locations. Keep the classic identity to decrypt historic objects.
+- Upstream Age v1.4.0 release notes: https://github.com/FiloSottile/age/releases/tag/v1.4.0
+- Full owner-side decryption and isolated PostgreSQL restore remain untested.
