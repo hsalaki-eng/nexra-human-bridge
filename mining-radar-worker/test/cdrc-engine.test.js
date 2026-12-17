@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { evaluateCdrc } from "../src/cdrc-engine.js";
 
-const baseline = Array.from({length:24},(_,i)=>10+Math.sin(i*1.7)*0.2);
-const withEvent = baseline.map((v,i)=>v+(i>=15&&i<=20?8:0));
+const baseline = Array.from({length:200},(_,i)=>10+Math.sin(i*1.7)*0.2);
+const withEvent = baseline.map((v,i)=>v+(i>=100&&i<=103?8:0));
 
 test("pool context alone cannot create a local candidate",()=>{
   const result=evaluateCdrc({poolContext:{hashrate:999999}});
