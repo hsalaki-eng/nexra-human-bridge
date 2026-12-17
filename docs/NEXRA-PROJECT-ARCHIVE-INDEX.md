@@ -1,6 +1,6 @@
 # NEXRA Project Archive & Recovery Index
 
-Last verified: 2026-12-17T20:10:17Z
+Last verified: 2026-12-17T20:10:37Z
 Primary repository: https://github.com/hsalaki-eng/nexra-human-bridge
 Working research branch: `research/public-infrastructure-intel`
 Branch head at archive creation: `35302e7826aa598a6c575fb2a03eb4e17af8bf92`
@@ -125,3 +125,11 @@ See the machine-readable snapshot file beside this document. At capture time:
 - The worker downloaded the uploaded ciphertext back from the private bucket, recomputed SHA-256, and checked downloaded byte count against the remote object size. Runtime log emitted `BACKUP_VERIFIED` with 582,477 bytes and SHA-256 `f8ac7b22f7183a79833f3e0b359c96a9dc80c0078a29210ff49425d35c95dc05`. The sidecar was independently re-read from the bucket and contained the same hash.
 - PostgreSQL custom archive validation passed before encryption. The worker emitted Age's quantum-computer warning because the currently configured recipient is classical AgeX25519; this backup is encrypted, but **not post-quantum/hybrid encrypted**. Do not mix classical and PQ recipients in the same encryption operation. A future PQ migration must be tested separately and retain the existing private identity for decrypting older backups.
 - This verifies archive validity, encrypted upload, ciphertext read-back integrity, and checksum consistency. It does **not** verify owner-side decryption or database restoration. Full isolated restore drill remains outstanding; owner must preserve the Age private identity offline in two protected locations.
+
+
+### Second read-back verification — 2026-12-17T20:10:25Z
+- The same deployed worker completed a second run during the manual verification window.
+- Object: `nexra-postgres/daily/20261217T201025Z/nexra-postgres-20261217T201025Z.dump.age` — 582,477 bytes.
+- Sidecar: `nexra-postgres/daily/20261217T201025Z/nexra-postgres-20261217T201025Z.dump.age.sha256` — 65 bytes.
+- Runtime log emitted `BACKUP_VERIFIED` after downloading the ciphertext and checking byte count and SHA-256. Hash: `25d0f64eaeaf846ba4b5659c8cb793501d35e3ad889a046e8a4f6da838a479ee`; the sidecar was independently re-read and matched.
+- The two successful runs are separate timestamped objects; no backup objects were deleted.
