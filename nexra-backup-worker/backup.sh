@@ -20,6 +20,18 @@ command -v pg_restore >/dev/null
 command -v age >/dev/null
 command -v aws >/dev/null
 
+age_version="$(age --version)"
+if [[ "$age_version" != *"v1.4.0"* ]]; then
+  echo "Unsupported age version: $age_version (expected v1.4.0)" >&2
+  exit 1
+fi
+
+case "$AGE_RECIPIENT" in
+  age1pq1*) recipient_mode="hybrid-mlkem768-x25519" ;;
+  age1*) recipient_mode="legacy-x25519" ;;
+esac
+echo "AGE_ENGINE version=$age_version recipient_mode=$recipient_mode"
+
 export AWS_EC2_METADATA_DISABLED=true
 export AWS_DEFAULT_REGION="$S3_REGION"
 
