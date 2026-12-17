@@ -104,3 +104,11 @@ A fresh read-only Railway service-description request for the NEXRA collector wa
 ## Revised screening conclusion
 
 The Tehran paper/thesis improve the provenance map for historical aggregate electricity data, but neither supplies downloadable raw series. The Mendeley data provide real 10 kHz non-ASIC waveforms for negative controls only. The ASIC positive-control gap remains: no open raw labeled ASIC waveform series was verified. Do not upgrade local evidence status or CDRC readiness based on these discoveries.
+
+
+## Live public API recheck — this continuation
+
+- Public summary endpoint still reports latest collector run ID `79`, started `2026-12-17T21:13:33.962Z`, finished `2026-12-17T21:14:01.689Z`, status success, 11 successful sources, 0 failed sources. Summary `generatedAt` is `2026-12-17T21:36:03.828Z`; this is not a newer collection run.
+- Local detection endpoint remains `awaiting_authorized_telemetry`: registered sources 0, active authorized sources 0, retained flow records 0, miner candidates 0, verified local miners 0.
+- Public infrastructure totals remain 2,040 observations, 12 hostnames, 34 address rows and 720 events; last observation/event `2026-12-17T21:14:00.151Z`. These are pool infrastructure observations, not client or miner location evidence.
+- No newer collector run or local evidence appeared in this recheck. Do not mark the hourly collector as operationally current based on a successful historical run.
