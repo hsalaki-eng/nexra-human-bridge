@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06111f"/><stop offset="1" stop-color="#102c43"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#17b8d5"/><stop offset="1" stop-color="#73f1ff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<g opacity=".22" stroke="#27c7e5" fill="none"><path d="M0 450 140 360 260 420 390 260 520 340 660 170 790 280 930 140 1200 250"/><path d="M0 500 140 410 260 470 390 310 520 390 660 220 790 330 930 190 1200 300"/><path d="M80 0V630M220 0V630M360 0V630M500 0V630M640 0V630M780 0V630M920 0V630M1060 0V630"/></g>
+<g fill="#eaf7ff" font-family="Arial,Helvetica,sans-serif" font-weight="700" text-anchor="middle">
+ <text x="600" y="185" font-size="108" letter-spacing="9">NE<tspan fill="url(#cyan)">X</tspan>RA</text>
+ <text x="600" y="248" font-size="30" letter-spacing="14" font-weight="400">HUMAN BRIDGE</text>
+</g>
+<g stroke="url(#cyan)" stroke-width="5" fill="none" filter="url(#glow)">
+ <path d="M130 470 Q600 180 1070 470"/>
+ <path d="M130 470 Q600 545 1070 470"/>
+ <path d="M130 470V515M1070 470V515"/>
+ <path d="M300 393V486M430 330V510M600 290V525M770 330V510M900 393V486" opacity=".8"/>
+</g>
+<g fill="#b9f5ff" filter="url(#glow)"><circle cx="130" cy="470" r="7"/><circle cx="1070" cy="470" r="7"/><circle cx="600" cy="290" r="6"/></g>
+<text x="600" y="585" fill="#b9dce9" font-family="Arial,Helvetica,sans-serif" font-size="22" text-anchor="middle" letter-spacing="3">INDEPENDENT HUMAN VERIFICATION • EVIDENCE • REAL-WORLD EXECUTION</text>
+</svg>
