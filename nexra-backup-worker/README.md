@@ -19,7 +19,7 @@ The bucket is private. Only encrypted dump files and their SHA-256 sidecars are 
 
 ## Schedule
 
-Suggested Railway cron: `15 2 * * *` (daily, UTC). Do not enable until the first manual run is verified.
+Configured Railway cron: `15 2 * * *` (daily at 02:15 UTC). The first manual run completed and its encrypted object plus checksum sidecar were verified in the private bucket. After changing the schedule, Railway is rebuilding the same pinned backup branch; confirm the latest deployment succeeds before relying on the daily trigger.
 
 ## Verification limits
 
