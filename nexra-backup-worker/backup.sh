@@ -56,7 +56,17 @@ remote_size="$(aws --endpoint-url "$S3_ENDPOINT" s3api head-object \
 test "$remote_size" -gt 0
 
 remote_checksum="$tmp/remote.sha256"
+remote_ciphertext="$tmp/remote.dump.age"
 aws --endpoint-url "$S3_ENDPOINT" s3 cp "s3://$S3_BUCKET/$checksum_key" "$remote_checksum" --only-show-errors
 cmp -s "$checksum" "$remote_checksum"
 
-echo "BACKUP_VERIFIED key=$key bytes=$remote_size sha256=$(cat "$checksum")"
+# Verify the actual uploaded ciphertext, not only the uploaded checksum sidecar.
+aws --endpoint-url "$S3_ENDPOINT" s3 cp "s3://$S3_BUCKET/$key" "$remote_ciphertext" --only-show-errors
+test -s "$remote_ciphertext"
+remote_actual_sha256="$(sha256sum "$remote_ciphertext" | awk '{print $1}')"
+local_expected_sha256="$(cat "$checksum")"
+test "$remote_actual_sha256" = "$local_expected_sha256"
+remote_download_size="$(wc -c < "$remote_ciphertext" | tr -d ' ')"
+test "$remote_download_size" = "$remote_size"
+
+echo "BACKUP_VERIFIED key=$key bytes=$remote_size sha256=$remote_actual_sha256"
