@@ -56,13 +56,19 @@ function circularShiftPValue(a,b,observed,maxLag) {
   return (exceed+1)/(trials+1);
 }
 
-function summarizeDomain(name, values, threshold, persistence) {
-  if(!Array.isArray(values)||values.length<12) return {name,status:"insufficient",count:values?.length||0};
-  const {center,scale,z}=robustResiduals(values);
+function summarizeDomain(name, series, threshold, persistence) {
+  if(!series||!Array.isArray(series.values)||!Array.isArray(series.timestamps)||series.values.length<12||series.timestamps.length!==series.values.length) return {name,status:"insufficient",count:series?.values?.length||0};
+  const timestamps=series.timestamps.map((value)=>Date.parse(value));
+  if(timestamps.some((value)=>!Number.isFinite(value))) throw new Error(`${name} timestamps must be valid`);
+  if(timestamps.some((value,index)=>index>0&&value<=timestamps[index-1])) throw new Error(`${name} timestamps must be strictly increasing`);
+  const intervals=timestamps.slice(1).map((value,index)=>value-timestamps[index]);
+  const cadence=median(intervals);
+  if(intervals.some((value)=>Math.abs(value-cadence)>Math.max(1000,cadence*0.05))) throw new Error(`${name} sampling cadence must be regular`);
+  const {center,scale,z}=robustResiduals(series.values);
   const anomalous=z.map(v=>Math.abs(v)>=threshold);
   const count=anomalous.filter(Boolean).length;
   const longestRun=anomalous.reduce((state,hit)=>({run:hit?state.run+1:0,max:Math.max(state.max,hit?state.run+1:0)}),{run:0,max:0}).max;
-  return {name,status:count>=persistence&&longestRun>=2?"persistent_anomaly":"baseline_or_transient",count,windows:z.length,longestRun,center,robustScale:scale,z};
+  return {name,status:count>=persistence&&longestRun>=2?"persistent_anomaly":"baseline_or_transient",count,windows:z.length,longestRun,center,robustScale:scale,cadenceMs:cadence,timestamps, z};
 }
 
 export function evaluateCdrc(input, options={}) {
@@ -76,8 +82,11 @@ export function evaluateCdrc(input, options={}) {
     if(input[name]!=null) domains[name]=summarizeDomain(name,input[name],threshold,persistence);
   }
   const missing=required.filter(k=>domains[k]?.status==="insufficient"||!domains[k]);
-  if(missing.length) return {method:"CDRC-0.1",verdict:"insufficient_data",missing,domains:Object.fromEntries(Object.entries(domains).map(([k,v])=>[k,{...v,z:undefined}])),poolContextOnly:input.poolContext??null};
+  if(missing.length) return {method:"CDRC-0.1",verdict:"insufficient_data",missing,domains:Object.fromEntries(Object.entries(domains).map(([k,v])=>[k,{...v,z:undefined,timestamps:undefined}])),poolContextOnly:input.poolContext??null};
   const e=domains.electrical,n=domains.network;
+  if(e.timestamps.length!==n.timestamps.length||e.timestamps.some((t,i)=>t!==n.timestamps[i])) throw new Error("electrical and network timestamps must match exactly");
+  if(domains.thermal?.status!=="insufficient"&&domains.thermal&&
+    (domains.thermal.timestamps.length!==e.timestamps.length||domains.thermal.timestamps.some((t,i)=>t!==e.timestamps[i]))) throw new Error("thermal timestamps must match the local evidence time axis");
   const aligned=bestLagCorrelation(e.z,n.z,maxLag);
   const pValue=circularShiftPValue(e.z,n.z,aligned.correlation,maxLag);
   const bothPersistent=e.status==="persistent_anomaly"&&n.status==="persistent_anomaly";
