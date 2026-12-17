@@ -27,6 +27,15 @@ No public, open, sub-hourly feeder/substation waveform dataset for the NEXRA tar
 - This is a possible high-level Iran-wide context source only if Iran coverage, time resolution, and data export are actually present in the tool. It is not a feeder-level or county-level source and cannot identify a miner.
 - Classification: `national_or_regional_context_candidate`; not local detection evidence.
 
+
+### Source B1 — Iran national hourly demand series via IEA / IREMA
+
+- Source inventory: https://github.com/open-energy-transition/Awesome-Electricity-Demand and its machine-readable https://open-energy-transition.github.io/Awesome-Electricity-Demand/sources.json
+- The inventory lists Iran (IRN) with IEA as source, 2014–2026 coverage, 60-minute resolution, public access, CC BY 4.0, and an explicit note that the underlying IREMA terms also apply.
+- The row has no subdivision code/name. Treat it as national-level context only; it cannot provide Tehran Province, county, feeder, or device localization.
+- Classification: `iran_national_hourly_context_candidate`. Verify current downloadable series, actual coverage endpoint, and IREMA upstream terms before reuse. It may help contextualize nationwide demand changes, but must never generate a local miner candidate.
+- IEA tracker overview: https://www.iea.org/data-and-statistics/data-tools/real-time-electricity-tracker
+
 ## Network benchmark reproducibility note
 
 - CESNET-MINER22 source data: https://zenodo.org/records/7189293
