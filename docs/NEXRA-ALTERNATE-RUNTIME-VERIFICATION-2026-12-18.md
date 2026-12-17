@@ -74,3 +74,8 @@ The latest production state still has zero authorized telemetry sources, zero re
 ## Next technical priority
 
 The most direct path to a defensible local candidate remains owner-consented coarse telemetry from an actual device/site, combined with an independent authorized electrical or network domain. Improve the acquisition/ingestion workflow and keep the evidence classes separate; do not promote pool or IP infrastructure records into device locations.
+
+
+## Freshness caveat (checked 2026-12-18)
+
+The completed run above is the latest run exposed by the public API, but it is not fresh relative to the 2026-12-18 check: its completion time is 2026-12-17T21:14:01.689Z (approximately 17 hours before the check). Railway reports the cron service as `cronSucceeded`, which means its last execution succeeded; it does not prove that the expected hourly schedule continued firing. Treat the collector as operational on its last observed run but currently stale until the schedule/trigger cadence is inspected and a newer run is observed. No overlapping manual run was started during this check.
