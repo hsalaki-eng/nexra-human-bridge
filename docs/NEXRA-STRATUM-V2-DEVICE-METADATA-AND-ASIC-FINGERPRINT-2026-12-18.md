@@ -5,13 +5,13 @@ Status: research design + synthetic test plan; no live miner traffic collected.
 
 ## 1. Concrete protocol finding
 
-Stratum V2 has distinct subprotocols. The ordinary Mining Protocol distributes jobs and accepts shares. The Job Declaration Protocol includes a device-information structure with fields:
+Stratum V2 has distinct subprotocols, but the device-information fields are defined in the common `SetupConnection` handshake (not exclusively in Job Declaration). The client selects a protocol in that handshake; the common message also carries a device-information structure with fields:
 - `vendor` (example in specification: Bitmain)
 - `hardware_version` (example: S9i 13.5)
 - `firmware`
 - `device_id`
 
-The specification says clients not configured to provide telemetry SHOULD set `device_id` to an empty string, while vendor and firmware version MUST be provided and hardware_version SHOULD be provided in the described Job Declaration context. This is a protocol capability, not proof that every pool, proxy, miner, or deployment uses Job Declaration or exposes these fields to third parties.
+The specification says clients not configured to provide telemetry SHOULD set `device_id` to an empty string; vendor and firmware version MUST be provided, and hardware_version SHOULD be provided. This is a protocol-level declaration, not proof that every real-world implementation complies, that a third party can read the encrypted session, or that a pool exposes the values publicly.
 
 Important distinction:
 - Mining Protocol traffic alone should not be assumed to contain ASIC model, serial, GPS, or physical location.
@@ -95,7 +95,7 @@ Never promote one field into another. Town-level findings require independent lo
 ## 5. Synthetic test fixture plan
 
 Create synthetic records only (no real addresses, accounts, credentials, or device identifiers):
-1. Stratum V2 Job Declaration with vendor=Bitmain, hardware_version=S21, firmware=example-build, device_id omitted.
+1. Stratum V2 SetupConnection handshake with vendor=Bitmain, hardware_version=S21, firmware=example-build, device_id empty.
 2. Same metadata behind a proxy; verify parser records proxy ambiguity.
 3. Empty device_id; ensure no fabricated serial.
 4. Conflicting metadata (vendor says Bitmain, hardware_version says Avalon); flag inconsistency, do not auto-resolve.
