@@ -288,3 +288,27 @@ Without these context fields, cross-study comparisons are not calibrated and any
 ### Detector policy reinforcement
 
 Do not use a fixed THD cutoff or a single harmonic as a miner classifier. Compare time-persistent active-power residuals against a local, seasonally adjusted baseline and test competing explanations. Retain measurement boundary, phase, topology, voltage/frequency, aggregation and instrument-quality metadata. The SSRN preprint's reported moderate precision also reinforces the need for independent confirmation and careful false-positive control before any location-level conclusion.
+
+
+## Full-text / data-access follow-up — 2026-12-18
+
+### SSRN Iran feeder-NILM preprint: abstract-level facts corrected
+
+- SSRN record: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7654999; 29 pages, posted 2026-10-22.
+- The current public abstract specifies that the retrospective top-ten inspection ranking placed an estimated **95 kW** of confirmed mining load in the first ten inspections, versus **79 kW** for probability-only ordering. The reported 95% interval for the power gain includes zero; therefore the apparent ranking improvement is not statistically conclusive at that interval.
+- The abstract estimates 156 kW total confirmed installation power and about 1.3 GWh annualised consumption under observed operating shares. This is the study's estimate, not a NEXRA-area estimate.
+- Precision 0.50, recall 0.73 and ROC-AUC 0.88 are reported among inspected suspects; these are not automatically population-wide metrics for all 1,588 feeders. The abstract describes 18 confirmed mining-positive feeder-phases and 114 inspected phases with no miner found.
+- A direct page-open request to SSRN was inaccessible in this research interface. Search-indexed public metadata exposed the abstract and reference list, but did not expose a verifiable full-text PDF, data availability statement, code repository, utility name or geographic coverage beyond “an Iranian network.” Consequently the full manuscript and data have not been inspected.
+- Classification remains `iran_network_feeder_mining_detection_preprint_geography_and_raw_data_unverified`.
+
+### Texas A&M thesis: primary file is openly listed, but no separate data package
+
+- OAKTrust item: https://oaktrust.library.tamu.edu/items/a14c1145-5dd2-4c59-86bc-34f23baad3fb/full
+- The repository metadata identifies a single primary file, `ALMUBARAK-THESIS-2023.pdf`, 55.43 MB, plus a license file. The thesis was issued 2023-07-10; embargo lift date is listed as 2025-08-01.
+- Abstract confirms measured laboratory Bitmain S19 Pro data and measured data from multiple grid-connected and standalone (flared-gas-powered) Texas facilities, including voltage, current, power, harmonics, energy use and PUE.
+- The OAKTrust item page did not expose a separate machine-readable CSV, waveform bundle or supplementary dataset in its visible file listing. A direct DSpace REST API probe was not accessible through the web research interface. The PDF is a potentially valuable primary-source document, but raw-data availability remains unverified; no 55 MB file was downloaded in this check.
+- Classification: `public_thesis_pdf_measured_s19pro_and_facility_analysis_no_separate_raw_dataset_verified`.
+
+### Immediate research decision
+
+The SSRN paper is the strongest Iran-specific lead discovered so far, but its geography and raw-data access remain unresolved. The Texas A&M thesis is a strong external positive-reference document, not a local dataset. Neither changes local detection status. Next useful work is full-text inspection through an authorized public download route and source metadata review; no author contact, utility contact, account login or private data access is planned.
