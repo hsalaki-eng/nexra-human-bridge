@@ -15,7 +15,7 @@ This is a reproducible extraction workflow, not an extraction result. No target-
 3. Inspect the first feature's properties. The script defaults to geoBoundaries' standardized `shapeName` property. Confirm that it exists and that the seven English target names match exactly; the script prints a pre-flight match-count table. Set `ASSET_ID` and `NAME_FIELD` if needed.
 4. Run the script in Earth Engine Code Editor. Confirm every target has exactly one match and total matched feature count is 7; do not export if any match is zero or duplicated. If names differ, inspect source properties and update `TARGET_NAMES` only after confirming equivalent county identities.
 5. Start the CSV export task manually. No account registration, asset upload, or export was performed by this repository change.
-6. Review observation coverage and sensitivity to the cloud-free threshold before comparing years. The script's current annual aggregation uses `cf_cvg)-weighted monthly radiance; retain the monthly inputs and coverage diagnostics where possible.
+6. Review observation coverage and sensitivity to the cloud-free threshold before comparing years. The script now exports two separate product series: VCMCFG from 2012 and VCMSLCFG from 2014. It does not splice them. Each annual row includes the observed month count and a calendar-year completeness flag. The latest complete calendar year configured is 2025; 2026 is intentionally excluded because the catalog currently ends during that year. Retain the monthly inputs and coverage diagnostics where possible.
 
 ## Metrics and interpretation
 The current script aggregates monthly radiance to calendar-year Shahrestan statistics using a coverage-weighted mean:
@@ -42,7 +42,11 @@ A local mining candidate requires at least two genuinely independent, locally gr
 ## Boundary provenance caveat
 The current API metadata identifies 432 ADM2 Shahrestan units, source `OpenStreetMap, Wambacher`, boundary year 2017, source-data update date 2023-01-19, and metadata build date 2026-11-02. Treat the geometry as a 2017-vintage source with later packaging, not as a verified 2026 official boundary set. Preserve these provenance fields in downstream outputs and cross-check Tehran county names before interpreting any trend.
 
+## Name cross-check status
+The independent OpenAdminData Tehran ADM2 index lists all seven target counties with matching English spellings: Varamin, Pishva, Qarchak, Pakdasht, Damavand, Firuzkuh, and Pardis. This confirms the target-name vocabulary against an independent county index, but it does not prove that the geoBoundaries GeoJSON `shapeName` values match exactly. Direct retrieval of the GeoJSON payload was unavailable in this run; the script's exact-match preflight remains mandatory after the asset is uploaded.
+
 ## Current blockers
 - Earth Engine access and boundary asset upload are operator-side prerequisites.
-- ADM2 name-field mapping must be inspected against the downloaded source before execution.
+- Exact geoBoundaries `shapeName` values have not yet been inspected; the independent county index is a cross-check, not a substitute.
+- No VIIRS extraction or target-county comparison has been completed.
 - No VIIRS extraction or target-county comparison has been completed.
