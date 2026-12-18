@@ -24,6 +24,23 @@ This route can be processed locally in QGIS/GDAL/Python after downloading the Ir
 ## Separate annual cross-check
 EOG also publishes annual VNL products. Annual VNL V2.2 includes outlier-removal and background/lit-area processing, which can help flag whether persistent lighting patterns are stable rather than isolated monthly anomalies. This is a different processing product, not an independent sensor or independent evidence source. Do not treat agreement between monthly and annual EOG products as independent confirmation of mining.
 
+## Boundary metadata located
+The current geoBoundaries Open API endpoint for Iran ADM2 is:
+https://www.geoboundaries.org/api/current/gbOpen/IRN/ADM2/
+
+The API response reports:
+- 432 ADM2 units;
+- canonical unit name: Shahrestan;
+- boundary ID: IRN-ADM2-26516999;
+- source: OpenStreetMap, Wambacher;
+- boundary year / represented year: 2017;
+- source data update date: 2023-01-19;
+- API build date: 2026-11-02;
+- license: Open Data Commons Open Database License 1.0;
+- full GeoJSON URL: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRN/ADM2/geoBoundaries-IRN-ADM2.geojson
+
+Important: the 2026 API build date is not a claim that the underlying boundary geometry was updated in 2026; the metadata explicitly reports a 2017 boundary year and a 2023 source-data update. The API schema documents standardized fields including `shapeName`, but exact feature-name values for the seven target counties have not yet been inspected from the GeoJSON. Do not turn likely spellings into confirmed matches.
+
 ## County boundary gate
 Target ADM2 areas remain:
 Varamin, Pishva, Qarchak, Pakdasht, Damavand, Firuzkuh, Pardis.
