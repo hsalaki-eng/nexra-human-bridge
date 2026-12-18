@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0",
+  "retrieved_at": "2026-12-18",
+  "source_repository": "https://github.com/mempool/mining-pools",
+  "source_file": "pools-v2.json",
+  "source_commit": "38b68c4c6b5401148e0ac1fa367eae3d4dc84082",
+  "source_readme": "https://github.com/mempool/mining-pools/blob/master/README.md",
+  "method": "Public coinbase tag and coinbase reward-output address attribution for mined Bitcoin blocks.",
+  "pools": [
+    {
+      "pool": "Luxor",
+      "coinbase_reward_addresses": [
+        "1MkCDCzHpBsYQivp8MxjY5AkTGG1f2baoe",
+        "39bitUyBcUu3y3hRTtYprKbTp712t4ZWqK",
+        "32BfKjhByDSxx3BM5vUkQ3NQq9csZR6nt6"
+      ],
+      "coinbase_tags": [
+        "/LUXOR/",
+        "Luxor Tech"
+      ],
+      "pool_website": "https://mining.luxor.tech",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "F2Pool",
+      "coinbase_reward_addresses": [
+        "1KFHE7w8BhaENAswwryaoccDb6qcT6DbYY",
+        "bc1qf274x7penhcd8hsv3jcmwa5xxzjl2a6pa9pxwm"
+      ],
+      "coinbase_tags": [
+        "七彩神仙鱼",
+        "F2Pool",
+        "🐟"
+      ],
+      "pool_website": "https://www.f2pool.com",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "Braiins Pool",
+      "coinbase_reward_addresses": [
+        "1AqTMY7kmHZxBuLUR5wJjPFUvqGs23sesr",
+        "1CK6KHY6MHgYvmRQ4PAafKYDrg1ejbH1cE"
+      ],
+      "coinbase_tags": [
+        "/slush/"
+      ],
+      "pool_website": "https://braiins.com/pool",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "AntPool",
+      "coinbase_reward_addresses": [
+        "12dRugNcdxK39288NjcDV4GX7rMsKCGn6B",
+        "15kiNKfDWsq7UsPg87UwxA8rVvWAjzRkYS",
+        "16MdTdqmXusauybtXTmFEW4GNFPPgGxQYE",
+        "16kUc5B48qnASbxeZTisCqTNx6G3DPXuKn",
+        "17gVZssumiJqYMCHozHKXGyaAvyu6NCX6V",
+        "1AJQ3jXhUF8WiisEcuVd8Xmfq4QJ7n1SdL",
+        "1B7ZBX2C39b26M9chHLURGSFTJA6DDQkZv",
+        "1BWW3pg5jb6rxebrNeo9TATarwJ1rthnoe",
+        "1CBqo1w3hmm9SCmbu2Yg6Ls4uLfkUqZJsx",
+        "1CZHhV67Qos4xXb8uYqvAGjK8Wq52woPi5",
+        "1CyB8GJNEsNVXtPutB36nrDY3fMXBTzXSX",
+        "1D4UZG4qo8bF1MuZHSEyBHRZaxT8inatXS",
+        "1D9jw3QHNankXxtcGVihsDK7Z7THN6j7Pg",
+        "1DDXyKUT6q3H9e5QXm2Gv6BNNWgztFG55g",
+        "1DQaDTefKPjHz3beLuo8KHRZF9t2Sc6foP",
+        "1Dek9ArRHb9tyWb9gaaX8SWmkfi5V7U5Y6",
+        "1DyR7HPQWjM6Zrnk7SzHVY2GEpXRGNNH9o",
+        "1FdJkPdpXtK3t5utZHJAop3saLZWfPfgak",
+        "1FrHkVsW7csAYYaRbUUcrKSmv91hcQnsqQ",
+        "1GEG1JR81jvUXs7TMAuo3SPBHZrpJijcjt",
+        "1GRcX882sdBYCAWyG99iF2oz7j3nYzXhLM",
+        "1GT2N4dCufvbnTKMbS61QrQPN4SexCAFiH",
+        "1Gp7iCzDGMZiV55Kt8uKsux6VyoHe1aJaN",
+        "1H3u6R813MHGYhmGW6v86EYYriawRtACYD",
+        "1H6ckqNWikmVT3wpN3X1BQ6b156Xc9nT2L",
+        "1JBVrhSSDrZrRmm4RnoWouqgGGqJMvWHi8",
+        "1JwUDWVSbAY5NeCBJhxQk1E8AfETfZuPj4",
+        "1K8PNogxBZ6ts532DZnzxdbjgzJLjLdXqz",
+        "1KmgBTL7cFmFFYTD7HcdkMcZXRcTkh2WwS",
+        "1LTGvTjDxiy5S9YcKEE9Lb7xSpZcPSqinw",
+        "1MiQrT5sEKTUGNMbd9WS3yPPkSjWdpYA2r",
+        "1NS4gbx1G2D5rc9PnvVsPys12nKxGiQg72",
+        "1Nh7uHdvY6fNwtQtM1G5EZAFPLC33B59rB",
+        "1Pzf7qT7bBGouvnjRvtRD8VhTyqjX1NrJT",
+        "1Sjj2cPC3rTWcSTEYDeu2f3BavLosog4T",
+        "1jLVpwtNMfXWaHY4eiLDmGuBxokYLgv1X",
+        "3FaYVQF6wCMUB9NCeRe4tUp1zZx8qqM7H1"
+      ],
+      "coinbase_tags": [
+        "/AntPool/",
+        "Mined By AntPool",
+        "Mined by AntPool"
+      ],
+      "pool_website": "https://www.antpool.com",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "ViaBTC",
+      "coinbase_reward_addresses": [],
+      "coinbase_tags": [
+        "/ViaBTC/",
+        "viabtc.com deploy"
+      ],
+      "pool_website": "https://viabtc.com",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "Poolin",
+      "coinbase_reward_addresses": [
+        "14sA8jqYQgMRQV9zUtGFvpeMEw7YDn77SK",
+        "17tUZLvy3X2557JGhceXRiij2TNYuhRr4r",
+        "1E8CZo2S3CqWg1VZSJNFCTbtT8hZPuQ2kB",
+        "1GNgwA8JfG7Kc8akJ8opdNWJUihqUztfPe",
+        "36n452uGq1x4mK7bfyZR8wgE47AnBb2pzi",
+        "3JQSigWTCHyBLRD979JWgEtWP5YiiFwcQB",
+        "3KJrsjfg1dD6CrsTeHdHVH3KqMpvL2XWQn"
+      ],
+      "coinbase_tags": [
+        "/poolin.com",
+        "/poolin/"
+      ],
+      "pool_website": "https://www.poolin.com",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "SpiderPool",
+      "coinbase_reward_addresses": [
+        "125m2H43pwKpSZjLhMQHneuTwTJN5qRyYu",
+        "38u1srayb1oybVB43UWKBJsrwJbdHGtPx2",
+        "1BM1sAcrfV6d4zPKytzziu4McLQDsFC2Qc"
+      ],
+      "coinbase_tags": [
+        "SpiderPool"
+      ],
+      "pool_website": "https://www.spiderpool.com",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "Binance Pool",
+      "coinbase_reward_addresses": [
+        "122pN8zvqTxJaA8fRY1PDBu4QYodqE5m2X",
+        "16moWjUJVRnDQKqhoCdcszfJg9wzBdoTHw",
+        "1DSh7vX6ed2cgTeKPwufV5i4hSi4pp373h",
+        "1JvXhnHCi6XqcanvrZJ5s2Qiv4tsmm2UMy",
+        "3L8Ck6bm3sve1vJGKo6Ht2k167YKSKi8TZ",
+        "bc1qx9t2l3pyny2spqpqlye8svce70nppwtaxwdrp4",
+        "3G7jcEELKh38L6kaSV8K35pTqsh5bgZW2D"
+      ],
+      "coinbase_tags": [
+        "/Binance/",
+        "binance"
+      ],
+      "pool_website": "https://pool.binance.com",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "EMCDPool",
+      "coinbase_reward_addresses": [
+        "1BDbsWi3Mrcjp1wdop3PWFNCNZtu4R7Hjy"
+      ],
+      "coinbase_tags": [
+        "/EMCD/",
+        "/one_more_mcd/",
+        "get___emcd",
+        "emcd"
+      ],
+      "pool_website": "https://pool.emcd.io",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "Foundry USA",
+      "coinbase_reward_addresses": [
+        "12KKDt4Mj7N5UAkQMN7LtPZMayenXHa8KL",
+        "1FFxkVijzvUPUeHgkFjBk2Qw8j3wQY2cDw",
+        "bc1qxhmdufsvnuaaaer4ynz88fspdsxq2h9e9cetdj",
+        "bc1p8k4v4xuz55dv49svzjg43qjxq2whur7ync9tm0xgl5t4wjl9ca9snxgmlt",
+        "bc1qtm7ye0wm085hhv88japwkalmwkt3amec5z9c7a3unv05tfg6y2pstr3xfz"
+      ],
+      "coinbase_tags": [
+        "/2cDw/",
+        "Foundry USA Pool"
+      ],
+      "pool_website": "https://foundrydigital.com",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    },
+    {
+      "pool": "MARA Pool",
+      "coinbase_reward_addresses": [
+        "15MdAHnkxt9TMC2Rj595hsg8Hnv693pPBB",
+        "1A32KFEX7JNPmU1PVjrtiXRrTQcesT3Nf1",
+        "32i1m6gNcSHwiPX9nfTNXVjme9j5DU8y5g"
+      ],
+      "coinbase_tags": [
+        "MARA Pool",
+        "MARA Made in USA",
+        "mara_pool_sv2",
+        "mara-pool-sv2",
+        "mara_jdc_sv2",
+        "Sv2/MARA"
+      ],
+      "pool_website": "https://marapool.com",
+      "classification": "POOL_COINBASE_REWARD_RECEIVER",
+      "note": "These addresses are used by mempool's public pool attribution data to match coinbase transaction outputs. They are not miner payout addresses and do not identify individual miners."
+    }
+  ],
+  "limitations": [
+    "Pool attribution identifies the pool that found a block, not the physical location of miners.",
+    "Listed addresses are pool reward-receiving addresses in coinbase outputs, not the downstream payout destinations paid to pool participants.",
+    "Pools can rotate addresses and tags; absence from this registry is not evidence of no mining.",
+    "Downstream transaction graph analysis should be reported only as aggregate pool-to-entity flows; do not infer private-person identity from address heuristics."
+  ]
+}
