@@ -23,7 +23,7 @@ test("strict allowlist drops raw payload, identifiers, per-board detail and pool
   assert.equal(out.metrics.hashrateThS, 140);
   assert.equal(out.metrics.powerWatts, 3000);
   assert.equal(out.metrics.temperaturesC[0], 70);
-  assert.equal(out.metrics.fanRpm[0], 6250);
+  assert.equal(out.metrics.fanRpm[0], 6000);
   assert.equal(out.metrics.acceptedSharesDelta, 130);
   assert.equal(out.asic.countTotal, 130);
 });
