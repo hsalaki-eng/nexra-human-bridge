@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-18",
+  "scope": "publicly documented mining pool connection endpoints only",
+  "warning": "Pool endpoint IPs identify pool infrastructure, not miner source IPs or miner locations. DNS answers are time-sensitive and may resolve to CDN, load balancer, anycast, or regional infrastructure.",
+  "pools": [
+    {
+      "pool": "ViaBTC",
+      "coin": "BTC",
+      "endpoints": [
+        {"host": "btc.viabtc.io", "port": 3333, "transport": "stratum+tcp", "region": "global", "source": "https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information"},
+        {"host": "btc.viabtc.cc", "port": 3333, "transport": "stratum+tcp", "region": "global", "source": "https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information"},
+        {"host": "btc.viabtc.top", "port": 3333, "transport": "stratum+tcp", "region": "global", "source": "https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information"},
+        {"host": "btc.powhashing.com", "port": 3333, "transport": "stratum+tcp", "region": "Europe", "source": "https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information"}
+      ]
+    },
+    {
+      "pool": "Braiins Pool",
+      "coin": "BTC",
+      "endpoints": [
+        {"host": "stratum.braiins.com", "port": 3333, "transport": "stratum+tcp", "region": "automatic/global", "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"},
+        {"host": "stratum.braiins.com", "port": 3443, "transport": "stratum+ssl", "region": "automatic/global", "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"},
+        {"host": "stratum.braiins.com", "port": 3333, "transport": "stratum2+tcp", "region": "automatic/global", "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"},
+        {"host": "stratum.braiins.com", "port": 3336, "transport": "stratum2+tcp", "region": "automatic/global", "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"},
+        {"host": "stratum.braiins.com", "port": 443, "transport": "stratum2+tcp", "region": "automatic/global", "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"}
+      ]
+    },
+    {
+      "pool": "AntPool",
+      "coin": "BTC",
+      "endpoints": [
+        {"host": "ss.antpool.com", "port": 3333, "transport": "stratum+tcp", "region": "published", "source": "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial"},
+        {"host": "ss.antpool.com", "port": 443, "transport": "stratum+tcp", "region": "published", "source": "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial"},
+        {"host": "ss.antpool.com", "port": 25, "transport": "stratum+tcp", "region": "published", "source": "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial"}
+      ]
+    }
+  ],
+  "excluded": [
+    "No port scanning or probing",
+    "No attempts to enumerate miner clients or source IPs",
+    "No MAC address collection from third-party networks",
+    "No geolocation inference from pool server IPs"
+  ]
+}
