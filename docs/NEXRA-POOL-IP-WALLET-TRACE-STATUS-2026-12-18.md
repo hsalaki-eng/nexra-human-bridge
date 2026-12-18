@@ -131,3 +131,31 @@ Execution status:
 ## Current conclusion
 
 The public data path is now materially more concrete: a live Foundry aggregate response has been observed, official Stratum hostnames/ports have been catalogued, and a public Bitcoin pool coinbase label/address registry has been committed. This is infrastructure and attribution groundwork, not yet evidence of a miner in the target counties.
+
+
+## Public pool endpoint DNS snapshot (2026-12-18)
+
+A read-only DNS-over-HTTPS lookup was performed for nine officially documented BTC pool hostnames. The observed A records are stored in `data/pool_telemetry/nexra_pool_endpoint_registry.json` together with CNAME chains and TTLs.
+
+Observed examples:
+- ViaBTC `btc.viabtc.io` -> `172.65.24.253` (CNAME under `pacloudflare.com`).
+- ViaBTC `btc.viabtc.cc` and `btc.viabtc.top` -> `75.2.34.137`, `166.117.236.161` (AWS Global Accelerator CNAME).
+- ViaBTC Europe-labelled `btc.powhashing.com` -> `51.250.126.82`, `170.33.216.28`, `166.117.236.161`.
+- Braiins `stratum.braiins.com` -> `172.65.65.63`.
+- AntPool `ss.antpool.com` -> `172.65.195.40`; `stratum.antpool.com` -> `172.65.222.236`.
+- F2Pool `btc.f2pool.com` -> `172.65.196.131`; `btcssl.f2pool.com` -> `172.65.194.186`.
+
+Interpretation:
+- These are destination-side DNS answers for pool endpoints, not miner source IPs.
+- Cloudflare and AWS Global Accelerator CNAMEs indicate CDN/edge/load-balancing layers. The resolved addresses must not be treated as dedicated pool server origins or geolocated as miner sites.
+- DNS answers are time-sensitive; TTLs are recorded and the snapshot is not a permanent IP inventory.
+- No TCP port scan, Stratum handshake, miner endpoint probe, or source-client enumeration was performed.
+
+## Exchange address-label availability check
+
+Official U.S. Treasury / OFAC publications identify Nobitex, Wallex, Bitpin, Ramzinex and Aban Tether as designated digital-asset exchanges/entities in 2026. Chainalysis states that its commercial product labels addresses associated with Nobitex, Wallex, Bitpin and Ramzinex, but the public article does not publish the actual address set. Therefore, the current public-source pass confirms entity names but does not provide an independently verifiable public wallet-address list for those exchanges. No address is inferred or assigned from transaction shape, Iranian IP geolocation, or amount patterns.
+
+Sources:
+- https://ofac.treasury.gov/faqs/added/2026-06-02
+- https://www.govinfo.gov/content/pkg/FR-2026-06-08/html/2026-11417.htm
+- https://www.chainalysis.com/blog/OFAC-sanctions-iranian-crypto-exchanges-june-2026/
