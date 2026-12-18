@@ -385,3 +385,42 @@ Confidence policy:
 - MICROBT official M60 documentation adds air-cooled versus immersion-cooled electrical/thermal distinctions.
 - No live public device has been contacted or scanned. No owner credentials or private telemetry have been collected.
 - This research does not establish a miner at any NEXRA target location and does not change local detection state. The local-detection gate remains dependent on independent, owner-authorized, time-aligned local evidence.
+
+
+## Additional manufacturer families and telemetry references — 2026-12-18
+
+### CANAAN / AVALON — official shop specifications and miner-log guidance
+
+- Official Avalon A15Pro-218T product listing: https://shop.canaan.io/products/avalon-miner-a15pro
+- Official Avalon A1566 listing: https://shop.canaan.io/products/avalon-miner-a1566-207t
+- Official A1566HA hydro-cooling listing: https://shop.canaan.io/products/avalon-miner-a1566ha-480t
+- Official Miner Log Technical Guidance PDF: https://static.canaan.io/uploads/supports_file/1_Miner_Log_Technical_Guidance.pdf
+- A15Pro-218T listing: 218 TH/s, 3,662 W, 16.8 J/TH, air cooling, two 12050 fans, operating range -5°C to 35°C, maximum noise 75 dB.
+- A1566 listing: 207 TH/s, 3,694–3,710 W, 17.8 J/TH, air cooling and two 12050 fans. A1566HA hydro variant listing: 480 TH/s, 8,064 W, 16.8 J/TH, hydro cooling. These variants should remain separate records.
+- Canaan's official log guidance is especially valuable because it documents diagnostic telemetry fields: average error rate (DH), ambient temperature (Temp), maximum/average chip temperatures (TMax/TAvg), fan RPM (Fan1/Fan2), fan percentage (FanR), average chip voltage (Vo), PSU status (PS), core-frequency distribution (PLL/PLLCNT), theoretical hashrate (GHSmm) and adjusted hashrate (GHSspd).
+- This gives NEXRA another owner-authorized telemetry schema with chip-temperature, fan, PSU and core-frequency dimensions. These fields are not publicly visible from ordinary internet traffic; use only with explicit owner authorization.
+- Classification: manufacturer shop specification = manufacturer_product_reference; Miner Log Technical Guidance = manufacturer_telemetry_schema_reference.
+
+### BITDEER / SEALMINER — official product and setup-guide evidence
+
+- Official SEALMINER A2 product page: https://www.bitdeer.com/shop/product/P250414000002
+- Official SEALMINER A2 Pro announcement: https://www.bitdeer.com/announcement/new-release-sealminer-a2-pro--achieves-power-efficiency-ratio-of-149-jth
+- Official A2 setup guide: https://bitdeer.com/learn/how-to-set-up-sealminer-a2-series-air-cooling--full-user-guide
+- A2 Air listing: 226 TH/s, 3,729 W, 16.5 J/TH.
+- A2 Pro Air: 255–270 TH/s ±10%, 3,790–4,050 W ±10%, 14.9 J/TH ±5%. A2 Pro Hyd: 500–530 TH/s ±10%, 7,450–7,900 W ±10%, 14.9 J/TH ±5%.
+- The official setup guide identifies component and interface classes: control board, fan ports, Ethernet port, IP button, power port, hashboard and PSU wiring. It also documents owner-side monitoring fields such as hashrate, temperature, fan speed and pool status, and a manufacturer management tool.
+- The guide's mention of a local IP-discovery utility is documentation for owner setup on a local network, not authorization to discover or probe third-party devices.
+- Classification: manufacturer_product_and_owner_telemetry_reference.
+
+### Cross-manufacturer observation
+
+The strongest recurring telemetry dimensions across BITMAIN, MICROBT, CANAAN and BITDEER are:
+- model / variant / firmware identity;
+- hashrate and per-chain/core frequency or error indicators;
+- board/chip temperature;
+- fan RPM / fan duty or airflow;
+- PSU status and electrical operating values;
+- pool connection state and accepted/rejected share counters;
+- uptime and persistence.
+
+These recurring dimensions are a much better basis for an owner-consented device telemetry adapter than attempting to identify ASIC silicon from ordinary public IP traffic. ASIC chip part numbers remain a separate bill-of-materials research problem and must not be inferred from Ethernet traffic or generic model names.
