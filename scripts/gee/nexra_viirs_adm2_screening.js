@@ -109,7 +109,9 @@ var productRows = PRODUCTS.map(function(product) {
   })).flatten();
 });
 
-var annualCountyRows = ee.FeatureCollection(productRows).flatten();
+// Merge the two server-side FeatureCollections explicitly; this avoids
+// wrapping computed FeatureCollection objects inside a new constructor.
+var annualCountyRows = ee.FeatureCollection(productRows[0]).merge(productRows[1]);
 print('Annual Shahrestan screening rows — products kept separate:',
   annualCountyRows.limit(30));
 
