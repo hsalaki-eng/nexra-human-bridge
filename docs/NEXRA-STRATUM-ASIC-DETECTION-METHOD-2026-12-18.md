@@ -88,3 +88,36 @@ Three major ASIC families now have public manufacturer-documented management int
 - Canaan/Avalon: pool URL, Stratum active state, accepted/rejected shares, last share time, work mode.
 
 These interfaces are substantially stronger confirmation signals than passive VPN-flow duration. They are local/management APIs and must only be queried on owner-authorized equipment or networks; do not scan public IP ranges or attempt access to third-party miners. Keep credentials, worker IDs and wallet addresses redacted.
+
+
+## Pool-side API confirmation: EMCD (official API, checked 2026-12-18)
+
+Official API reference: https://emcd.io/pool/api/
+
+The documented EMCD Pool API provides:
+- account hashrate time series, including selectable aggregation intervals (5m, 10m, 1h, 6h, 1d, 1w);
+- worker list with current status and hashrate;
+- per-worker hashrate history;
+- read-only master role `master_readonly` with `master:read:*` permissions, including hashrate, workers, balance, earnings, payouts, subaccounts and addresses;
+- HMAC-SHA256 authentication and optional subaccount selection.
+
+This is a high-value confirmation source, but it is account-scoped and authenticated. It is not a public endpoint for discovering arbitrary miners. NEXRA can use it only when the pool account owner explicitly supplies a least-privilege read-only integration through a secure credential channel. Never request API secrets in chat or attempt to enumerate accounts.
+
+Source: https://emcd.io/pool/api/
+
+## ViaBTC pool API distinction (official ViaBTC explanation)
+
+ViaBTC explicitly distinguishes the persistent Stratum connection used by ASICs/proxies to receive jobs and submit shares from the separate HTTP pool API used for account, hashrate, worker and payment reporting. The API is a reporting layer; it does not operate the miner or expose arbitrary users' account records.
+
+Source: https://www.viabtc.com/en/blog/Mining-what-is-a-mining-pool-api-how-api-integration-supports-monitoring-and-reporting-934?category=0
+
+## Revised highest-confidence confirmation chain
+
+For an owner-authorized account/device, the strongest practical chain is:
+1. ASIC management API confirms configured pool + working device + local hashrate/status.
+2. Pool's authenticated read-only API confirms worker online state + pool-estimated hashrate over matching timestamps.
+3. Pool payout history confirms account-level payout and transaction ID.
+4. Public blockchain confirms the transaction and subsequent public flows.
+5. Geography remains a separate evidence requirement; none of the above alone establishes a target county.
+
+For arbitrary third-party miners, only public infrastructure and public chain evidence are available; authenticated worker/device APIs cannot be used to discover them.
