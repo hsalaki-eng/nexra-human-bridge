@@ -42,3 +42,15 @@ Source: https://huggingface.co/datasets/dataforge-labs/bitcoin-mining-pool-templ
 - The large spread between estimates (0.12%, ~0.8%, and ~2 EH/s at different dates/methods) makes national estimates unsuitable as local proof.
 - No verified public city/province dataset or individual miner endpoint was identified for Varamin.
 - The Stratum template dataset is a new usable technical dataset for pool-side fingerprints, but it is not an origin-IP dataset.
+
+
+## Latest available country-level update checked after the initial audit
+Hashrate Index / Luxor's Q4 2026 heatmap update (published 2026-10-05) revises Iran's estimate to approximately 3 EH/s, up from ~2 EH/s in Q3 2026 and down 62% year over year from ~8 EH/s. It states Iran's hashrate ticked up for the first time since February 2026. This is the freshest Iran-specific estimate found in this review, but it is country-level and cannot locate activity in Tehran province or Varamin.
+Source: https://hashrateindex.com/blog/global-hashrate-heatmap-update-q4-2026-c/ (lines 112–119, 160, 169).
+
+The 277,118-row DataForge public Stratum job dataset is a seven-day sample (2026-08-28 to 2026-09-03) from one collection location. Its public schema includes pool/operator, observed timestamp, job/coinbase fields, reconnects and connection failures, but no source-IP, worker ID, or miner geolocation. The sample is useful for comparing pool job fingerprints and endpoint behavior only. Additional history is privately retained by the publisher; no public origin-IP feed is exposed.
+Source: https://huggingface.co/datasets/dataforge-labs/bitcoin-mining-pool-templates
+
+## Latest status
+Country-level Iran estimate: ~3 EH/s in the Q4 2026 heatmap (not a local discovery).
+Target districts: no verified device, worker, or source-IP evidence found in public datasets reviewed.
