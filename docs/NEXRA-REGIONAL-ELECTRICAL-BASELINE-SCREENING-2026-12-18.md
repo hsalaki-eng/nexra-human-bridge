@@ -186,3 +186,46 @@ The D-Central schema inspection closes an ambiguity: 493 ASIC operating points e
 - Local detection remains `awaiting_authorized_telemetry`: registered 0, active authorized 0, retained flows 0, candidates 0, verified local miners 0.
 - Pool and global observations remain context only. The public hardware-listing source has 12 lead observations and 4 service-signal upserts with `localScoring=excluded` and `minerAttribution=not_established`.
 - No production settings changed and no private scanning or external outreach performed.
+
+
+## Figure-level extraction and methodological correction — 2026-12-18
+
+### Antminer S9j reference values transcribed from the paper
+
+The paper's searchable figure/table text permits a coarse published-reference transcription, not recovery of the original instrument time series:
+
+| Quantity | Published value | NEXRA use |
+|---|---:|---|
+| Active power | min 1.22, mean 1.29, max 1.30 kW | device-level steady-load reference |
+| Reactive power | min 0.27, mean 0.29, max 0.30 kVAr | device-level reference |
+| Current | min 5.7, mean 6.08, max 6.2 A | device-level reference |
+| Voltage | min 209.6, mean 216.89, max 222.9 V | measurement context |
+| Current THD | mean 16.62%, min 15.7%, max 17.6%; stated limit 15% | harmonic-distortion reference |
+| Voltage THD | mean 3.48%, min 2.6%, max 4.6%; stated limit 5% | voltage-distortion reference |
+| Harmonic magnitudes (approx. % fundamental) | H3 13.2; H5 9.8; H7 5.5; H9 2.2; H11 3.3; H13 2.1; H15 2.8 | approximate chart transcription only |
+
+Sources: article Table 5 and Figures 21–22, IEEE pp. 153659–153660. The experiment lasted one week, while the illustrated daily trace is one representative 24-hour day. Do not treat plotted traces as a seven-day raw time series.
+
+### Internal inconsistency to preserve, not silently resolve
+
+- The prose/abstract describes average power factor as approximately 0.99.
+- Table 5 reports mean power factor 97.45% (with min 96.9%, max 97.7%).
+- For NEXRA's reference record, retain both source statements and set `power_factor_consistency=conflicting_published_values`; do not normalize them into a single precise number.
+- The approximate harmonic bars, if naively root-sum-squared, do not exactly reproduce the reported 16.62% current THD. This is sensitive to chart reading, omitted/rounded components and measurement conventions. Keep the table THD as the authoritative reported summary; never calculate a replacement THD from approximate chart pixels.
+
+### Tehran 40-substation data: scope clarification
+
+- The authors report one year of real-world data from 40 residential distribution substations, capacities 50–1,600 kVA, including coincident peak demand and connected-customer counts.
+- What is exposed in the paper is a scatter plot (Fig. 16), a fitted ADMD equation `ADMD(n)=1.006 + 4.507/n` with R²=0.8986, and downstream aggregate/derived transformer-aging results. The underlying 40-substation hourly/raw records are not attached or linked as a downloadable machine-readable dataset in the paper/repository copy inspected.
+- A separate paragraph describes hourly load and ambient-temperature data used in transformer-aging analysis; again, no raw per-transformer/per-hour file was found.
+- These are Tehran Electricity Distribution Company case-study inputs, not evidence from Varamin, Pishva, Qarchak, Pakdasht, Damavand, Firuzkuh or Pardis. Do not transfer the fitted curve as a measured baseline for those localities.
+
+### CDRC feature policy update
+
+- Candidate device-level electrical reference vector: `[P_active≈1.29kW, Q≈0.29kVAr, I≈6.08A, PF=conflicted, current_THD≈16.62%, voltage_THD≈3.48%, H3≈13.2%, H5≈9.8%, H7≈5.5%]`.
+- This is a single S9j literature reference, not a class distribution. It must not be used alone as a classifier threshold or to infer a miner at a feeder, building or geographic location.
+- At feeder level, aggregation, phase cancellation, transformer response, other SMPS/UPS/server loads and cooling loads may substantially change the spectrum. A practical model needs multi-device positive samples and diverse measured negative controls at the same measurement boundary.
+- Mendeley non-ASIC waveforms remain useful negative controls for parser/feature-pipeline testing only; the S9j literature transcription is not a substitute for raw positive waveform samples.
+- The paper's CC BY-NC-ND license permits linking/citation but restricts distribution of adapted/derivative material. This document stores a factual textual transcription and provenance notes; it does not embed or redistribute paper figures.
+
+Classification: `single_device_empirical_reference_transcribed_from_published_table_and_chart_no_raw_waveforms`; `tehran_40_substation_derived_summary_no_public_raw_hourly_data`.
