@@ -424,3 +424,76 @@ The strongest recurring telemetry dimensions across BITMAIN, MICROBT, CANAAN and
 - uptime and persistence.
 
 These recurring dimensions are a much better basis for an owner-consented device telemetry adapter than attempting to identify ASIC silicon from ordinary public IP traffic. ASIC chip part numbers remain a separate bill-of-materials research problem and must not be inferred from Ethernet traffic or generic model names.
+
+
+## 30-action manufacturer / component / protocol research batch — 2026-12-18
+
+This batch completed 30 targeted web research queries across three groups: (1) manufacturer ASIC/PSU/component references; (2) repair and telemetry documentation; (3) firmware APIs and mining protocol/pool interfaces. Search results were reviewed for provenance and promoted only where their source quality supports it. A search result is a research action, not proof of a deployed device.
+
+### A. New component-level findings
+
+**BITMAIN PSU family references (manufacturer primary sources):**
+- BITMAIN APW12 identification guide distinguishes APW121215 (12–15V output), APW121417 (14–17V output), and APW12A for 277V input. It explicitly warns that models/versions are not universally interchangeable. Source: https://support.bitmain.com/hc/en-us/articles/9608274659737-APW12-power-supply-version-and-model-identification-instructions
+- BITMAIN PSU compatibility table maps selected miner models to PSU families and power-cord models, including S19/S21 air and S19/S21 hydro groups. Source: https://support.bitmain.com/hc/en-us/articles/47856379027737-Power-Supply-and-Power-Cord-Models-for-ANTMINER
+- APW121417b published electrical characteristics include 200–240V AC input, 47–63Hz, PF >0.99 at full load, forced-air cooling, and high-current 14–17V DC output. Source: https://support.bitmain.com/hc/en-us/articles/32504538232217-APW121417b-14V-17V-EMC
+- These PSU family/connector facts are strong equipment-reference metadata, but PSU labels are not remotely observable on the public internet and are not unique miner identifiers.
+
+**BITMAIN ASIC families and board-level indicators (mixed primary/community evidence):**
+- Official S19 XP manual describes dashboard fields including chip count, ASIC frequency, per-hashboard real hashrate, inlet/outlet temperature and chip state. Source: https://file12.bitmain.com/shop-product-s3/firmware/444850a5-d59e-499c-8ac1-b3b37110e97d/2023/07/27/16/S19%20XP%20Manual.pdf
+- Official S19 XP troubleshooting documents distinguish PSU, fan, missing ASIC, high-temperature and temperature-sensor faults. Source: https://support.bitmain.com/hc/en-us/articles/10845468564633-S19-XP-log-diagnosis-and-processing-methods
+- Public open-hardware/software projects associate BM1366 with S19 XP/S19k Pro, BM1368 with S21, and BM1370 with S21 Pro / Bitaxe Gamma family. These are community-derived references because Bitmain has not published full public datasheets for these ASICs. Sources: https://github.com/bitaxeorg and https://github.com/256foundation/mujina/blob/main/mujina-miner/src/asic/bm13xx/REFERENCE.md
+- Community chip geometry reference reports BM1366 as 112 cores × 8 sub-cores and BM1370 as 128 × 16; BM1368 geometry is incomplete in that reference. Keep these details at community-verified partial confidence, not manufacturer-certified. Source above.
+- Open hardware repositories expose KiCad PCB designs and bills of materials for single-chip and multi-chip SHA-256 miners. This provides a useful component taxonomy and electrical design context, but these low-power open miners are not equivalent to commercial multi-hashboard farms. Source: https://github.com/bitaxeorg/bitaxeSupra and https://github.com/bitaxeorg/foss-miner-list
+
+**MICROBT ASIC replacement-part lead (third-party only):**
+- A repair-parts supplier maps KF1978E to selected M50S/M60S/M63S hashboards and KF1980E to selected M60/M61 variants. This is not a MicroBT manufacturer BOM or official silicon datasheet. Store as low-confidence repair-market lead; do not use for model classification until corroborated by multiple independent board-level references or manufacturer documentation. Source: https://www.jinglemining.net/products/microbt-whatsminer-asic-chip
+
+### B. New firmware / telemetry findings
+
+**BITMAIN / cgminer:**
+- BITMAIN's public cgminer API README describes report commands such as version, config, summary, pools, devs and stats, with fields for ASC counts, pool status, accepted shares and device hashrate. It documents access-control options and warns that network API exposure must be explicitly configured and restricted. Source: https://github.com/bitmaintech/cgminer/blob/master/API-README
+- BITMAIN's open-source driver implementation includes fields for ASIC count, chain count, frequency, voltage, fan RPM, temperature, per-chain ASIC counts/status and hardware-error percentage. Source: https://github.com/bitmaintech/cgminer/blob/master/driver-bitmain.c
+- These source-code fields are highly useful for an owner-consented telemetry adapter. They are not remotely enumerable on arbitrary IPs, and exposing a miner API to untrusted networks is not an acceptable discovery technique.
+
+**Braiins OS:**
+- Official public REST API documents /api/v1/miner/details, /api/v1/miner/stats, miner error reporting and log streaming. Details include hardware model, firmware, platform/control-board metadata and identifiers; stats include miner, pool and power summaries. Source: https://developer.braiins-os.com/latest/openapi.html
+- Braiins API documentation also describes commands for per-ASIC data, chain details, pool stats, fan stats, temperature data and tuning status. Source: https://academy.braiins.com/braiins-os/papi-bosminer
+- This is a second well-documented telemetry integration path. NEXRA should retain only coarse aggregates and discard serial numbers, MAC addresses, hostnames, UIDs, pool worker names and credentials.
+
+**Canaan:**
+- Canaan's official A10/A11/A12 log guide describes uptime, firmware version, unique miner DNA, pool disconnect/reconnect timing, active hashboard count, restart reason, local work, board error rate and hardware errors. Source: https://static.canaan.io/uploads/supports_file/1_Miner_Log_Technical_Guidance.pdf
+- The unique DNA field is explicitly an identifying value: do not collect or retain it in NEXRA. Retain only anonymized model family and aggregate operational metrics when the owner authorizes telemetry.
+
+### C. Protocol and pool-data boundaries
+
+- Stratum V2 specification describes mining jobs, channels and device/pool/proxy roles. It is a protocol reference, not a location service. Sources: https://stratumprotocol.org/specification/03-protocol-overview/ and https://stratumprotocol.org/specification/05-mining-protocol/
+- Braiins Pool API exposes account/worker data only through a user-generated access token and authenticated API calls. It is suitable for a participating account owner to export their own worker aggregates; it is not an unauthenticated public index of physical miners. Source: https://academy.braiins.com/braiins-pool/monitoring
+- Protocol family, Stratum traffic, pool hostnames and public pool endpoints can support broad context only. Encrypted/proxied connections, pool proxies and VPN exits prevent reliable inference of a miner's physical location from remote endpoint metadata.
+
+### D. NEXRA data model additions
+
+Add the following separable entities rather than merging all evidence into a single miner fingerprint:
+1. manufacturer_model_reference: model/variant, algorithm, hashrate, wall-power, efficiency, voltage, phase/frequency, cooling, airflow/liquid requirements, source and tolerance.
+2. component_compatibility_reference: PSU family/version, connector/cable, control-board family, hashboard family, ASIC chip part number, compatibility relation, evidence grade and provenance.
+3. firmware_telemetry_schema: firmware/API family, documented field names, meaning, units, privacy sensitivity, owner-consent requirement and source version.
+4. owner_authorized_telemetry_aggregate: time bucket, anonymized model family, power/hashrate/temperature/fan bands, active-chain count band, error-rate band, uptime/persistence; no serial, MAC, IP, worker name, pool username, DNA or credentials.
+5. public_network_context: public pool/protocol/software metadata with explicit label infrastructure_context_only, never a physical-location observation.
+
+### E. Confidence and model rules
+
+- Manufacturer manual/spec/API: grade A for documented fields.
+- Manufacturer source-code implementation: grade A for the code's own API fields, but do not assume all commercial firmware versions expose them.
+- Open hardware reverse-engineering/community references: grade C; useful for chip-family research, not definitive manufacturer BOM.
+- Single repair-shop parts listing: grade D lead only.
+- Do not use any ASIC chip identifier, PSU part number, Stratum endpoint, public IP, ASN, TLS certificate or GeoIP record as a standalone local-miner detector.
+- Use component references to improve priors and interpret owner-authorized telemetry; use electrical measurements and independent corroboration for local detection.
+- The current NEXRA local-detection state remains unchanged: no authorized local telemetry source and no verified local miner candidate.
+
+### F. Action accounting
+
+Completed 30 targeted research queries in this batch:
+- Queries 1–10: BITMAIN/MICROBT/CANAAN/BITDEER component and PSU references; repair manuals; manufacturer API and firmware references.
+- Queries 11–20: ASIC chip families and board mappings, including BM1366/BM1368/BM1370 and WhatsMiner KF1978E/KF1980E repair leads; open-hardware KiCad/BOM repositories.
+- Queries 21–30: Braiins REST/API telemetry, cgminer report schemas and source code, Stratum V2 protocol references, pool API authentication and vendor log diagnostics.
+
+No third-party miner was contacted, scanned, probed or authenticated. No private device identifiers or credentials were collected. No production service or CDRC logic was changed in this research-only batch.
