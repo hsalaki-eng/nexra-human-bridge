@@ -1,0 +1,59 @@
+# NEXRA — Stratum / ASIC Detection Method
+Date: 2026-12-18
+Status: research method; not a claim of discovered miners
+
+## New finding: ASIC telemetry is more discriminating than VPN-flow duration
+
+Bitmain's public cgminer API documentation describes read-only requests including:
+- `version`: cgminer/API version
+- `config`: ASC/PGA counts, pool count, current pool strategy, OS/device code
+- `summary`: elapsed time, found blocks, getworks and hashrate-related summary
+- `pools`: configured pool URL and pool status
+- `devs`: per-device accepted work and hashrate-related fields
+
+Source: https://github.com/bitmaintech/cgminer/blob/master/API-README
+
+The API is a local miner-management interface. The documentation says it listens on a TCP socket; network access requires `--api-network`, and access restrictions can be configured with `--api-allow`. NEXRA must not probe or access third-party devices. This interface is useful only on devices/networks whose owner has authorized inspection. Do not expose the API to the public Internet.
+
+## Stratum protocol evidence
+
+Stratum V1 commonly begins with `mining.subscribe`; its parameters can include a miner software/user-agent string. The worker identity is then provided through `mining.authorize`, and work submissions use `mining.submit`.
+Sources:
+- https://en.bitcoin.it/wiki/Stratum_mining_protocol
+- https://docs.rs/sv1_api/latest/sv1_api/methods/client_to_server/index.html
+
+Interpretation:
+- A visible, valid Stratum exchange on an authorized sensor is strong evidence of mining-client activity.
+- A user-agent string is a client claim, not cryptographic proof of a specific ASIC model.
+- With TLS or a VPN tunnel, a passive observer outside the tunnel generally cannot read these method names or worker fields.
+- A long-lived TCP/TLS flow to a known pool endpoint is only a candidate signal, not proof of mining.
+
+## Proposed evidence pipeline
+
+1. **Network candidate:** From authorized flow telemetry only, identify long-lived/recurrent flows to independently verified pool endpoints. Retain timestamps, duration, bytes in/out, packet counts, protocol and destination. Do not infer a person or exact device location from a shared IP.
+2. **Protocol confirmation:** On an authorized endpoint or approved sensor, confirm Stratum method sequence or collect miner-side logs. If encrypted and no authorized endpoint telemetry exists, mark protocol as unobserved.
+3. **Device confirmation:** On an owner-authorized miner, collect cgminer API read-only `version`, `config`, `summary`, `pools`, and `devs` outputs. Redact worker/account names, wallet addresses, public IPs and secrets before retention.
+4. **Pool accounting:** Use only owner-authorized pool account exports/API records to verify accepted shares and credited work. Public pool block attribution is not a substitute.
+5. **Payment corroboration:** Compare authorized payout records with public transaction IDs and public entity labels. Do not assume every miner uses a second wallet or that a labeled exchange deposit proves physical origin.
+6. **Geographic corroboration:** Require independent, lawful site-level evidence before assigning a physical area. VPN exit location and pool endpoint location are not miner location.
+
+## Initial scoring (triage only; not statistically validated)
+
+- Confirmed Stratum messages from an authorized sensor: +40
+- Owner-authorized ASIC API reports configured pool and active device/hashrate: +35
+- Authorized pool account shows accepted shares in the same time window: +25
+- Flow-only duration/periodicity/destination match: +5 to +15
+- Public payout pattern alone: +0 to +5
+- Independent, lawful geographic evidence: separate location-confidence field; never replace it with VPN GeoIP.
+
+Do not label a site or person a miner from flow-only or blockchain-only evidence. Scores prioritize follow-up; they are not probabilities.
+
+## Immediate conclusion
+
+The most useful technical discriminator found in this research is not another VPN fingerprint. It is the combination of (a) authorized network flow candidate, (b) Stratum confirmation where visible, and (c) owner-authorized cgminer/ASIC telemetry showing configured pool plus active devices/hashrate. The public Internet alone does not provide global source-flow records or private pool worker logs, so this method cannot by itself identify a specific hidden miner in Varamin or nearby counties.
+
+## Research references
+- Bitmain cgminer API README: https://github.com/bitmaintech/cgminer/blob/master/API-README
+- Bitcoin Wiki Stratum V1: https://en.bitcoin.it/wiki/Stratum_mining_protocol
+- Rust Stratum V1 method reference: https://docs.rs/sv1_api/latest/sv1_api/methods/client_to_server/index.html
+- ViaBTC payout reconciliation explanation (account-level records required): https://www.viabtc.net/en/blog/Mining-how-to-verify-mining-pool-payout-accuracy-shares-settlement-records-and-on-chain-payments-957?category=0
