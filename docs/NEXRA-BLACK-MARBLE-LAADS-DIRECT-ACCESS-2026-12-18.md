@@ -157,3 +157,23 @@ python scripts/viirs/nexra_blackmarble_tile_preflight.py --out data/blackmarble/
 
 Execution status: source creation and GitHub read-back are verified; the script has not yet been executed against the live GeoJSON in a Python GIS runtime. Therefore h23v05 remains a provisional tile candidate until the geometry preflight produces its manifest.
 
+## API-V2 implementation migration (2026-12-18)
+
+NASA's API-V2 content specification confirms:
+- `GET /api/v2/content/archives` accepts product, temporal-range and geographic-region filters.
+- Region filters support `[TILE]HxxVyy`, WKT, polygon and bounding-box forms.
+- The API returns HTML for archive listings; metadata endpoints return JSON.
+- Automated downloads require a valid access token. Interactive browser downloads require a signed-in session.
+- NASA states LAADS Classic retired on 2026-08-31; API-V2 is the supported replacement.
+
+Official documentation:
+- https://ladsweb.modaps.eosdis.nasa.gov/tools-and-services/api-v2/specs/content
+- https://ladsweb.modaps.eosdis.nasa.gov/tools-and-services/api-v2/quick-start-guide/
+- https://ladsweb.modaps.eosdis.nasa.gov/learn/using-laads-apis/
+
+The inventory script was migrated from manually enumerating retired-style year/day directory URLs to the API-V2 archive search endpoint. It now queries by product, month range and tile, while retaining token-gated download mode. The code was fetched back from GitHub after update:
+- Commit: `2764e3347cdd0ef61f1f8e20c8335722335b9e22`
+- Blob SHA: `d3f3c8cd9dc2b22e9cc0f7f4ff480d9791e0394e`
+
+Important: API-V2 migration is code-level only. The updated script has not yet been executed against NASA's live endpoint, so listing success and response-link parsing remain to be tested. No granule download is claimed.
+
