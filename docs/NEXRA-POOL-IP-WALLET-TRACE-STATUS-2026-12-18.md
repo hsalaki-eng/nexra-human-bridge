@@ -1,0 +1,133 @@
+# NEXRA — Pool infrastructure, Bitcoin pool labels, and wallet-flow research
+
+Date: 2026-12-18
+Branch: research/public-infrastructure-intel
+Status: first live public aggregate observation and public-label registry committed; no miner source IPs, private accounts, or private-person identities collected.
+
+## 1. Live public pool telemetry observation
+
+Foundry USA Pool's documented unauthenticated `/pool_stats` endpoint was opened successfully on 2026-12-18. Returned JSON:
+
+- activeWorkers: 903941
+- hashrate5minAvg: 213944562163
+- hashrate15minAvg: 214095401319
+- hashrate1hrAvg: 214148524736
+- hashrate24hrAvg: 230004880799
+- lastShareTime: 2026-12-18 15:44:47 UTC
+- updatedAt: 2026-12-18 15:44:48 UTC
+
+These are pool-wide aggregate fields. Preserve raw values and source units; do not infer regional or Iran-specific hashrate. The API docs mark `/pool_stats` and `/pool_hashrate` as public/no-auth; historical `/pool_hashrate_day` requires bearer authorization.
+
+Source: https://api.foundryusapool.com/ and https://api.foundryusapool.com/pool_stats
+
+## 2. Published Stratum endpoints — initial registry
+
+A source-backed registry was added at:
+- `data/pool_telemetry/nexra_pool_endpoint_registry.json`
+
+It currently records published BTC endpoints for:
+- ViaBTC: `btc.viabtc.io:3333`, `btc.viabtc.cc:3333`, `btc.viabtc.top:3333`, and Europe endpoint `btc.powhashing.com:3333`.
+- Braiins Pool: `stratum.braiins.com` on documented Stratum V1, TLS, and Stratum V2 ports.
+- AntPool: `ss.antpool.com` on documented ports 3333, 443, and 25.
+
+Official endpoint sources:
+- ViaBTC: https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information
+- Braiins: https://academy.braiins.com/braiins-pool/btc-mining-setup
+- AntPool: https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial
+
+Interpretation:
+- DNS resolution of these hostnames would identify pool-side infrastructure only.
+- It does not reveal the source IP of any miner.
+- Anycast, CDN, load balancing, regional routing, and DNS rotation can change answers.
+- A VPN exit IP may be visible to a pool operator in its own connection logs, but it is not publicly attributable to a physical miner without authorized pool-side records. A static VPN IP is not proof of a miner or a location.
+- No third-party endpoint scanning, port probing, or miner-client enumeration is part of this workflow.
+
+## 3. Bitcoin pool coinbase labels and reward-receiving addresses
+
+A public label dataset was added:
+- `data/pool_telemetry/bitcoin_pool_coinbase_labels.json`
+
+It was derived from the public mempool/mining-pools `pools-v2.json` source at commit:
+- `38b68c4c6b5401148e0ac1fa367eae3d4dc84082`
+
+The source README explains that:
+- coinbase tags are matched against the coinbase transaction's scriptSig;
+- listed addresses are matched against the coinbase transaction output address;
+- these labels identify the pool attributed with finding a Bitcoin block.
+
+Initial selected registry coverage:
+- AntPool: 37 coinbase reward-receiving addresses
+- Foundry USA: 5
+- F2Pool: 2
+- Braiins Pool: 2
+- Poolin: 7
+- Binance Pool: 7
+- Luxor: 3
+- MARA Pool: 3
+- SpiderPool: 3
+- EMCDPool: 1
+- ViaBTC: tag labels available; no payout address in this dataset snapshot
+
+Source:
+- https://github.com/mempool/mining-pools
+- https://github.com/mempool/mining-pools/blob/master/README.md
+- https://github.com/mempool/mining-pools/blob/master/pools-v2.json
+
+Critical distinction:
+These are pool coinbase reward-receiving addresses, not the individual wallets that receive downstream pool payouts. A pool can also rotate addresses or use intermediate wallets.
+
+## 4. Wallet-flow research: what can and cannot be established
+
+A public blockchain graph can support a cautious, pool-specific flow analysis:
+1. Attribute mined blocks to a pool using coinbase tags and known coinbase reward-output addresses.
+2. Follow public on-chain spending from those pool reward outputs.
+3. Identify recurring collector / payout transaction structures and timing.
+4. Compare downstream outputs only with independently published, high-confidence exchange/entity labels.
+5. Report aggregate amounts, transaction counts, timing distributions, and confidence—not private-person identity.
+
+Important failure modes:
+- pools use different payout architectures;
+- rewards may pass through multiple collection or distribution addresses;
+- exchanges can internally credit users without a distinct public on-chain deposit per user;
+- deposit addresses may be unique, reused, swept, or rotated;
+- a transaction graph pattern alone does not prove that an address belongs to an Iranian exchange or an individual miner.
+
+A peer-reviewed/academic analysis describes pool-specific multi-layer payout heuristics and notes that exchange-integrated pools can make individual miner attribution difficult:
+- https://economics-static.uchicago.edu/sites/economics.uchicago.edu/files/Blockchain%20Analysis%20of%20the%20Bitcoin%20Market.pdf
+- https://eprints.cs.univie.ac.at/7104/1/WEIS_2019_paper_30.pdf
+
+For NEXRA, downstream tracing should remain at public entity/aggregate level. Do not construct a watchlist of private wallet owners or infer a person's identity, location, or unlawful conduct from a wallet cluster.
+
+## 5. MAC addresses and VPN/static IPs
+
+- MAC addresses are link-layer identifiers and are not routed across the public Internet. A remote observer generally sees the peer IP at the network boundary, not the miner's Ethernet/Wi-Fi MAC.
+- Pool Stratum host IPs are destination infrastructure, not miner origin addresses.
+- Pool operators may possess client source-IP and account/worker telemetry, but this is private service-side data and requires the operator's lawful disclosure or the account owner's consent.
+- Public VPN exit-node lists can classify an IP as a known VPN/proxy service with uncertainty; they cannot establish which miner used it or where that miner physically sits.
+
+## 6. Implemented collector
+
+Added:
+- `scripts/pools/nexra_public_pool_snapshot.py`
+- `data/pool_telemetry/nexra_pool_endpoint_registry.json`
+
+The collector is read-only. It requests Foundry's documented public aggregate endpoints and resolves only the published pool hostnames in the local registry. It writes timestamped JSON and records errors. It does not scan ports or connect to miner endpoints.
+
+Execution status:
+- Source files created and fetched back from GitHub successfully.
+- The live Foundry `/pool_stats` endpoint was independently read through a browser retrieval path.
+- The Python collector itself has not yet been executed in a network-enabled runtime.
+- DNS answers for the listed pool endpoints have not yet been captured by this collector.
+
+## 7. Immediate next engineering tasks
+
+1. Execute the public snapshot collector in an authorized network-enabled runtime and retain timestamped Foundry/DNS observations.
+2. Extend the documented endpoint registry with other major pools only from their official setup documentation.
+3. Add a mempool public API collector for pool-attributed blocks and block timestamps.
+4. Build pool-specific payout-pattern statistics using public blockchain data; retain aggregate entity labels and confidence, not private wallet-owner identities.
+5. Add a maintained public entity-label source for exchanges and distinguish confirmed labels from heuristic candidates.
+6. Keep regional attribution separate: none of the pool stats, Stratum destination IPs, coinbase tags, or pool reward addresses proves a miner is physically in Varamin or elsewhere in Tehran Province.
+
+## Current conclusion
+
+The public data path is now materially more concrete: a live Foundry aggregate response has been observed, official Stratum hostnames/ports have been catalogued, and a public Bitcoin pool coinbase label/address registry has been committed. This is infrastructure and attribution groundwork, not yet evidence of a miner in the target counties.
