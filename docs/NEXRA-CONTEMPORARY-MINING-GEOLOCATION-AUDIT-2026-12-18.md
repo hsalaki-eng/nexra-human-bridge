@@ -25,3 +25,20 @@ At least one independent, time-bounded source:
 3. Read-only ASIC telemetry from devices/networks the operator owns or is authorized to administer, correlated with active accepted shares at a pool account the operator controls.
 
 Do not identify or probe third-party ASIC interfaces, exposed management panels, or private pool accounts. VPN/proxy egress geolocation is not physical device geolocation.
+
+
+## Additional country-level evidence found (2026-12-18)
+A newer Q3 2026 Hashrate Index / Luxor heatmap update reports Iran at approximately 2 EH/s in June 2026, down from approximately 7 EH/s in June 2025 (about -71% YoY), and says Iran remained near a 2 EH/s floor through Q3 2026. This is a country-level estimate, not a local signal for Tehran province, Varamin, or any individual facility.
+Source: https://hashrateindex.com/blog/global-hashrate-heatmap-update-q3-2026/ (published 2026-07-16).
+
+A CoinShares article published 2026-04-02 cites Luxor's earlier estimate of approximately 9 EH/s / 0.8% for Iran, while noting Cambridge's IP-based estimate of 0.12% and explicitly acknowledging that Iran hashrate is difficult to verify. This is not a second independent measurement if both rely on Luxor/Cambridge; it documents disagreement between estimation methods and the VPN-related bias risk.
+Source: https://coinshares.com/us/insights/research-data/bitcoin-is-predictably-popular-in-crisis-ridden-iran/ (published 2026-04-02).
+
+A public Hugging Face dataset titled bitcoin-mining-pool-templates contains 277,000 timestamped Stratum job-template records, including pool/operator labels and coinbase/job fields, with sample records dated 2026-08-28. It contains no miner source-IP or worker-location field in the displayed schema. It can support pool/job/coinbase fingerprint research, but cannot geolocate miners.
+Source: https://huggingface.co/datasets/dataforge-labs/bitcoin-mining-pool-templates
+
+## Updated assessment
+- Iran-wide Bitcoin hashrate likely remained non-zero in Q3 2026 according to Hashrate Index/Luxor's country estimate (~2 EH/s), but this does not imply any activity in Varamin.
+- The large spread between estimates (0.12%, ~0.8%, and ~2 EH/s at different dates/methods) makes national estimates unsuitable as local proof.
+- No verified public city/province dataset or individual miner endpoint was identified for Varamin.
+- The Stratum template dataset is a new usable technical dataset for pool-side fingerprints, but it is not an origin-IP dataset.
