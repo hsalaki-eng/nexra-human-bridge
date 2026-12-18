@@ -14,6 +14,9 @@ var START_YEAR = 2012;
 var END_YEAR = 2025; // Last complete calendar year; 2026 is incomplete in the catalog.
 var MIN_ANNUAL_CLOUD_FREE_OBSERVATIONS = 20; // Sensitivity-test 10/20/30.
 var SCALE_M = 463.83;
+// Safety latch: keep false for the first run. Set true ONLY after the Console
+// shows exactly one match for every target and exactly 7 matched ADM2 features.
+var PREFLIGHT_CONFIRMED = false;
 
 var boundaries = ee.FeatureCollection(ASSET_ID);
 print('Boundary example — inspect properties and name spelling:', boundaries.first());
@@ -115,16 +118,21 @@ var annualCountyRows = ee.FeatureCollection(productRows[0]).merge(productRows[1]
 print('Annual Shahrestan screening rows — products kept separate:',
   annualCountyRows.limit(30));
 
-Export.table.toDrive({
-  collection: annualCountyRows,
-  description: 'NEXRA_VIIRS_ADM2_2012_2025_DUAL_MONTHLY_PRODUCTS',
-  fileFormat: 'CSV'
-});
+if (PREFLIGHT_CONFIRMED) {
+  Export.table.toDrive({
+    collection: annualCountyRows,
+    description: 'NEXRA_VIIRS_ADM2_2012_2025_DUAL_MONTHLY_PRODUCTS',
+    fileFormat: 'CSV'
+  });
+  print('EXPORT TASK CREATED — review and submit it manually in the Tasks tab.');
+} else {
+  print('EXPORT BLOCKED: inspect nameAudit; require seven exact_match_count=1 rows and targets.size()=7, then set PREFLIGHT_CONFIRMED=true and rerun.');
+}
 
 // Map layer is context only, not a miner detector.
 var latestCollection = ee.ImageCollection(PRODUCTS[0].id);
 var latest = makeYearImage(latestCollection, END_YEAR, PRODUCTS[0].id, PRODUCTS[0].label);
-Map.centerObject(targets, 8);
+Map.centerObject(boundaries, 5);
 Map.addLayer(latest.select('annual_weighted_avg_rad'),
   {min: 0, max: 20}, 'VCMCFG annual radiance ' + END_YEAR);
 Map.addLayer(targets, {}, 'Target ADM2 boundaries');
