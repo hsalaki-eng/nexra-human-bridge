@@ -47,12 +47,13 @@ Official specification:
 | Bitmain | Antminer S21 | SHA-256 | 200 TH/s | 3500 W | 17.5 J/TH | Official Bitmain support page |
 | Canaan | AvalonMiner 1246 | SHA-256 | 90 TH/s | 3420 W | 38 J/TH | Official Canaan product page |
 | Canaan | AvalonMiner 1266 | SHA-256 | 96 TH/s | 3420 W | 36 J/TH | Official Canaan product page |
-| MicroBT | Whatsminer M30/M50/M60 | SHA-256 family | Not populated in this revision | Not populated | Not populated | Official model-specific source still required |
+| MicroBT | Whatsminer M60 (air-cooled) | SHA-256 | 150–172 TH/s ±5% | 3104–3422 W ±10% | 19.9 J/TH ±5% | Official M60 Series manual |
 
 Sources:
 - https://support.bitmain.com/hc/en-us/articles/900000253583-S19-Specifications
 - https://support.bitmain.com/hc/en-us/articles/23794895251609-S21-Specification
 - https://www.canaan.io/miner/A12/
+- https://aws-microbt-com-bucket.s3.us-west-2.amazonaws.com/1698149442136M60S%20Series%20manual.pdf
 
 Caveat: manufacturer values are controlled-condition nominal specifications. Real fleet values vary with firmware, tuning, temperature, PSU, aging, dust, voltage, and operating mode. Do not use a single hashrate or wattage threshold as a unique ASIC classifier.
 
