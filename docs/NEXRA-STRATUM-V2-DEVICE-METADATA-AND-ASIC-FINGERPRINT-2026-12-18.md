@@ -1,7 +1,7 @@
 # NEXRA Mining Radar — Stratum V2 device-metadata observability and ASIC fingerprint catalogue
 Date: 2026-12-18
 Branch: research/public-infrastructure-intel
-Status: research design + synthetic test plan; no live miner traffic collected.
+Status: research design + offline normalizer + synthetic fixtures committed; tests are authored but not yet executed; no live miner traffic collected.
 
 ## 1. Concrete protocol finding
 
@@ -16,13 +16,14 @@ The specification says clients not configured to provide telemetry SHOULD set `d
 Important distinction:
 - The common Stratum V2 `SetupConnection` message defines vendor / hardware / firmware / device_id fields for the selected protocol connection.
 - These are client-declared metadata fields; they are not GPS, physical location, or independently attested serial identity.
-- A passive observer on an encrypted Stratum V2 session cannot simply read these fields from ciphertext; visibility is normally limited to communicating endpoints or authorized telemetry/capture.
+- Stratum V2 uses authenticated encryption for transport messages; after session setup, passive network observers cannot read SetupConnection payload fields from ciphertext. The protocol security specification says remote access to upstream nodes requires the secure handshake. Therefore metadata extraction requires endpoint-side access or a capture supplied by an authorized operator—not internet-wide passive sniffing.
 - `device_id` is not guaranteed to be a globally unique serial number.
 - A proxy may sit between miner and pool; observed network endpoint may identify the proxy, not the physical farm.
 - A protocol identity field is self-reported unless cryptographically attested and independently validated.
 
 Official specification:
 - https://stratumprotocol.org/specification/03-protocol-overview/
+- https://stratumprotocol.org/specification/04-protocol-security/
 - https://stratumprotocol.org/specification/05-mining-protocol/
 
 ## 2. Observable-field matrix
@@ -122,3 +123,21 @@ Acceptance criteria:
 ## 7. Current execution boundary
 
 This document is a research/design artifact. No third-party endpoint was contacted, no network scan or probing was performed, no pool or manufacturer account data was accessed, and no real miner was identified. The protocol finding is sourced from the public Stratum V2 specification; the ASIC values are manufacturer-published reference specifications.
+
+
+## 8. Offline parser implementation status
+
+Committed artifacts:
+- `scripts/stratumv2/nexra_stratumv2_normalize.py`: normalizes already-decoded, authorized SetupConnection JSONL into evidence records.
+- `scripts/stratumv2/test_nexra_stratumv2_normalize.py`: five unit tests for claim-vs-attestation, empty device_id, proxy/IP ambiguity, conflicting model claims, and message-type rejection.
+- `data/synthetic/stratumv2_setupconnection_fixtures.jsonl`: five synthetic records.
+
+The parser deliberately does not implement packet capture, TLS/Noise decryption, active probing, or endpoint discovery. It does not infer a serial number or physical location. It is an offline evidence-normalization component.
+
+Run from the repository root:
+```bash
+python -m unittest discover -s scripts/stratumv2 -p 'test_*.py' -v
+python scripts/stratumv2/nexra_stratumv2_normalize.py data/synthetic/stratumv2_setupconnection_fixtures.jsonl -o /tmp/nexra-normalized.jsonl
+```
+
+Execution status: files have been created and fetched back from GitHub for integrity confirmation. The unit tests and parser have not yet been executed in a Python runtime in this workflow; do not mark them as passing until run.
