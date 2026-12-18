@@ -159,3 +159,28 @@ Sources:
 - https://ofac.treasury.gov/faqs/added/2026-06-02
 - https://www.govinfo.gov/content/pkg/FR-2026-06-08/html/2026-11417.htm
 - https://www.chainalysis.com/blog/OFAC-sanctions-iranian-crypto-exchanges-june-2026/
+
+
+## High-value historical lead: mining-linked BTC consolidated to Nobitex (TRM, 2026-03-03)
+
+TRM Labs publicly reports that, after the June 2025 Nobitex breach, it identified a newly created Bitcoin address associated with Nobitex that received approximately USD 2.7 million from more than 100 previously dormant mining-linked wallets over a ten-day period. The source says those wallets had accumulated mining rewards in 2021 and 2022, and that most upstream flows traced to the global mining pools EMCD and ViaBTC.
+
+Source: https://www.trmlabs.com/es/resources/blog/understanding-nobitex-irans-largest-crypto-exchange (published 2026-03-03; see the sections “Dormant mining reserves helped stabilize operations” and “2025 hack showed Nobitex inner workings”).
+
+### Why this matters to NEXRA
+
+This is the strongest newly found public lead so far that directly joins mining-reward provenance, named mining pools (EMCD and ViaBTC), and a named Iranian exchange. It changes the pool research priority: EMCD and ViaBTC deserve deeper review of payout architecture and historical pool-to-exchange consolidation patterns, rather than treating every pool as equally promising.
+
+### What it does not prove
+
+- The article does not publish the exact receiving wallet address or transaction IDs in its text.
+- The underlying upstream wallet list and full transaction graph are not public in the article.
+- “Mining-linked” does not independently establish the physical location of the mining devices.
+- It does not establish that the devices were in Iran, Tehran Province, Varamin, or any target county.
+- The ten-day consolidation period is not a pool payout schedule; it is the reported downstream consolidation window.
+
+Structured lead: `data/pool_telemetry/trm_nobitex_dormant_mining_reserves_lead_2026.json`.
+
+### Next evidence gate
+
+Only promote this lead to transaction-level verification if a public, independently verifiable transaction ID or address is disclosed by a reliable source. Do not guess the undisclosed address from article graphics, wallet shapes, or transaction amounts. Keep pool attribution, miner location, and exchange custody as separate claims.
