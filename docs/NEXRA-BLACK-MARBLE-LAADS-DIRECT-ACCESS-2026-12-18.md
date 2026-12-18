@@ -1,0 +1,58 @@
+# NEXRA — NASA Black Marble direct LAADS access
+
+Date: 2026-12-18  
+Branch: `research/public-infrastructure-intel`
+
+## Verified source and product
+
+NASA's Data.gov catalogue identifies VNP46A3 Collection 2 as a public monthly, moonlight- and atmosphere-corrected nighttime-lights product, global at 15 arc-second grid spacing, beginning 2012-01-01. The catalogue reports the dataset updated 2026-12-01 and temporal coverage through 2026-11-23:
+- https://catalog.data.gov/dataset/viirs-npp-lunar-brdf-adjusted-nighttime-lights-monthly-l3-global-15-arc-second-linear-lat-
+- DOI/product identifier: 10.5067/VIIRS/VNP46A3.002
+- Product archive: https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200/VNP46A3/
+
+The official LAADS archive uses year / Julian-day directories. The 2026 directory was observed to contain monthly starting-day folders (001, 032, 060, 091, 121, 152, 182, 213, 244, 274, 305). The 2026/001 listing contains Collection 002 HDF5 granules, including:
+`VNP46A3.A2026001.h23v05.002.2026041165516.h5` (91.91 MB).
+This confirms that the h23v05 granule is present for January 2026; it does not yet prove that h23v05 alone covers every target county. Tile coverage must be validated against authoritative county geometries before final processing.
+
+LAADS archive listing page gives the download pattern and states that an Earthdata Download Token can be used as a bearer token. A LAADS-specific token may improve speed, but the page reported that LAADS token generation was temporarily unavailable; an Earthdata Download token is the documented fallback.
+
+## Implemented
+
+Added:
+- `scripts/viirs/nexra_blackmarble_inventory.py`
+
+Commit:
+- `18ab43b3f05cf925def301d5fab109e448e9fbc9`
+
+The script:
+- inventories monthly VNP46A3 directories (default 2012–2026);
+- filters filenames by requested tile IDs (default h23v05, provisional);
+- writes a JSON manifest;
+- is read-only unless `--download` is explicitly supplied;
+- requires `NASA_EARTHDATA_TOKEN` from the environment for downloads;
+- records listing/download failures and warns against interpreting missing granules or zero radiance as absence of mining.
+
+GitHub read-back verification completed; fetched file SHA:
+`23aa27201e9b70312ed29e52d405a8281397461b`.
+
+## Important limitations / next gates
+
+1. No satellite granule has been downloaded by this workflow yet.
+2. The script has not yet been executed against LAADS from the user's Termux/device or another authorized runtime.
+3. Validate tile footprint intersection with the seven county polygons; expand the tile list if required.
+4. Inspect the HDF-EOS5 SDS names, scale factors, fill values, and mandatory QA layers using the official Black Marble Collection 2 user guide before calculating statistics.
+5. Produce county-level monthly statistics with valid-observation counts and QA coverage; do not make property-level or individual-level inferences.
+6. Nighttime lights are contextual infrastructure/activity indicators, not a miner-specific signature. A detected radiance anomaly cannot independently establish mining.
+
+## Independent corroboration
+
+VIIRS Nightfire is a separate product for thermal/combustion-source detection using infrared bands and Planck-curve fitting. Its access is subject to a data-use license (effective 2025-01-10). It is not a direct ASIC/miner detector and should not be treated as one:
+- https://eogdata.mines.edu/products/vnf/
+
+## Current status
+
+- Product and official archive access path: verified.
+- Monthly directory structure: verified.
+- One 2026 h23v05 granule listing: verified.
+- Downloader/inventory script: committed and read back.
+- Actual download, HDF inspection, county extraction, and mining-specific corroboration: pending.
