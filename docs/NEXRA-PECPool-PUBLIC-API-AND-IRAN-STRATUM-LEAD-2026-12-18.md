@@ -33,3 +33,12 @@ New verified lead: PECPool explicitly publishes Iran-labelled Stratum destinatio
 New Iranian miner source IPs discovered: 0.
 New Varamin/target-district miner locations verified: 0.
 This lead is a pool-specific correlation path, not a local miner discovery.
+
+
+## Follow-up public dashboard observation (web indexed 2026-12-18)
+The PECPool public homepage search index displayed the following pool-wide figures: 1.87 EH/s 5-minute hashrate, 1.85 EH/s 1-hour, 1.70 EH/s 24-hour, 18,509 active workers, 6,618 connected accounts, and 0.09% rejected shares. The page showed its last available data time as 2026-12-17 22:18 UTC. These are pool-wide figures and not Iran-specific. Another localized page snapshot showed slightly different figures and a different last-fetched time, so preserve as separate page snapshots rather than merging them as one exact observation.
+Source: https://pecpool.com/ (search result captured 2026-12-18).
+
+## Critical correction to interpretation
+The provider's Iran-labelled Stratum hostname is a connectivity endpoint recommendation for users in Iran / networks affected by regional connectivity interruptions. It does NOT prove that a connected worker is physically in Iran. The provider's public API exposes aggregate workers and pool hashrate, not worker source IP or regional worker counts. Therefore this remains a pool-side infrastructure lead only.
+Source: https://pecpool.com/articles/96-pool-connection-failed-common-errors-and-solutions/
