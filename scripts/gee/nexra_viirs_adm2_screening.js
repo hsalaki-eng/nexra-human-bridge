@@ -42,7 +42,7 @@ var annualCountyRows = ee.FeatureCollection(years.map(function(y) {
       'dataset': 'NOAA/VIIRS/DNB/ANNUAL_V22',
       'min_cf_cvg': MIN_CLOUD_FREE_OBSERVATIONS,
       'scale_m': SCALE_M,
-      'aggregation_level': 'ADM2_county',
+      'aggregation_level': 'ADM2_shahrestan',
       'interpretation': 'nighttime_lighting_context_only_not_miner_evidence'
     });
   });
