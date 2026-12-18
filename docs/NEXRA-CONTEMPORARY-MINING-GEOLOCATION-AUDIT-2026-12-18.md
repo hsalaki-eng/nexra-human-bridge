@@ -96,3 +96,17 @@ Sources:
 - New verified live miner endpoints: 0.
 - City-level public scan evidence retrieved: none.
 - Censys documentation verifies the existence and cadence of the scan dataset, not the presence of miners in the target geography.
+
+
+## Public Stratum-template dataset schema inspection (2026-12-18)
+Inspected the Hugging Face dataset viewer rather than relying on its summary description. The visible dataset contains one train split with 277k rows and fields including observed timestamp, pool/operator, job ID, previous hash, ntime, version, nbits, coinbase fields, reconnects and connection failures.
+Crucially, the displayed schema has no source IP, source ASN, worker/account ID, geolocation, or device fingerprint field. The first visible records are pool job-template observations from Braiins/Slushpool, ViaBTC, AntPool, F2Pool, Braiins and Poolin; they are not miner-origin observations.
+This dataset can fingerprint pool-side Stratum jobs and compare pool/operator behavior, but it cannot produce a local miner IP or location. It is therefore excluded as a direct local-discovery source unless joined to a separately authorized network telemetry dataset.
+Source: https://huggingface.co/datasets/dataforge-labs/bitcoin-mining-pool-templates
+
+## Censys access constraint confirmed
+Censys documentation states that unauthenticated users have limited actions and a limited dataset; host searches are available through the platform UI/API, but this run did not retrieve a miner-specific host result set. Do not treat general scan coverage as a search result.
+Source: https://docs.censys.com/docs/platform-quickstart-guide
+
+## Result
+No local candidate IP or verified target-area miner was produced by this run.
