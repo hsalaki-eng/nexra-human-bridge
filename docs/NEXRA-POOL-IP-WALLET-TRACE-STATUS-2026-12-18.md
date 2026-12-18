@@ -353,3 +353,42 @@ The public-chain pass has reached the limit of what can be responsibly inferred 
 2. an account-owner-authorized, read-only ViaBTC payment-history export / EMCD payout-history export.
 
 Without one of those, continuing to follow unlabeled outputs would produce wallet guesses rather than a defensible mining-location finding.
+
+
+## Follow-up: independent pool-label registry and coinbase miner-tag example (2026-12-18)
+
+A second public pool-label source was checked directly through the connected GitHub integration: `bitcoin-data/mining-pools`, a maintained repository of per-pool JSON records containing known coinbase output addresses and coinbase tags. The repository README explicitly warns that its per-pool JSON schema may change and is intended as source data for generated downstream files.
+
+Current records fetched:
+- EMCDPool (`pools/emcdpool.json`): one known coinbase reward address, `1BDbsWi3Mrcjp1wdop3PWFNCNZtu4R7Hjy`; tags `/EMCD/`, `/one_more_mcd/`, `get___emcd`, `emcd.io`.
+- ViaBTC (`pools/viabtc.json`): one known coinbase reward address, `1PuJjnF476W3zXfVYmJfGnouzFDAXakkL4`; tags `/ViaBTC/`, `viabtc.com deploy`.
+- F2Pool (`pools/f2pool.json`): four known coinbase reward addresses and tags including `F2Pool`, the Chinese pool tag, and fish emoji marker.
+
+Sources:
+- https://github.com/bitcoin-data/mining-pools
+- https://raw.githubusercontent.com/bitcoin-data/mining-pools/master/pools/emcdpool.json
+- https://raw.githubusercontent.com/bitcoin-data/mining-pools/master/pools/viabtc.json
+- https://raw.githubusercontent.com/bitcoin-data/mining-pools/master/pools/f2pool.json
+
+Important limitation: the current EMCD record still contains only the same single known reward address previously inspected. This is not proof that EMCD has never rotated addresses; it means this registry snapshot does not supply additional EMCD coinbase addresses. Treat its coverage as incomplete.
+
+### Independently published ViaBTC coinbase example
+
+AnChain.AI's public forensic article (2026-07-19) identifies Bitcoin block 955954 and gives its coinbase scriptSig, which decodes to:
+`/ViaBTC/Mined by 3440826406/`.
+The corresponding block explorer record independently shows:
+- Block height: 955954
+- Timestamp: 2026-06-29 16:26:20 UTC
+- Pool attribution: ViaBTC
+- Coinbase tag: `/Mined by 3440826406/`
+- Block reward: 3.125 BTC plus 0.04354913 BTC transaction fees.
+
+The numeric suffix may be a pool-side miner/account/worker/campaign identifier, but its meaning is not documented by ViaBTC in the cited public material. It is not a geographic identifier and cannot be mapped to a real-world miner or county from public evidence alone. This is a useful proof that some ViaBTC coinbase tags carry an additional internal-looking identifier; it is not evidence of an Iranian or Varamin miner.
+
+Sources:
+- https://www.anchain.ai/blog/mining
+- https://bitaps.com/955954
+
+### Operational implication
+
+Keep decoding coinbase tags across publicly attributed blocks as a pool-level telemetry method. Record tag strings and block metadata in aggregate; do not treat opaque numeric suffixes as personal identifiers or infer their owners/locations. The current public evidence still does not establish a miner physically operating in Varamin, Tehran Province, or the surrounding target counties.
