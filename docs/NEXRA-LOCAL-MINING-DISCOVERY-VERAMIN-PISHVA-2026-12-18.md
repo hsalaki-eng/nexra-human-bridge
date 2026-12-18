@@ -19,7 +19,6 @@ Public reporting establishes historical discoveries of unauthorized cryptocurren
   - Varamin abandoned workshop: 17 devices.
 - The report states that 41 farms and 808 devices had been identified across Tehran Province since the beginning of that year; that province-wide total is not a local count for the NEXRA target area.
 - Source: https://newsmedia.tasnimnews.ir/fa/news/1405/06/19/3693084/شناسایی-4-مزرعه-رمزارز-غیرمجاز-در-ورامین-و-پیشوا
-- Corroborating report: https://www.mehrnews.com/news/659? (Use the Tasnim and Mehr syndication results in the research record; exact original Mehr URL was not confirmed.)
 
 ### E2 — 49 smuggled devices, Varamin and Pishva
 - Publication date: 1405-07-03 (2026-09-25).
