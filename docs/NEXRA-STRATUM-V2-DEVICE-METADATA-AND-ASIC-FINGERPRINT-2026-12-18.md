@@ -14,8 +14,9 @@ Stratum V2 has distinct subprotocols, but the device-information fields are defi
 The specification says clients not configured to provide telemetry SHOULD set `device_id` to an empty string; vendor and firmware version MUST be provided, and hardware_version SHOULD be provided. This is a protocol-level declaration, not proof that every real-world implementation complies, that a third party can read the encrypted session, or that a pool exposes the values publicly.
 
 Important distinction:
-- Mining Protocol traffic alone should not be assumed to contain ASIC model, serial, GPS, or physical location.
-- Job Declaration metadata can expose vendor / hardware / firmware identity in participating deployments.
+- The common Stratum V2 `SetupConnection` message defines vendor / hardware / firmware / device_id fields for the selected protocol connection.
+- These are client-declared metadata fields; they are not GPS, physical location, or independently attested serial identity.
+- A passive observer on an encrypted Stratum V2 session cannot simply read these fields from ciphertext; visibility is normally limited to communicating endpoints or authorized telemetry/capture.
 - `device_id` is not guaranteed to be a globally unique serial number.
 - A proxy may sit between miner and pool; observed network endpoint may identify the proxy, not the physical farm.
 - A protocol identity field is self-reported unless cryptographically attested and independently validated.
@@ -28,10 +29,10 @@ Official specification:
 
 | Signal | Where it may appear | What it supports | What it does NOT prove |
 |---|---|---|---|
-| vendor | Stratum V2 Job Declaration device info | manufacturer family claim | authenticity or location |
-| hardware_version | Job Declaration device info | model/version claim | exact unit identity |
-| firmware | Job Declaration device info | software family/version claim | untampered firmware |
-| device_id | Job Declaration device info | implementation-specific device identifier | globally unique serial or physical location |
+| vendor | common Stratum V2 SetupConnection device info | manufacturer family claim | authenticity or location |
+| hardware_version | SetupConnection device info | model/version claim | exact unit identity |
+| firmware | SetupConnection device info | software family/version claim | untampered firmware |
+| device_id | SetupConnection device info | vendor-defined device identifier, if populated | globally unique serial or physical location |
 | user_identity / worker label | Mining Protocol channel/account context | pool-side account/session association | person, machine model, or location |
 | nominal_hash_rate | Mining Protocol channel context | expected/cumulative hashrate hint | measured real-time hashrate or count of physical devices |
 | accepted shares / share timing | pool-side telemetry | work participation over time | physical endpoint location |
