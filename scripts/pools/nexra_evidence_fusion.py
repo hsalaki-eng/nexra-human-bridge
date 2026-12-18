@@ -103,7 +103,15 @@ def fuse(events):
         matched = False
         for d in devices:
             for w in workers:
-                if host(d.get("pool_host")) == host(w.get("pool_host")) and abs(d["_dt"] - w["_dt"]) <= WINDOW:
+                # Host + timestamp alone are not a safe identity join.
+                same_account = bool(d.get("account_ref")) and d.get("account_ref") == w.get("account_ref")
+                same_worker = bool(d.get("worker_ref")) and d.get("worker_ref") == w.get("worker_ref")
+                dh, wh = positive(d.get("hashrate_ths")), positive(w.get("hashrate_ths"))
+                compatible_rate = dh > 0 and wh > 0 and 0.5 <= (wh / dh) <= 1.5
+                same_pool = host(d.get("pool_host")) == host(w.get("pool_host"))
+                same_coin = str(d.get("coin", "BTC")).upper() == str(w.get("coin", "BTC")).upper()
+                if (same_account and same_worker and same_pool and same_coin
+                        and compatible_rate and abs(d["_dt"] - w["_dt"]) <= WINDOW):
                     matched = True
                     break
             if matched:
