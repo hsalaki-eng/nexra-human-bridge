@@ -295,3 +295,61 @@ Source:
 ### Current result
 
 This pass corrected the EMCD payout window and confirmed the distinction between pool coinbase addresses and downstream miner payout addresses. It did **not** establish a public, validated set of small EMCD/ViaBTC miner payout transactions. The next valid evidence step is a pool-attributed, independently labelled payout-batch dataset or an account-owner-authorized payout export—not amount-based wallet guessing.
+
+
+## Live public-chain sample: pool-labelled reward-address spend behavior (2026-12-18)
+
+A fresh read-only snapshot was taken from mempool.space for the two publicly labelled pool coinbase reward-output addresses already recorded above. The API returned the latest 50 address-related transactions for each address. This is a bounded sample, not the full lifetime history and not a miner-payout dataset.
+
+### ViaBTC-labelled coinbase reward address
+- Address aggregate: 16,754 funded outputs; 16,740 spent outputs; 29,638 total address transactions. One spend was pending in mempool at observation time.
+- In the latest 50 address-related transactions: 34 coinbase receipts and 16 spends.
+- The 16 sampled spends span 2026-12-16 02:59:52 UTC through 2026-12-18 12:53:52 UTC.
+- Median positive output count per sampled spend: 3.
+- Only 1 of 16 sampled spends contained any positive output below 0.001 BTC; only 1 contained an output below 0.01 BTC.
+- The latest pending spend consumed one 0.00313499494 BTC input and created two outputs (3.03499494 BTC and 0.09998870 BTC), with a 1,130-sat fee. This is a small number of outputs, not a broad fan-out payout batch; recipient roles are not independently established.
+
+### EMCD-labelled coinbase reward address
+- Address aggregate: 310 funded outputs; 310 spent outputs; 442 total address transactions; no mempool activity at observation time.
+- In the latest 50 address-related transactions, all 50 were spends; the sample spans 2022-01-08 14:03:23 UTC through 2026-01-17 04:40:36 UTC.
+- Median positive output count per sampled spend: 5.
+- 29 of 50 sampled spends contained at least one positive output below 0.01 BTC; none contained a positive output below 0.001 BTC.
+- The latest sampled spend (2026-01-17) consolidated 100 inputs into one output. This looks like a consolidation-style transaction structure, not evidence of a current small-miner payout batch.
+- This labelled address has no recent 2026-12 activity in the latest-50 sample; it may be a historical/rotated pool reward address and must not be treated as a complete current EMCD payout feed.
+
+### Interpretation / evidence result
+- The public sample does not currently reveal a reliable, recurring set of small miner payouts from either labelled coinbase address.
+- ViaBTC's address is actively receiving recent block rewards, but the sampled spends are mostly low-output-count transactions; this does not establish that the outputs are individual miner payments.
+- The EMCD-labelled address appears stale relative to current date and its latest sampled activity includes a large-input single-output consolidation. It is not a suitable proxy for current EMCD payout behavior.
+- Do not infer miner identity, geography, or exchange affiliation from these output structures. Keep this result at pool-address aggregate level.
+
+Data source:
+- https://mempool.space/api/address/1PuJjnF476W3zXfVYmJfGnouzFDAXakkL4
+- https://mempool.space/api/address/1BDbsWi3Mrcjp1wdop3PWFNCNZtu4R7Hjy
+- https://mempool.space/api/tx/d7495817ed857c953a2c3f25df5a28e0fac70440e58bcdc56fdbc6916a628f9a
+
+## Documentation corrections — payout thresholds and times
+
+Two earlier notes in this report should be treated as superseded/corrected:
+- EMCD's currently accessible official help article says payouts are usually sent **13:00–14:00 UTC**, with preparation starting at 12:00 UTC. The prior note saying 12:00–14:00 UTC as the payout window was incorrect; 12:00 is preparation, not the standard broadcast window.
+- ViaBTC's official Dec 4, 2026 blog says the minimum external BTC auto-withdrawal is **0.001 BTC**, while older help-center/API materials still show **0.0001 BTC**. This is an unresolved source/version discrepancy. For any present-day threshold modelling, mark 0.001 BTC as the newer published figure but do not assume all account configurations use it; account UI/current terms are authoritative for an account.
+
+Sources:
+- https://help.emcd.io/en/articles/16613316-free-mining-payouts-to-wallet
+- https://www.viabtc.com/en/blog/Mining-bitcoin-mining-pool-payouts-and-utxos-why-withdrawal-frequency-matters-1115?category=0
+- https://support.viabtc.com/hc/en-us/articles/7207389319567-What-Is-Auto-Withdrawal-How-to-Set-Up-and-Manage-It
+
+## ViaBTC account API — useful but authenticated boundary
+
+The official ViaBTC API wiki documents payment history at `GET /res/openapi/v1/wallet/payment/history`. Records include coin, amount, destination address, transaction ID, and creation time, with date filtering and pagination. Although the endpoint does not require request signing, it requires the account API key and configured IP whitelist. It is therefore not a public global payout feed and must only be used with an account owner's explicit authorization and a read-only key.
+
+Source:
+- https://github.com/viabtc/viapool_api/wiki/acquire_payment_history
+
+## Next evidence gate
+
+The public-chain pass has reached the limit of what can be responsibly inferred from pool coinbase reward addresses. To identify genuine routine miner payout transactions, the next useful evidence is either:
+1. an independently published pool payout-batch dataset with recipient roles labelled by a credible source; or
+2. an account-owner-authorized, read-only ViaBTC payment-history export / EMCD payout-history export.
+
+Without one of those, continuing to follow unlabeled outputs would produce wallet guesses rather than a defensible mining-location finding.
