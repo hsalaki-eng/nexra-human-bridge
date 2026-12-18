@@ -7,9 +7,9 @@ Input: JSON Lines. Each row is an event with:
   type: flow | stratum | device | pool_worker | payout | geo
 Optional fields:
   flow: pool_host, duration_s, bytes_up, bytes_down
-  stratum: confirmed (bool), pool_host
-  device: authorized (bool), active (bool), hashrate_ths, pool_host, vendor
-  pool_worker: authorized (bool), online (bool), hashrate_ths, pool_host
+  stratum: authorized (bool), confirmed (bool), pool_host
+  device: authorized (bool), active (bool), hashrate_ths, pool_host, vendor, account_ref, worker_ref, coin
+  pool_worker: authorized (bool), online (bool), hashrate_ths, pool_host, account_ref, worker_ref, coin
   payout: authorized (bool), txid, pool
   geo: independently_verified (bool), area_label
 
@@ -82,10 +82,11 @@ def fuse(events):
 
         # Stratum confirmation is only accepted when explicitly confirmed
         # on an authorized sensor.
-        stratum = [e for e in rows if e["type"] == "stratum" and truthy(e.get("confirmed"))]
-        if stratum:
+        stratum = [e for e in rows if e["type"] == "stratum"
+                   and truthy(e.get("authorized")) and truthy(e.get("confirmed"))]
+        if stratum and (not devices or any(abs(s["_dt"] - d["_dt"]) <= WINDOW for s in stratum for d in devices)):
             score += 25
-            evidence.append("Stratum protocol confirmed on authorized sensor")
+            evidence.append("Stratum protocol confirmed on an authorized sensor within 1 hour of device telemetry")
 
         # Device telemetry: owner-authorized and reports active hashrate
         # plus a configured pool endpoint.
