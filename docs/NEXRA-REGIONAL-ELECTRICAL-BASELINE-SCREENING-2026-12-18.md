@@ -257,3 +257,34 @@ A defensible feature schema must include at least:
 - source provenance and whether background load could be isolated.
 
 Without these context fields, cross-study comparisons are not calibrated and any universal harmonic threshold is invalid.
+
+
+## New Iran-network feeder-monitoring research lead — 2026-12-18
+
+### Aliyari et al. (SSRN preprint, posted 2026-10-22)
+
+- Title: “Non-intrusive load monitoring of persistent single-phase loads in distribution networks.”
+- Authors listed by SSRN: Mostafa Aliyari, Mohsen Hatami, Abdul Ghafoor Nizamani, Yonas Zewdu Ayele.
+- Public record: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7654999
+- DOI: https://doi.org/10.2139/ssrn.7654999
+- The abstract describes routine feeder-head power-quality records and an Iranian distribution network covering 1,588 feeders. It reports 18 confirmed mining-positive feeder-phases and 114 inspected phases where no miner was found.
+- Reported evaluation among inspected suspects: precision 0.50, recall 0.73, ROC-AUC 0.88. The paper also reports an estimated 156 kW total confirmed mining load and discusses inspection prioritisation. Injection tests showed poor sensitivity to small, intermittent and balanced three-phase loads.
+- This is a posted SSRN research manuscript, not assumed peer-reviewed. The abstract does not identify the Iranian utility, province, counties, feeder identifiers, or whether any feeder overlaps the NEXRA target geography. No public raw feeder records, labeled feature table, or downloadable code/data repository was verified in this screening.
+- Classification: `iran_network_feeder_mining_detection_preprint_geography_and_raw_data_unverified`.
+- Research significance: a directly relevant methodological lead for feeder-head NILM and field-confirmed positive/negative labels. It does **not** establish miners in Varamin, Pishva, Qarchak, Pakdasht, Damavand, Firuzkuh, or Pardis. Do not reverse-geolocate anonymized feeders or infer their locations.
+- Follow-up requirement: inspect the full manuscript and its data/code availability statements if a legitimate full-text route is available; establish network geography and dataset accessibility from published metadata only. No author outreach is authorized or planned.
+
+## Corrected measured negative-control comparison — Katić et al. (IcETRAN 2022)
+
+- Paper: V. A. Katić, Z. J. Čorba, A. M. Stanisavljević, “Effects of cryptocurrency mining rig operation on power quality in LV distribution network,” IcETRAN 2022, proceedings PDF: https://www.etran.rs/2022/zbornik/EEI-EE-22.pdf
+- The paper reports seven-day continuous measurements at the LV distribution-cabinet busbars for one optimized 1 kW, six-GPU mining rig and a separate 28-computer PC cluster (42 computers connected in total). The PC-cluster measurements were taken in Nov/Dec 2019; the rig measurements are reported separately in the paper.
+- Mining-rig table values: apparent power mean 956.1 VA (min 323.8, max 1007.0); active power mean 943.9 W (median 975.7 W, max 994.9 W); PF mean 0.986 (min 0.923); voltage THD mean 2.19%, 95th percentile 2.4%, max 3.2%; current THD mean 9.04%, 95th percentile 10.0%, max 17.2%.
+- PC-cluster comparison: current THD mean 31.7%, 95th percentile 48.6%, max 51.9%; PF remained below 0.95. The authors conclude the mining rig drew a substantially higher and more nearly constant load, while its measured current distortion was lower than the PC cluster.
+- This is an important measured negative-control lesson: high THD alone is not a mining indicator. A high-quality mining PSU can have lower THD than a conventional PC cluster. Persistence and near-constant real power are more discriminating candidate features, but are still not unique to mining (e.g. heating, servers, UPS and other continuous loads).
+- The paper reports a single rig, not an ASIC farm; the six-GPU configuration must not be conflated with Antminer ASIC hardware. It is a 50 Hz-region European study and useful as a low-voltage measurement-boundary reference, not a local Iranian signature.
+- No raw CSV/waveform download was identified in the proceedings.
+- Classification: `measured_single_gpu_rig_and_pc_cluster_comparison_no_raw_series`; negative-control and feature-policy reference, not local NEXRA evidence.
+
+### Detector policy reinforcement
+
+Do not use a fixed THD cutoff or a single harmonic as a miner classifier. Compare time-persistent active-power residuals against a local, seasonally adjusted baseline and test competing explanations. Retain measurement boundary, phase, topology, voltage/frequency, aggregation and instrument-quality metadata. The SSRN preprint's reported moderate precision also reinforces the need for independent confirmation and careful false-positive control before any location-level conclusion.
