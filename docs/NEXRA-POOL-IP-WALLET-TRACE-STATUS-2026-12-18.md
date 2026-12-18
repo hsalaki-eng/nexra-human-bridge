@@ -184,3 +184,59 @@ Structured lead: `data/pool_telemetry/trm_nobitex_dormant_mining_reserves_lead_2
 ### Next evidence gate
 
 Only promote this lead to transaction-level verification if a public, independently verifiable transaction ID or address is disclosed by a reliable source. Do not guess the undisclosed address from article graphics, wallet shapes, or transaction amounts. Keep pool attribution, miner location, and exchange custody as separate claims.
+
+
+## Focused follow-up: EMCD and ViaBTC payout rules + EMCD endpoint DNS
+
+Because TRM's historical lead specifically names EMCD and ViaBTC, these two pools were prioritized for official payout-rule research.
+
+### EMCD BTC (official help center)
+
+- Reward method: FPPS.
+- Rewards are typically credited around 06:00–09:00 UTC.
+- Payout preparation starts around 12:00 UTC.
+- External BTC wallet payouts are usually processed around 13:00–14:00 UTC.
+- Published BTC minimum payout: 0.0001 BTC.
+- A newly added/changed payout address triggers a 24-hour hold.
+- The pool describes its payout model as non-custodial, sending accrued rewards directly to the external wallet set by the account owner.
+- Official Stratum hosts published by EMCD: `gate.emcd.network` (Russia), `eu.emcd.network` (Europe), `kz.emcd.network` (Kazakhstan), `cn.emcd.network` (China), and `us.emcd.network` (America), port 3333.
+
+Sources:
+- https://help.emcd.io/en/articles/16613316-free-mining-payouts-to-wallet
+- https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin
+- https://help.emcd.io/en/articles/16344471-essential-information-about-the-emcd-pool
+
+### ViaBTC BTC (official help center)
+
+- PPS+ is the default method; PPLNS is also supported.
+- Under PPS+, the block-subsidy component is credited hourly; the transaction-fee component follows PPLNS and is calculated when a block reaches six confirmations.
+- Under PPLNS, the reward calculation uses the last five difficulty rounds when a block reaches six confirmations.
+- External auto-withdrawal runs once daily, typically between 10:00 and 18:00 UTC+8 (02:00–10:00 UTC).
+- The current published minimum BTC auto-withdrawal amount is 0.0001 BTC.
+- ViaBTC supports payout by account balance or by previous complete-day earnings.
+
+Sources:
+- https://support.viabtc.com/hc/en-us/articles/7207397084047-How-are-profits-calculated
+- https://support.viabtc.com/hc/en-us/articles/7207389319567-What-Is-Auto-Withdrawal-How-to-Set-Up-and-Manage-It
+- https://support.viabtc.com/hc/en-us/articles/16445070414607-How-to-Choose-an-Auto-Withdrawal-Payout-Mode
+
+### EMCD DNS observation
+
+A DNS-over-HTTPS lookup of EMCD's five officially documented Stratum hostnames returned:
+- `gate.emcd.network` -> CNAME `gate.emcd.io` and 12 A records (TTL 120 s).
+- `kz.emcd.network` -> CNAME chain through `kz.emcd.io` / `gate.emcd.io` and an overlapping set of 12 A records (TTL 120 s).
+- `eu.emcd.network` -> `172.65.193.243` via Cloudflare CNAME.
+- `cn.emcd.network` -> `172.65.181.26` via Cloudflare CNAME.
+- `us.emcd.network` -> `172.65.170.54` via Cloudflare CNAME.
+
+Full answers and TTLs are in `data/pool_telemetry/nexra_pool_endpoint_registry.json`. These are pool destination addresses. Shared/edge infrastructure, regional aliases, and short TTLs mean the results must not be interpreted as physical server locations or miner source IPs.
+
+### What this adds to the TRM lead
+
+The TRM report supplies a historical link from mining-linked wallets through EMCD and ViaBTC to a Nobitex-associated BTC consolidation wallet. Official pool documentation now supplies the payout mechanics and timing windows that can guide a future transaction-level validation:
+- EMCD: daily payout window around 13:00–14:00 UTC.
+- ViaBTC: daily external auto-withdrawal window around 02:00–10:00 UTC, distinct from hourly PPS+ reward accounting.
+
+These windows are hypotheses for pattern validation, not a way to identify wallets by timing alone. Account thresholds, payout mode, wallet settings, and manual withdrawals can change observed timing. The 10-day TRM consolidation window is not a pool payout schedule.
+
+Structured rules: `data/pool_telemetry/nexra_emcd_viabtc_btc_payout_rules_2026-12-18.json`.
