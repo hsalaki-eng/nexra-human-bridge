@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hsalaki-eng/nexra-human-bridge/blob/research/public-infrastructure-intel/schemas/nexra-miner-evidence.schema.json",
+  "title": "NEXRA Miner Evidence Record",
+  "description": "Normalized evidence record for authorized, voluntarily supplied or public miner telemetry. A model claim is not device attestation; network location is not physical location.",
+  "type": "object",
+  "required": [
+    "source_message",
+    "identity_status",
+    "physical_location",
+    "serial_number",
+    "warnings"
+  ],
+  "properties": {
+    "source_message": {
+      "type": "string",
+      "const": "StratumV2.SetupConnection"
+    },
+    "protocol": {
+      "type": ["string", "null"]
+    },
+    "vendor": {
+      "type": ["string", "null"]
+    },
+    "hardware_version": {
+      "type": ["string", "null"]
+    },
+    "firmware": {
+      "type": ["string", "null"]
+    },
+    "device_id": {
+      "type": ["string", "null"]
+    },
+    "identity_status": {
+      "type": "string",
+      "enum": ["client_declared_unverified", "operator_reported", "cryptographically_attested", "independently_verified", "unknown"]
+    },
+    "physical_location": {
+      "type": "null",
+      "description": "Must remain null unless a separately governed evidence workflow establishes a location; SetupConnection metadata alone cannot populate it."
+    },
+    "serial_number": {
+      "type": "null",
+      "description": "SetupConnection device_id must not be silently promoted to a manufacturer serial."
+    },
+    "proxy_or_gateway_present": {
+      "type": ["boolean", "null"]
+    },
+    "observed_peer_location": {
+      "type": "null",
+      "description": "This schema version intentionally does not accept a geocoded peer location as a physical miner location."
+    },
+    "model_family_hint": {
+      "type": ["string", "null"]
+    },
+    "reference_spec": {
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "warnings": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "source_provenance": {
+      "type": ["string", "null"]
+    },
+    "observed_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": true
+}
