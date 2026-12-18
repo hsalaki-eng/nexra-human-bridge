@@ -121,3 +121,41 @@ For an owner-authorized account/device, the strongest practical chain is:
 5. Geography remains a separate evidence requirement; none of the above alone establishes a target county.
 
 For arbitrary third-party miners, only public infrastructure and public chain evidence are available; authenticated worker/device APIs cannot be used to discover them.
+
+
+## ViaBTC and Braiins worker/payout API comparison (official docs checked 2026-12-18)
+
+### ViaBTC
+Official ViaBTC documentation distinguishes Stratum from its HTTP reporting API. Stratum is the persistent ASIC/proxy connection that receives jobs and submits shares; HTTP API is account reporting after activity.
+Documented account API categories include:
+- account and subaccount data;
+- account and worker hashrate, including 10-minute, 1-hour and 24-hour views;
+- worker status, last-active timestamp and rejection rate;
+- profit/reward summaries;
+- payment history with amount, destination address, transaction ID and creation time.
+API access is account-key based and IP-whitelist restricted; these endpoints do not expose arbitrary customers' workers.
+Sources:
+- https://www.viabtc.com/en/blog/Mining-what-is-a-mining-pool-api-how-api-integration-supports-monitoring-and-reporting-934
+- https://www.viabtc.com/en/blog/Mining-missing-workers-in-your-mining-dashboard-check-api-data-before-declaring-an-outage-1025
+
+### Braiins Pool
+Official Braiins monitoring documentation describes authenticated JSON endpoints for:
+- pool-wide stats;
+- account profile and rewards;
+- worker list with worker state, last accepted share timestamp, 5m/60m/24h hashrate and share counts;
+- payout records including amount, destination, status and transaction ID.
+Every account-specific request requires the account's access-profile token in the `Pool-Auth-Token` or `X-Pool-Auth-Token` header. The API has a conservative request rate of approximately one request per five seconds.
+Source: https://academy.braiins.com/braiins-pool/monitoring
+
+### Consequence for NEXRA discovery
+These APIs provide exceptionally useful ground-truth labels for a consenting pool-account owner: active worker, accepted shares, hashrate window and payout transaction. They do not provide a searchable directory of all pool users, public source IPs for arbitrary workers, or geographic location of miners. Public pool-wide stats must not be mistaken for per-worker telemetry.
+
+## Matching rule refinement
+For any future authorized data import, match device telemetry to pool-worker telemetry using:
+- same pool and coin;
+- same owner-authorized account/subaccount pseudonym;
+- matching worker pseudonym (stored as keyed hash locally, not raw worker name);
+- overlapping time windows, accounting for pool hashrate averaging window;
+- compatible hashrate units and plausible tolerance band.
+
+Do not match merely because two records share a pool hostname and timestamps. Do not retain raw worker names, wallet addresses, account emails, or API tokens in the analysis archive.
