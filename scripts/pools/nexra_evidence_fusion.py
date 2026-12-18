@@ -84,7 +84,8 @@ def fuse(events):
         # on an authorized sensor.
         stratum = [e for e in rows if e["type"] == "stratum"
                    and truthy(e.get("authorized")) and truthy(e.get("confirmed"))]
-        if stratum and (not devices or any(abs(s["_dt"] - d["_dt"]) <= WINDOW for s in stratum for d in devices)):
+        stratum_correlated = bool(stratum) and (not devices or any(abs(s["_dt"] - d["_dt"]) <= WINDOW for s in stratum for d in devices))
+        if stratum_correlated:
             score += 25
             evidence.append("Stratum protocol confirmed on an authorized sensor within 1 hour of device telemetry")
 
@@ -135,7 +136,7 @@ def fuse(events):
             "site_ref": site,
             "evidence_score": min(score, 100),
             "classification": (
-                "confirmed_mining_activity_on_authorized_evidence" if matched and devices and stratum
+                "confirmed_mining_activity_on_authorized_evidence" if matched and devices and stratum_correlated
                 else "strong_authorized_mining_evidence" if matched and devices
                 else "candidate_requires_independent_confirmation" if score
                 else "insufficient_evidence"
