@@ -111,3 +111,28 @@ Official references:
 
 Before downloading a 15-year time series, establish the seven-county polygon-to-tile intersection from the actual boundary geometries, then request only the necessary tile/month granules through API-V2. This avoids downloading unrelated global tiles and reduces storage and processing cost.
 
+## Seven target county centroids and provisional tile check
+
+OpenAdminData's Tehran province API returns these county centroid coordinates (WGS84) for the seven target counties:
+
+| County | ID | Latitude | Longitude |
+|---|---|---:|---:|
+| Damavand | IR028002 | 35.618 | 52.169 |
+| Firuzkuh | IR028003 | 35.637 | 52.703 |
+| Qarchak | IR028004 | 35.417 | 51.572 |
+| Pakdasht | IR028007 | 35.443 | 51.777 |
+| Pardis | IR028008 | 35.670 | 51.786 |
+| Pishva | IR028009 | 35.328 | 51.752 |
+| Varamin | IR028016 | 35.140 | 51.730 |
+
+Source: https://api.openadmindata.org/api/v1/ir/province/tehran-ir028.json
+
+All seven centroids fall in the same nominal 10-degree VIIRS tile cell, provisionally h23v05. This is a centroid-based candidate check only. It does not replace intersection of full county polygons with the exact sinusoidal tile footprint; county edges and source geometry must still be checked before declaring one tile sufficient.
+
+geoBoundaries current ADM2 metadata was also rechecked:
+- 432 Iranian ADM2 units; boundary source OSM/Wambacher.
+- Boundary reference year 2017; source data update 2023-01-19; API build date 2026-11-02.
+- Full GeoJSON: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRN/ADM2/geoBoundaries-IRN-ADM2.geojson
+
+Do not confuse the API build date with the boundary source-data date. The seven centroids are useful for a preliminary tile selection, but not a claim that county boundaries are current or legally authoritative.
+
