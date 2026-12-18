@@ -151,3 +151,38 @@ The D-Central schema inspection closes an ambiguity: 493 ASIC operating points e
 - The public infrastructure summary reports 2,312 observations, 12 hostnames, 34 address rows and 816 change events, last observed `2026-12-18T05:05:25.219Z`. The 12 hostnames are public pool/API infrastructure. The API labels miner attribution `not_established`.
 - Local-detection summary remains `awaiting_authorized_telemetry`: 0 registered sources, 0 active authorized sources, 0 retained flow records, 0 miner candidates and 0 verified local miners.
 - This verifies a recent successful collector cycle, but not the live Railway cron configuration or indefinite hourly continuity. GitHub Actions CI remains push/PR-only and separate from the collector.
+
+
+## New Iran-specific electrical evidence — 2026-12-18
+
+### Sharif / Aalto IEEE Access study (2024)
+
+- Paper: Mehran Hajiaghapour-Moghimi et al., “Investigating the Cryptocurrency Mining Loads’ High Penetration Impact on Electric Power Grid,” IEEE Access 12, 153643–153663 (2024), DOI: https://doi.org/10.1109/ACCESS.2024.3482098
+- Open publisher-version repository copy: https://acris.aalto.fi/ws/portalfiles/portal/164417051/Investigating_the_Cryptocurrency_Mining_Loads_High_Penetration_Impact_on_Electric_Power_Grid.pdf
+- The study includes a one-week power-quality measurement of one Bitmain Antminer S9j, with a 24-hour active/reactive-power and power-factor plot and a current-harmonic spectrum. It reports roughly constant day/night load, average power factor about 0.99, and current distortion above the referenced limit (up to 1.11 times the limit); the third harmonic is highlighted.
+- The study also analyzes one year of hourly loading and ambient-temperature data from 40 residential distribution substations in Tehran Electricity Distribution Company, with substation capacities from 50 to 1,600 kVA. These are Tehran utility planning inputs, not public per-substation raw series and not Varamin/Pishva/Qarchak/Pakdasht/Damavand/Firuzkuh/Pardis measurements.
+- The paper estimates Iran BTC mining power demand at about 2.1 GW in April 2024 and cites approximately 2.8% of national electricity consumption. The authors explicitly rely on Iran's estimated 4% BTC hashrate share, assumed CMD efficiency, and unofficial statistics. Treat this as a national model estimate, not a measured local miner count or county attribution.
+- The paper's measured S9j plots and harmonic chart are useful as an empirical literature reference for feature hypotheses, but no raw waveform/CSV dataset or downloadable supplementary measurement file was identified in the repository copy. Digitizing figure images, if later done, must be labelled `figure_digitized_approximation`, not raw measured samples.
+- License on repository copy: CC BY-NC-ND. Cite and link; do not redistribute or adapt the paper's figures/data into a public derivative without checking the license terms.
+- Classification: `iran_empirical_single_device_power_quality_paper_no_raw_series` and `tehran_40_substation_aggregate_hourly_method_reference_no_public_raw_data`.
+
+### Texas mining-facility thesis (2023)
+
+- Sama Abdulsattar A. Almubarak, “Electric Power Quality Analysis in Bitcoin Mining Facilities in Texas,” Texas A&M University, thesis dated 2023-07-10; repository record lists a 55.43 MB primary PDF: https://oaktrust.library.tamu.edu/items/a14c1145-5dd2-4c59-86bc-34f23baad3fb
+- Abstract describes measured voltage/current/power/current-harmonic data from grid-connected and standalone (flared-gas) facilities and an identical laboratory mining machine.
+- The repository record currently exposes the thesis PDF as the primary file; no separate machine-readable raw dataset was confirmed in this check. Full thesis file was not downloaded.
+- Classification: `multi_facility_empirical_power_quality_thesis_raw_data_availability_unconfirmed`. Potentially useful for methodology and independent control distributions, not Iranian location evidence.
+
+### Cross-study implications for CDRC
+
+- The S9j study supports testing a *combination* of persistent near-constant real-power demand, reactive-power/power-factor behavior, and harmonic features (especially low-order odd harmonics). None is unique to miners: switch-mode power supplies, UPS systems, server farms, LED drivers, and other nonlinear loads can overlap.
+- Do not create a single-harmonic “miner detector.” A candidate needs multiple independent features, time persistence, local baseline residuals, and matched non-mining controls. Device-level signatures cannot be transferred directly to feeder-level measurements without accounting for aggregation, transformer topology, phase mix, and cooling loads.
+- The Tehran 40-substation study gives a stronger source-lineage lead for potential regional aggregate-load research, but does not provide the raw feeder/substation time series required for local detection.
+
+## Latest API recheck — 2026-12-18 06:xx UTC
+
+- Public summary still reports latest collector run ID `87` (started 05:04:44.990Z, finished 05:05:27.886Z; 11 successful sources, 0 failed). No newer run was visible at this recheck.
+- The API summary's `generatedAt` timestamp is 05:52:58.644Z, but it is not a new collection run; do not treat summary regeneration as fresh source collection.
+- Local detection remains `awaiting_authorized_telemetry`: registered 0, active authorized 0, retained flows 0, candidates 0, verified local miners 0.
+- Pool and global observations remain context only. The public hardware-listing source has 12 lead observations and 4 service-signal upserts with `localScoring=excluded` and `minerAttribution=not_established`.
+- No production settings changed and no private scanning or external outreach performed.
