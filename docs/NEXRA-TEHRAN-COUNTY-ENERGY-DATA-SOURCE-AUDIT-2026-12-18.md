@@ -54,3 +54,9 @@ Temporal freshness: FAIL for current detection.
 Extraction integrity: FAIL pending page-image audit.
 Mining specificity: NONE.
 No site, device, operator, or person is inferred from this dataset.
+
+
+## 8. Original-page visual audit (completed)
+The original PDF page image was inspected (PDF page index 18; printed page 18). The table's right-to-left column order is visually clear, so the extraction issue is not merely an OCR column-order swap. The Pakdasht row visibly reports a total of 39,136 MWh while its displayed sector entries include 59,647 (household), 11,646 (public), 52,498 (agriculture), 117,402 (industrial), 25,577 (street lighting), and 3,366 (other); these sector entries alone exceed the displayed total. The printed table therefore contains an internal arithmetic inconsistency or a source-layout/data error.
+
+Decision strengthened: the electricity consumption table is rejected for numerical baseline use until reconciled against an independent original dataset or a corrected edition. Do not repair the total by summing categories or silently substitute a computed value. The subscriber table is a separate table and still requires its own independent validation.
