@@ -1,0 +1,219 @@
+{
+  "schema_version": "1.0",
+  "project": "NEXRA Mining Radar",
+  "collected_at_utc": "2026-12-18",
+  "source": "Mempool.space public REST API",
+  "endpoints": [
+    "https://mempool.space/api/v1/mining/pools/1m",
+    "https://mempool.space/api/v1/mining/pool/foundryusa/blocks",
+    "https://mempool.space/api/v1/mining/pool/antpool/blocks",
+    "https://mempool.space/api/v1/mining/pool/f2pool/blocks",
+    "https://mempool.space/api/address/{public_pool_coinbase_address}/txs/chain"
+  ],
+  "one_month_block_counts": {
+    "total_known_pool_blocks": 4233,
+    "pools": [
+      {
+        "pool": "Foundry USA",
+        "slug": "foundryusa",
+        "blocks": 1009,
+        "rank": 1
+      },
+      {
+        "pool": "AntPool",
+        "slug": "antpool",
+        "blocks": 928,
+        "rank": 2
+      },
+      {
+        "pool": "F2Pool",
+        "slug": "f2pool",
+        "blocks": 662,
+        "rank": 3
+      },
+      {
+        "pool": "ViaBTC",
+        "slug": "viabtc",
+        "blocks": 371,
+        "rank": 4
+      },
+      {
+        "pool": "SpiderPool",
+        "slug": "spiderpool",
+        "blocks": 355,
+        "rank": 5
+      },
+      {
+        "pool": "MARA Pool",
+        "slug": "marapool",
+        "blocks": 239,
+        "rank": 6
+      },
+      {
+        "pool": "Luxor",
+        "slug": "luxor",
+        "blocks": 231,
+        "rank": 7
+      },
+      {
+        "pool": "SECPOOL",
+        "slug": "secpool",
+        "blocks": 164,
+        "rank": 8
+      },
+      {
+        "pool": "OCEAN",
+        "slug": "ocean",
+        "blocks": 144,
+        "rank": 9
+      },
+      {
+        "pool": "Braiins Pool",
+        "slug": "braiinspool",
+        "blocks": 54,
+        "rank": 10
+      },
+      {
+        "pool": "Unknown",
+        "slug": "unknown",
+        "blocks": 22,
+        "rank": 11
+      },
+      {
+        "pool": "TrustPool",
+        "slug": "trustpool",
+        "blocks": 18,
+        "rank": 12
+      },
+      {
+        "pool": "CloverPool",
+        "slug": "cloverpool",
+        "blocks": 14,
+        "rank": 13
+      },
+      {
+        "pool": "Poolin",
+        "slug": "poolin",
+        "blocks": 12,
+        "rank": 14
+      },
+      {
+        "pool": "WhitePool",
+        "slug": "whitepool",
+        "blocks": 3,
+        "rank": 15
+      },
+      {
+        "pool": "Solo CK",
+        "slug": "solock",
+        "blocks": 2,
+        "rank": 16
+      },
+      {
+        "pool": "Public Pool",
+        "slug": "publicpool",
+        "blocks": 2,
+        "rank": 17
+      },
+      {
+        "pool": "Braiins Solo",
+        "slug": "braiinssolo",
+        "blocks": 2,
+        "rank": 18
+      },
+      {
+        "pool": "2Miners",
+        "slug": "2miners",
+        "blocks": 1,
+        "rank": 19
+      }
+    ]
+  },
+  "recent_100_block_samples": {
+    "Foundry USA": {
+      "height_range": [
+        980304,
+        980689
+      ],
+      "span_hours": 70.72,
+      "mean_interblock_minutes": 42.9,
+      "median_interblock_minutes": 29,
+      "unique_coinbase_addresses": 1,
+      "observed_coinbase_address": "bc1qtm7ye0wm085hhv88japwkalmwkt3amec5z9c7a3unv05tfg6y2pstr3xfz"
+    },
+    "AntPool": {
+      "height_range": [
+        980178,
+        980691
+      ],
+      "span_hours": 92.72,
+      "mean_interblock_minutes": 56.2,
+      "median_interblock_minutes": 38.5,
+      "unique_coinbase_addresses": 2,
+      "observed_coinbase_addresses": [
+        "37jKPSmbEGwgfacCr2nayn1wTaqMAbA94Z",
+        "39C7fxSzEACPjM78Z7xdPxhf7mKxJwvfMJ"
+      ]
+    },
+    "F2Pool": {
+      "height_range": [
+        979973,
+        980687
+      ],
+      "span_hours": 124.04,
+      "mean_interblock_minutes": 75.2,
+      "median_interblock_minutes": 44,
+      "unique_coinbase_addresses": 2,
+      "observed_coinbase_addresses": [
+        "1K6KoYC69NnafWJ7YgtrpwJxBLiijWqwa6",
+        "1AfCc4F9c4VTYSE31PUe2kUEKs6ZxiDjxm"
+      ]
+    }
+  },
+  "address_history_observations": {
+    "sample_window": "25 most recent confirmed transactions returned per queried address",
+    "Foundry USA": {
+      "address_role": "publicly attributed pool coinbase reward address",
+      "tx_history_records": 25,
+      "observed_outgoing_transactions": 1,
+      "output_count_in_observed_spend": 139,
+      "total_output_btc_in_observed_spend": 117.09870126,
+      "observed_spend_utc": "2026-12-18T09:06:36Z",
+      "interpretation": "candidate batch/distribution transaction only; recipients not identified"
+    },
+    "AntPool": {
+      "queried_coinbase_addresses": 2,
+      "tx_history_records_per_address": 25,
+      "outgoing_spends_on_primary_address": 0,
+      "outgoing_spends_on_secondary_address": 2,
+      "secondary_address_spend_output_counts": [
+        2,
+        2
+      ],
+      "secondary_address_spend_total_output_btc": 84.52537081,
+      "newest_secondary_spend_utc": "2026-12-18T08:11:56Z",
+      "interpretation": "observed outputs not classified as miner payouts or exchange transfers"
+    },
+    "F2Pool": {
+      "queried_coinbase_addresses": 2,
+      "tx_history_records_per_address": 25,
+      "outgoing_spends_on_primary_address": 0,
+      "outgoing_spends_on_secondary_address": 2,
+      "secondary_address_spend_output_counts": [
+        2,
+        2
+      ],
+      "secondary_address_spend_total_output_btc": 137.34077525,
+      "newest_secondary_spend_utc": "2026-12-18T03:06:01Z",
+      "interpretation": "observed outputs not classified as miner payouts or exchange transfers"
+    }
+  },
+  "limitations": [
+    "Pool block timestamps measure blocks attributed to pools, not miner payout schedules.",
+    "Coinbase reward addresses are pool-level addresses, not individual miner payout addresses.",
+    "A multi-output transaction is not sufficient to classify recipients as miners or exchanges.",
+    "No public source inspected in this snapshot provided a verified address list for Iranian exchanges.",
+    "No miner source IP, MAC, VPN usage, physical location, worker account or customer identity was accessed.",
+    "Mempool pool-hashrate series returned a latest weekly timestamp of 2026-09-14 in this fetch and is treated as stale, not current."
+  ]
+}
