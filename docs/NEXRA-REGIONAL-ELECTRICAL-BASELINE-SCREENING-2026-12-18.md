@@ -312,3 +312,76 @@ Do not use a fixed THD cutoff or a single harmonic as a miner classifier. Compar
 ### Immediate research decision
 
 The SSRN paper is the strongest Iran-specific lead discovered so far, but its geography and raw-data access remain unresolved. The Texas A&M thesis is a strong external positive-reference document, not a local dataset. Neither changes local detection status. Next useful work is full-text inspection through an authorized public download route and source metadata review; no author contact, utility contact, account login or private data access is planned.
+
+
+## Manufacturer-derived ASIC hardware and network fingerprint research — 2026-12-18
+
+### Strategic priority
+
+Promote manufacturer-derived hardware fingerprints and public-internet metadata research to a primary NEXRA research track. The purpose is to improve recognition of mining-device families and mining-compatible network behavior, while keeping physical-location attribution separate. Public product specifications, firmware/API documentation, repair manuals and component catalogs are reference data; they are not evidence that a device is deployed in a target county.
+
+### BITMAIN / ANTMINER — official product and management-interface evidence
+
+- Official ANTMINER specifications index: https://support.bitmain.com/hc/en-us/sections/360002496253-ANTMINER-Specifications
+- Official S21 XP specification: https://support.bitmain.com/hc/en-us/articles/35383015643673-S21-XP-Specifications
+- Official product manual: https://file12.bitmain.com/shop-product-s3/firmware/68414f17-e491-4879-a0df-6619a994dbeb/2024/07/29/16/S21%20XP%20Product%20Manual%20V1.0.8.pdf
+- Official API / management documentation: https://docs.bitmain.com/en/antminer/CONTENTS.html
+- S21 XP official typical values: 270 TH/s SHA-256; 3,645 W at 25°C; 13.5 J/TH; 220–277 V AC; single-phase input, maximum 20 A; RJ45 Ethernet 10/100M; 76 dBA at maximum fan condition. Manufacturer tolerance notes: hashrate ±3%, wall power and efficiency ±5%.
+- Official API documentation exposes a rich telemetry schema, including model/type and subtype, firmware build, pool connection/status and share counters, average/short-window hashrate, chain count and per-chain frequency, fan count and RPM values, power in watts, joules per terahash, ambient temperature, and system/network metadata.
+- Example documented model-identification fields include \x60miner_type\x60, \x60subtype\x60, and \x60fw_version\x60; example operating telemetry includes \x60rate_5s\x60, \x60rate_30m\x60, \x60rate_avg\x60, \x60chain_num\x60, \x60fan_num\x60, \x60fan\x60, \x60watt\x60, \x60jt\x60, and \x60ambient_temp\x60.
+- This is a strong *owner-authorized telemetry schema* for NEXRA integrations. It is not a public discovery endpoint: the documentation's examples use authenticated device management and private-network addresses. Do not query or attempt to log into third-party miners. Do not publish or reuse example default credentials.
+- Official manuals index also lists PSU families (including APW8/APW9) and repair materials such as control-board setup and hashboard test-jig manuals. This supports a structured component taxonomy: PSU, control board, hashboards, ASIC chains, fans/cooling, Ethernet interface and enclosure.
+
+### MICROBT / WHATSMINER — official M60-series manual and product listing
+
+- Official M60-series manual PDF: https://aws-microbt-com-bucket.s3.us-west-2.amazonaws.com/1698149442136M60S%20Series%20manual.pdf
+- Official WhatsMiner M60S product page: https://shop.whatsminer.com/products/details/66
+- The official M60S manual describes an air-cooled M60S range of 170–186 TH/s ±5%, 18.5 J/TH ±5%, wall power 3,145–3,441 W ±10%, Ethernet connectivity, 350 CFM airflow, and PSU models P221B/P222B at AC220–240V. The listed component classes are PSU, fan, control board, hashboard and case.
+- The same official manual describes immersion models in the M60 series. M66S is listed at 270–298 TH/s ±10%, 18.5 J/T ±5%, AC380–480V PSU, Ethernet, liquid inlet temperature range and liquid flow of at least 24 L/min under the stated conditions. This provides a distinct cooling/power-infrastructure family for feature engineering.
+- The official product listing gives M60S wall power as 3,478 W and confirms Ethernet, IEC C19 power cable and P221B/P222B PSU. Treat product-page variant figures and manual ranges as separate source records; do not silently force them into one exact value.
+- Public repair-part listings associate KF1978E/KF1980E family chips with some M60-series hashboards, but these are third-party parts listings rather than manufacturer-confirmed silicon documentation. Keep them as low-confidence component leads only; do not treat them as verified model-to-chip mappings until corroborated by an official manual, board BOM or multiple reliable repair references.
+
+### Network-facing fingerprint: what can and cannot be inferred
+
+- A miner's Ethernet interface is ordinary 10/100 Ethernet; the physical interface alone is not unique to mining. The device's management API can expose highly discriminating model/firmware/telemetry fields when the owner authorizes access.
+- On the public internet, NEXRA can passively catalogue already-published manufacturer firmware documentation, public product metadata, public DNS/certificate/service metadata from legitimate public datasets, and published pool infrastructure. Such records can identify infrastructure or software families, not prove a miner is physically located at an IP address.
+- Do not perform internet-wide port scans, credential attempts, endpoint probing, login attempts, or requests to management paths on third-party devices. Do not enumerate exposed control panels or collect device serial numbers, usernames, pool account identifiers or other personal/operational identifiers.
+- A public Stratum endpoint, pool hostname, pool API, ASN, geolocation result, or encrypted-flow resemblance is not a physical miner-location signal. VPN/proxy exits and pool-side infrastructure can be geographically unrelated to the miner.
+- A defensible future network signal requires coarse, owner-consented flow metadata from a participating network/device owner, with time alignment and privacy-preserving aggregation. At most it can support an authorized network candidate until an independent local domain corroborates it.
+
+### NEXRA manufacturer fingerprint schema proposal
+
+Use one versioned record per manufacturer/model/variant, with explicit provenance:
+
+- manufacturer, product_family, model, variant, algorithm
+- typical_hashrate, hashrate_unit, hashrate_tolerance
+- wall_power_w, power_tolerance, efficiency_j_per_th
+- input_voltage_min_v, input_voltage_max_v, input_phase, input_frequency_hz
+- network_interface, ethernet_speed
+- cooling_type, fan_count, airflow_cfm, or liquid_flow_lpm and coolant/inlet constraints
+- psu_model, control_board_family, hashboard_count, asic_chip_family (nullable unless verified)
+- management_telemetry_fields (field names only; never credentials or live customer values)
+- source_url, source_type, source_date, confidence, verification_status, notes
+
+Confidence policy:
+- A: manufacturer specification/manual/API documentation.
+- B: manufacturer shop listing or manufacturer-hosted attachment with incomplete detail.
+- C: multiple independent specialist repair references, clearly marked third-party.
+- D: single reseller/forum claim; lead only, excluded from model training until corroborated.
+
+### Immediate engineering consequences
+
+1. Build the manufacturer catalog before changing CDRC classification logic.
+2. Keep ASIC chip part numbers nullable unless verified from manufacturer BOM/manual or corroborated repair documentation. Chip-level part identifiers are not observable through ordinary internet traffic.
+3. Separate hardware_reference from measured_positive_signature; product specs are not electrical waveform measurements.
+4. Add a model-specific expected operating envelope (power/hashrate/efficiency tolerance) but never use it as a standalone feeder classifier.
+5. For owner-consented integrations, collect coarse telemetry summaries (model family, power band, hashrate band, temperature band, fan RPM band, uptime/persistence) with identifiers removed before analysis.
+6. Keep public-internet observations in public_infrastructure_context; do not promote them to local miner candidates or local score.
+7. Test against measured negative controls (servers, UPS, SMPS, fans, HVAC, industrial drives) and account for measurement boundary, transformer topology, phase aggregation and cooling loads.
+
+### Current disposition
+
+- Manufacturer documentation now provides a concrete, high-value telemetry schema and component taxonomy, especially for BITMAIN ANTMINER.
+- MICROBT official M60 documentation adds air-cooled versus immersion-cooled electrical/thermal distinctions.
+- No live public device has been contacted or scanned. No owner credentials or private telemetry have been collected.
+- This research does not establish a miner at any NEXRA target location and does not change local detection state. The local-detection gate remains dependent on independent, owner-authorized, time-aligned local evidence.
