@@ -136,3 +136,24 @@ geoBoundaries current ADM2 metadata was also rechecked:
 
 Do not confuse the API build date with the boundary source-data date. The seven centroids are useful for a preliminary tile selection, but not a claim that county boundaries are current or legally authoritative.
 
+## Polygon-to-tile preflight tool added
+
+Added:
+- `scripts/viirs/nexra_blackmarble_tile_preflight.py`
+
+The tool obtains the public geoBoundaries IRN ADM2 metadata/GeoJSON, matches the seven named county polygons, projects them into the MODIS/VIIRS sinusoidal grid, and reports the exact tile polygons intersecting each county. It writes a JSON manifest and exits nonzero if any county cannot be uniquely matched or has invalid geometry. It requires geopandas, shapely, and pyproj; it does not download any VNP46A3 science granules.
+
+Commit:
+- `d426a7a4b955e9e8e63396548821df808c25f574`
+
+GitHub read-back verification:
+- Blob SHA: `eaa5ed8bb27245488c6bd7541903e51496a4eee4`
+- File exists at the expected branch path.
+
+Run from repository root:
+```bash
+python scripts/viirs/nexra_blackmarble_tile_preflight.py --out data/blackmarble/tile_intersection_preflight.json
+```
+
+Execution status: source creation and GitHub read-back are verified; the script has not yet been executed against the live GeoJSON in a Python GIS runtime. Therefore h23v05 remains a provisional tile candidate until the geometry preflight produces its manifest.
+
