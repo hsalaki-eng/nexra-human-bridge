@@ -105,6 +105,47 @@
           "source": "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial"
         }
       ]
+    },
+    {
+      "pool": "EMCD",
+      "coin": "BTC",
+      "endpoints": [
+        {
+          "host": "gate.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "Russia",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        },
+        {
+          "host": "eu.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "Europe",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        },
+        {
+          "host": "kz.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "Kazakhstan",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        },
+        {
+          "host": "cn.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "China",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        },
+        {
+          "host": "us.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "America",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        }
+      ]
     }
   ],
   "excluded": [
@@ -249,12 +290,170 @@
           "ttl": 300
         }
       ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "gate.emcd.network",
+      "cname": [
+        "gate.emcd.io."
+      ],
+      "A": [
+        {
+          "ip": "79.141.78.18",
+          "ttl": 120
+        },
+        {
+          "ip": "185.161.64.44",
+          "ttl": 120
+        },
+        {
+          "ip": "91.210.170.31",
+          "ttl": 120
+        },
+        {
+          "ip": "185.161.64.42",
+          "ttl": 120
+        },
+        {
+          "ip": "79.141.78.19",
+          "ttl": 120
+        },
+        {
+          "ip": "161.104.58.162",
+          "ttl": 120
+        },
+        {
+          "ip": "130.193.56.79",
+          "ttl": 120
+        },
+        {
+          "ip": "147.45.185.147",
+          "ttl": 120
+        },
+        {
+          "ip": "2.59.81.70",
+          "ttl": 120
+        },
+        {
+          "ip": "81.17.154.237",
+          "ttl": 120
+        },
+        {
+          "ip": "92.255.77.246",
+          "ttl": 120
+        },
+        {
+          "ip": "46.229.213.33",
+          "ttl": 120
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "eu.emcd.network",
+      "cname": [
+        "eu.emcd.io.",
+        "96056273e4294cc285680f6dbfc06ac1.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.193.243",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "kz.emcd.network",
+      "cname": [
+        "kz.emcd.io.",
+        "gate.emcd.io."
+      ],
+      "A": [
+        {
+          "ip": "46.229.213.33",
+          "ttl": 120
+        },
+        {
+          "ip": "92.255.77.246",
+          "ttl": 120
+        },
+        {
+          "ip": "161.104.58.162",
+          "ttl": 120
+        },
+        {
+          "ip": "147.45.185.147",
+          "ttl": 120
+        },
+        {
+          "ip": "2.59.81.70",
+          "ttl": 120
+        },
+        {
+          "ip": "185.161.64.44",
+          "ttl": 120
+        },
+        {
+          "ip": "79.141.78.18",
+          "ttl": 120
+        },
+        {
+          "ip": "130.193.56.79",
+          "ttl": 120
+        },
+        {
+          "ip": "79.141.78.19",
+          "ttl": 120
+        },
+        {
+          "ip": "91.210.170.31",
+          "ttl": 120
+        },
+        {
+          "ip": "81.17.154.237",
+          "ttl": 120
+        },
+        {
+          "ip": "185.161.64.42",
+          "ttl": 120
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "cn.emcd.network",
+      "cname": [
+        "cn.emcd.io.",
+        "5244406701584bfeba10aeb75c381a94.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.181.26",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "us.emcd.network",
+      "cname": [
+        "us.emcd.io.",
+        "63ba582eb8d1426687fddca143baff6c.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.170.54",
+          "ttl": 300
+        }
+      ]
     }
   ],
   "interpretation": [
     "These DNS A records are observed answers on 2026-12-18 and are time-sensitive.",
     "Several pool hostnames resolve through Cloudflare or AWS Global Accelerator; returned IPs may be shared edge or load-balancer addresses, not pool-owned mining servers.",
     "The Europe-labelled ViaBTC hostname resolved to three A records in this observation; DNS alone does not establish physical server locations.",
-    "No miner source IPs or client connections were observed."
+    "No miner source IPs or client connections were observed.",
+    "EMCD gate/kz endpoints returned a multi-address A-record set with 120-second TTL; the regional names share overlapping DNS answers. These are endpoint destinations, not miner IPs, and must not be used as evidence of mining device location."
   ]
 }
