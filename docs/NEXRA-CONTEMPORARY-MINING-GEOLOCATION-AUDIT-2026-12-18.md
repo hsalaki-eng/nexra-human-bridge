@@ -54,3 +54,25 @@ Source: https://huggingface.co/datasets/dataforge-labs/bitcoin-mining-pool-templ
 ## Latest status
 Country-level Iran estimate: ~3 EH/s in the Q4 2026 heatmap (not a local discovery).
 Target districts: no verified device, worker, or source-IP evidence found in public datasets reviewed.
+
+
+## Additional primary-source verification (2026-12-18)
+### Cambridge public-data ceiling
+The live Cambridge methodology page confirms that its published mining-map sample currently consists of three pools and captures roughly 32–38% of global Bitcoin hashrate historically. The published geographic regional breakdowns are for China and the United States; Iran/province-level regional coverage is not listed. The public visualization itself is frozen at January 2022, despite its CSV download capability. Therefore, downloading the public CSV can provide historical country/region context but cannot produce a current Varamin lead.
+Sources:
+- https://ccaf.io/cbnsi/cbeci/mining_map/methodology
+- https://ccaf.io/cbeci/mining_map
+
+### Exact authorized data interfaces
+- Cambridge's geolocation contribution API accepts country and optional province-level average hashrate, but requires a pseudonymous contributor token issued after contacting CCAF. This is an ingestion route for participating pools, not an open endpoint for querying raw source IPs or arbitrary city-level miners.
+  Source: https://ccaf.io/cbeci/api/docs/contribute/
+- Braiins Pool exposes worker status, last accepted share, 5m/60m/24h hashrate and share counts through its Workers API, but the access token is created from an account access profile and must be sent in the Pool-Auth-Token header. It is not a public worker directory.
+  Source: https://academy.braiins.com/braiins-pool/monitoring
+- WhatsMiner's official API listens on TCP 4433; get.* commands are read-only and enabled by default, while set.* commands require separately enabled write access and token generation. This provides a concrete read-only telemetry path only for owner-authorized devices on a permitted network.
+  Source: https://apidoc.whatsminer.com/
+
+### Consequence for the current search
+Public Cambridge data, public pool APIs, and pool-server DNS do not expose the three fields needed to identify a specific live miner in the target area: (a) a current worker/device identifier, (b) source-origin evidence, and (c) a defensible geographic location. The most direct technical route remains authorized pool-account worker telemetry correlated with authorized ASIC read-only telemetry or owner-network flow records. No third-party interface probing or account access is justified.
+
+## Status after this verification
+No new local miner has been identified. Cambridge's downloadable public data is historical and geographically too coarse for Varamin; authenticated pool worker APIs and local ASIC APIs are technically viable only within accounts/devices the operator is authorized to access.
