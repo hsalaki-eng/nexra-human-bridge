@@ -56,3 +56,31 @@ VIIRS Nightfire is a separate product for thermal/combustion-source detection us
 - One 2026 h23v05 granule listing: verified.
 - Downloader/inventory script: committed and read back.
 - Actual download, HDF inspection, county extraction, and mining-specific corroboration: pending.
+
+
+## Collection 2 processing rules confirmed from NASA User Guide
+
+Official guide:
+https://landweb.modaps.eosdis.nasa.gov/data/userguide/BlackMarbleUserGuide_Collection2.0_20241203.pdf
+
+For VNP46A3, the relevant monthly SDS families include:
+- `NearNadir_Composite_Snow_Free` and corresponding `_Num`, `_Quality`, `_Std`;
+- `OffNadir_Composite_Snow_Free` and corresponding ancillary layers;
+- equivalent snow-covered and all-angle families.
+
+The `NearNadir_Composite_Snow_Free_Quality` values are:
+- 0 = good quality;
+- 1 = poor quality;
+- 2 = gap-filled;
+- 255 = fill value.
+
+The corresponding `_Num` layer reports the number of observations; `_Std` reports standard deviation. These are required quality/coverage context, not optional decoration. A defensible primary monthly statistic should prioritize quality 0 pixels and report quality 1/2 coverage separately rather than silently mixing gap-filled values into a current-activity estimate.
+
+NASA notes that the monthly composite can include temporal gap filling and, for remaining outliers, monthly climatology; the quality flag and latest high-quality observation metadata are necessary to judge recency. The guide also documents 15 arc-second geographic grid cells and approximately 10° x 10° non-overlapping land tiles.
+
+Source citations for implementation:
+- Guide overview and monthly-composite behavior: sections 2.3 and 3.3.
+- SDS names and quality definitions: section 5.3 and Appendix C.
+- Dataset attributes identify `NearNadir_Composite_Snow_Free` in nW/(cm² sr), `_Num`, `_Quality`, and `_Std`.
+
+This reinforces the limitation: Black Marble is a night-light time series, not a direct miner detector. Any anomaly must be interpreted with industrial/urban lighting, seasonal conditions, fires, gas flares, outages, and data-quality artifacts considered.
