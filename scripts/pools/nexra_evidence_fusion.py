@@ -80,20 +80,22 @@ def fuse(events):
                 evidence.append("long-lived flow observed (weak signal only)")
                 break
 
-        # Stratum confirmation is only accepted when explicitly confirmed
-        # on an authorized sensor.
-        stratum = [e for e in rows if e["type"] == "stratum"
-                   and truthy(e.get("authorized")) and truthy(e.get("confirmed"))]
-        stratum_correlated = bool(stratum) and (not devices or any(abs(s["_dt"] - d["_dt"]) <= WINDOW for s in stratum for d in devices))
-        if stratum_correlated:
-            score += 25
-            evidence.append("Stratum protocol confirmed on an authorized sensor within 1 hour of device telemetry")
-
         # Device telemetry: owner-authorized and reports active hashrate
         # plus a configured pool endpoint.
         devices = [e for e in rows if e["type"] == "device"
                    and truthy(e.get("authorized")) and truthy(e.get("active"))
                    and positive(e.get("hashrate_ths")) > 0 and host(e.get("pool_host"))]
+
+        # Stratum confirmation is only accepted when explicitly confirmed
+        # on an authorized sensor and correlated with device telemetry.
+        stratum = [e for e in rows if e["type"] == "stratum"
+                   and truthy(e.get("authorized")) and truthy(e.get("confirmed"))]
+        stratum_correlated = bool(stratum) and bool(devices) and any(
+            abs(s["_dt"] - d["_dt"]) <= WINDOW for s in stratum for d in devices
+        )
+        if stratum_correlated:
+            score += 25
+            evidence.append("Stratum protocol confirmed on an authorized sensor within 1 hour of device telemetry")
         if devices:
             score += 35
             evidence.append("owner-authorized ASIC telemetry reports active hashrate and pool")
