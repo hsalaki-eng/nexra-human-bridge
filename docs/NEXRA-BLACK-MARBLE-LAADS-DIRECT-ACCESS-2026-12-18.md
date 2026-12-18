@@ -84,3 +84,30 @@ Source citations for implementation:
 - Dataset attributes identify `NearNadir_Composite_Snow_Free` in nW/(cm² sr), `_Num`, `_Quality`, and `_Std`.
 
 This reinforces the limitation: Black Marble is a night-light time series, not a direct miner detector. Any anomaly must be interpreted with industrial/urban lighting, seasonal conditions, fires, gas flares, outages, and data-quality artifacts considered.
+
+## Archive verification update (2026-12-18)
+
+Direct LAADS archive pages were independently opened for:
+- 2025-01 monthly directory: `/archive/allData/5200/VNP46A3/2025/001/`
+- 2026-01 monthly directory: `/archive/allData/5200/VNP46A3/2026/001/`
+
+Both listings contain an `h23v05` granule:
+- 2025: `VNP46A3.A2025001.h23v05.002.2026064125012.h5` (89.51 MB).
+- 2026: `VNP46A3.A2026001.h23v05.002.2026041165516.h5` (91.91 MB).
+
+This upgrades the archive evidence from one monthly example to two annual examples, but it is still only a granule-availability check—not a tile-footprint intersection or evidence of any miner.
+
+### API compatibility correction
+
+NASA's current LAADS documentation states that LAADS Web Service Classic was retired on 2026-08-31 and replaced by API-V2. New automation should use API-V2 rather than the retired Classic API. The archive's human-readable directory index remains useful for manual verification. Scripted downloads require an Earthdata/LAADS download token; no token has been accessed or embedded in this repository.
+
+Official references:
+- LAADS API-V2 quick start: https://ladsweb.modaps.eosdis.nasa.gov/tools-and-services/api-v2/quick-start-guide/
+- LAADS API migration notice: https://ladsweb.modaps.eosdis.nasa.gov/learn/using-laads-apis/
+- Verified 2025 monthly index: https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200/VNP46A3/2025/001/
+- Verified 2026 monthly index: https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200/VNP46A3/2026/001/
+
+### Next technical gate
+
+Before downloading a 15-year time series, establish the seven-county polygon-to-tile intersection from the actual boundary geometries, then request only the necessary tile/month granules through API-V2. This avoids downloading unrelated global tiles and reduces storage and processing cost.
+
