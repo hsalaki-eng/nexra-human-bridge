@@ -177,3 +177,24 @@ The inventory script was migrated from manually enumerating retired-style year/d
 
 Important: API-V2 migration is code-level only. The updated script has not yet been executed against NASA's live endpoint, so listing success and response-link parsing remain to be tested. No granule download is claimed.
 
+
+## Independent EOG monthly-VNL fallback review (2026-12-18)
+
+The Earth Observation Group's official VNL product page documents a separate monthly cloud-free DNB composite route:
+- Monthly directory links exposed by the official page: https://eogdata.mines.edu/nighttime_light/monthly/v10/ and https://eogdata.mines.edu/nighttime_light/monthly_notile/
+- Monthly VNL data are GeoTIFF (internally DEFLATE-compressed) or gzipped GeoTIFF, with avg_rade9h, cf_cvg, and cvg layers; geographic CRS EPSG:4326 and 15 arc-second resolution.
+- EOG explicitly warns that a zero radiance value must not be interpreted as no light when cloud-free observation coverage is inadequate. The cf_cvg layer must therefore be retained in every monthly statistic.
+- VCM and VCMSL are separate processing configurations; VCMSL includes stray-light-corrected observations but can have reduced quality. Do not silently merge the two series.
+- EOG says many VNL datasets are available under CC BY 4.0; check the applicable product/readme terms for the exact file before redistribution.
+
+Official source: https://eogdata.mines.edu/products/vnl/ (monthly product specifications and caveats).
+
+This is a plausible independent data route, but not yet an operational fallback: the directory links were exposed by the official page, while direct directory enumeration/download was not successfully verified in this run. The local execution environment also could not resolve external hosts, so no live HTTP request or file transfer was completed. Do not claim that EOG files have been downloaded or that their current directory listing is accessible without authentication.
+
+### Live API validation status
+
+The API-V2 OpenAPI documentation confirms the archive query parameters and examples, including product, temporal range, and [TILE]HxxVyy region filters. However, attempts in this run to open the live VNP46A3 temporal-range endpoint and the filtered archive endpoint were not accessible through the available web retrieval path; the local runtime likewise failed DNS resolution. Therefore, the API-V2 code migration remains unvalidated against a live response. The next runtime test must record HTTP status, content type, response body shape, and matched granule count before the parser is considered validated.
+
+Official references:
+- https://ladsweb.modaps.eosdis.nasa.gov/tools-and-services/api-v2/specs/content
+- https://ladsweb.modaps.eosdis.nasa.gov/tools-and-services/api-v2/quick-start-guide/
