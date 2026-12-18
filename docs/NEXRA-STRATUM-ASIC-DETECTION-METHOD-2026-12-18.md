@@ -57,3 +57,34 @@ The most useful technical discriminator found in this research is not another VP
 - Bitcoin Wiki Stratum V1: https://en.bitcoin.it/wiki/Stratum_mining_protocol
 - Rust Stratum V1 method reference: https://docs.rs/sv1_api/latest/sv1_api/methods/client_to_server/index.html
 - ViaBTC payout reconciliation explanation (account-level records required): https://www.viabtc.net/en/blog/Mining-how-to-verify-mining-pool-payout-accuracy-shares-settlement-records-and-on-chain-payments-957?category=0
+
+
+## Additional manufacturer API findings (2026-12-18)
+
+### MicroBT WhatsMiner
+Official API documentation (version 3.0.5; release notes dated 2026-06-05) describes:
+- API TCP port 4433, maximum 10 concurrent clients.
+- Read-only `get.*` commands enabled by default; write commands require separate enablement and authentication.
+- `get.device.info` returns device/network/hardware/firmware status.
+- `get.miner.status` returns real-time miner status, with hashrate in TH/s.
+- `get.miner.setting` can expose configured power and operating settings.
+- Pool configuration is represented in the API schema, including pool URL and worker fields.
+
+Source: https://apidoc.whatsminer.com/
+
+Official support Q&A confirms `get.device.info` can indicate whether the miner is working:
+https://support.whatsminer.com/en-US/article/521?title=What+command+in+API+can+I+use+to+know+if+the+miner+has+stopped+mining%3F
+
+### Canaan Avalon
+Canaan's official Avalon API documentation describes a local TCP API (default port 4028). Its `pools` response can include pool URL, active status, accepted/rejected shares, last share time, and Stratum status. The documentation also shows miner work mode and device API operations.
+Sources:
+- https://www.canaan.io/resource/api/getting-started
+- https://www.canaan.io/resource/api/avalon-mini-3
+
+### Revised technical conclusion
+Three major ASIC families now have public manufacturer-documented management interfaces with high-value operational fields:
+- Bitmain/cgminer: pool URL, device counts, accepted work, hashrate/status.
+- MicroBT/WhatsMiner: device and firmware status, hashrate, settings, pool configuration.
+- Canaan/Avalon: pool URL, Stratum active state, accepted/rejected shares, last share time, work mode.
+
+These interfaces are substantially stronger confirmation signals than passive VPN-flow duration. They are local/management APIs and must only be queried on owner-authorized equipment or networks; do not scan public IP ranges or attempt access to third-party miners. Keep credentials, worker IDs and wallet addresses redacted.
