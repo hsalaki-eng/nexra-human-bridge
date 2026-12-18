@@ -240,3 +240,58 @@ The TRM report supplies a historical link from mining-linked wallets through EMC
 These windows are hypotheses for pattern validation, not a way to identify wallets by timing alone. Account thresholds, payout mode, wallet settings, and manual withdrawals can change observed timing. The 10-day TRM consolidation window is not a pool payout schedule.
 
 Structured rules: `data/pool_telemetry/nexra_emcd_viabtc_btc_payout_rules_2026-12-18.json`.
+
+
+## 2026-12-18 follow-up: routine payout focus (not large transfers)
+
+User direction: prioritize ordinary, small, repeated miner payouts and recurring cadence; do not optimize the search around large transfers.
+
+### Current EMCD payout schedule correction
+
+A newer official EMCD notice says the standard BTC payout window is now **12:00–14:00 UTC**, replacing the older 13:00–14:00 UTC window recorded above. The same current help-center page says transaction preparation starts at 12:00 UTC and the BTC minimum payout is 0.0001 BTC. EMCD also states that the payout history report in the user's own account contains completed on-chain payout transactions and their transaction links; this is account-scoped information, not a public global recipient list.
+
+Sources:
+- https://emcd.io/articles/news-en/emcd-mining-and-coinhold-wallet-are-now-separate-products/
+- https://help.emcd.io/en/articles/16613316-free-mining-payouts-to-wallet
+- https://help.emcd.io/en/articles/16613422-mining-reports-and-data-exports
+
+### Public address-label check — important separation
+
+Two publicly indexed reward-receiving addresses were rechecked:
+
+- ViaBTC: `1PuJjnF476W3zXfVYmJfGnouzFDAXakkL4`
+- EMCDPool: `1BDbsWi3Mrcjp1wdop3PWFNCNZtu4R7Hjy`
+
+Both are **coinbase reward-output addresses** used to receive block rewards attributed to the pool. They are not verified lists of individual miner payout addresses. The ViaBTC address appears in public pool-label evidence; the EMCD address is corroborated by multiple public pool-label datasets, but its visible historical activity in the indexed address summary is concentrated in 2021–2023. Neither should be used as a proxy for a miner's wallet or geographic location.
+
+Sources:
+- https://github.com/mempool/mining-pools
+- https://mempool.space/mining/pool/emcdpool
+- https://chainquery.com/address/1BDbsWi3Mrcjp1wdop3PWFNCNZtu4R7Hjy
+- https://btcintel.io/entities/viabtc
+
+### Transaction-level sample inspected
+
+A public ViaBTC-attributed coinbase transaction was inspected:
+- Txid: `2d285bb6b287cb0e2a53ae21c9689dbe2519abb67d9f74a9dd0e19d310171616`
+- Block height: 955954
+- Coinbase script tag: `/ViaBTC/Mined by 3440826406/`
+- The coinbase output pays the pool reward address above; it is not itself a miner payout transaction.
+
+AnChain.AI's public forensic article describes a ViaBTC graph over 2026-05-26 through 2026-06-29 with downstream distributions to 400+ addresses, while explicitly noting that recipients may be pool participants, payout beneficiaries, or related settlement wallets and need independent validation. The example is useful as a method reference, but it does not publish a validated list of small miner payout recipients or their locations.
+
+Source:
+- https://www.anchain.ai/blog/mining
+
+### Revised operational method
+
+1. Keep the two pool coinbase reward addresses only as pool-attribution anchors.
+2. Do not equate any output of a pool spend with an individual miner until independent public evidence establishes that role.
+3. For public transaction samples, calculate aggregate distributions: output-count bands, median/quantiles of output values, transaction frequency, time-of-day histogram, and repeated batch intervals. Exclude address-level profiling and geographic inference.
+4. Prioritize small and routine outputs only after confirming the transaction is actually a pool payout batch rather than a pool treasury sweep, consolidation, custody transfer, or exchange rebalance.
+5. For EMCD, the strongest verifiable payout evidence is currently account-specific: the operator says each account can export a completed on-chain payout report with TxIDs. No public global payout address set was found in this pass.
+6. For ViaBTC, the public coinbase reward address is known, but a miner-level payout mapping remains unverified. Keep searching for independently published payout-flow datasets or source documentation; do not guess recipients.
+
+### Current result
+
+This pass corrected the EMCD payout window and confirmed the distinction between pool coinbase addresses and downstream miner payout addresses. It did **not** establish a public, validated set of small EMCD/ViaBTC miner payout transactions. The next valid evidence step is a pool-attributed, independently labelled payout-batch dataset or an account-owner-authorized payout export—not amount-based wallet guessing.
