@@ -229,3 +229,31 @@ Sources: article Table 5 and Figures 21–22, IEEE pp. 153659–153660. The expe
 - The paper's CC BY-NC-ND license permits linking/citation but restricts distribution of adapted/derivative material. This document stores a factual textual transcription and provenance notes; it does not embed or redistribute paper figures.
 
 Classification: `single_device_empirical_reference_transcribed_from_published_table_and_chart_no_raw_waveforms`; `tehran_40_substation_derived_summary_no_public_raw_hourly_data`.
+
+
+## Independent operational-mine positive reference — Wheeler & Bowers (2019)
+
+- Paper: K. A. Wheeler and A. W. Bowers, “A Comparative Power Quality Analysis of Cryptocurrency Mining Loads,” IEEE CCECE 2019. Public author-hosted PDF: https://keatonawheeler.wordpress.com/wp-content/uploads/2019/05/ccece-crypto-paper-2019-submit-r1.pdf
+- This is stronger than a single-device bench reference in one respect: it reports actual measured data from a second operational mine site using AntMiner S9 units, approximately 400 kVA total load, alongside an earlier mine site.
+- Metering: ION 7650 PQ meter, 1,024 samples/cycle. Site B was measured at both primary and secondary sides of the interconnecting transformer. The paper reports 15-minute load data over three days.
+- Load: in 97.94% of measured cases, total power factor was at least 0.996 leading. Load exceeded 1.55 kVA per AntMiner unit in 90.91% of cases and never exceeded 1.66 kVA/unit in the reported sample.
+- Harmonic comparison (percent of fundamental): site A H3 7.97%, H5 4.23%, H7 2.17%, H9 1.78%; site B H3 8.38%, H5 3.10%, H7 2.46%, H9 1.78%, H11 0.22%, H13 0.31%. The paper notes that site B was measured at the transformer, not at the load center, and background distortion could not be measured with the mine disconnected.
+- Important topology effect: the primary-side delta winding nearly eliminates triplen harmonics (notably H3 and H9) at the utility-facing side. Reported PCC current THD changes from 9.45% without triplen filtering to 2.21% with filtering for site B. Therefore, a missing third harmonic at an upstream observation point cannot rule out mining; transformer winding configuration and measurement boundary matter.
+- Frequency: this operational-site paper uses a 60 Hz system, unlike Iran's 50 Hz grid. Transfer harmonic *orders* (3rd, 5th, 7th, 9th), not absolute frequencies; map to 150/250/350/450 Hz for 50 Hz systems.
+- No raw CSV/waveform files were identified in the paper. Its 15-minute records and plotted spectra are published summaries, not downloadable time series.
+- Classification: `operational_mine_facility_measured_pq_summary_no_raw_series`; `positive_reference_facility_level_60hz_transformer_topology_sensitive`.
+
+### Consequence for NEXRA's electrical detector
+
+Do not define the positive class as “THD > 15%” or “large H3”. The Iran S9j table reports current THD mean 16.62%, whereas the operational mine paper reports facility/PCC THD 2.21% after delta triplen filtering (and 9.45% without it). These are not contradictory device signatures: they are different measurement boundaries, transformer topologies, and aggregation conditions.
+
+A defensible feature schema must include at least:
+- measurement boundary: device input / LV bus / transformer secondary / transformer primary / PCC;
+- system frequency: 50 or 60 Hz;
+- transformer vector group and winding topology, if known;
+- per-order current and voltage harmonics, plus THD;
+- active/reactive power, PF sign (leading/lagging), load factor and time resolution;
+- aggregation scale and number of parallel devices, if known;
+- source provenance and whether background load could be isolated.
+
+Without these context fields, cross-study comparisons are not calibrated and any universal harmonic threshold is invalid.
