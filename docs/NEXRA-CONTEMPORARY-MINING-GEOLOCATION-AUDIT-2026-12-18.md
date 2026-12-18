@@ -123,3 +123,26 @@ Sources:
 ## Relevance to NEXRA target
 This is not an independent public locator for Varamin/Pishva/Qarchak/Pakdasht/Pardis/Damavand/Firuzkuh. It provides no public source-IP-to-geography join and deliberately prevents anonymous raw-IP filtering. No worker identity or IP was extracted for targeting.
 Result: zero new target-area candidates; retain only as evidence that some mining-router operators publish privacy-limited operational analytics.
+
+
+## Key architectural finding: Stratum router is the observation point (2026-12-18)
+OpenMine's delivery methodology confirms the data path:
+1. ASICs connect to a provider-controlled Stratum router, not directly to the final pool account.
+2. The router handles miner sessions, identifies worker names, maintains sessions separately, and records shares, miner software and route events.
+3. The router then connects upstream to the configured pool account using the flow's pool URL, username, worker suffix and password.
+This explains why the router operator can measure active sessions, accepted/rejected shares, worker-level hashrate and the connecting peer address: the router is the TCP/Stratum endpoint receiving the miners' connections. A peer IP observed there is still only the network egress address; NAT, VPN, proxy, or remote hosting can separate it from physical device location.
+Source: https://stratum.openmine.io/delivery-methodology
+
+## Public API scope clarified
+OpenMine API docs expose narrowly scoped public worker snapshots for named operator datasets, including /public/minto/workers. The Minto roster is explicitly limited to account.worker names whose worker component starts with k2lx; the docs describe 168 roster names (167 workbook model references), and say missing Stratum observations remain not_observed. Worker snapshots can include opaque worker IDs, worker names, account-scoped identities, masked source IPs, source-last-seen and observation status. Worker histories are account-isolated and bounded to 24h or 30d. Raw-IP predicates are forbidden for public readers; IP-group selection requires authenticated creation.
+Source: https://stratum.openmine.io/api-docs
+
+## What this means for NEXRA
+- OpenMine does not possess magical remote visibility into all miners. Its visibility comes from miners configured to connect to its router, plus the operator's own routing/control-plane and telemetry.
+- We cannot obtain equivalent live visibility over unrelated miners by querying public websites. We would need an authorized pool account, an operator-provided observer/API credential, or flow telemetry from a network we control.
+- Deploying our own Stratum router would observe only miners deliberately configured by their owner to connect through it; it would not discover arbitrary miners already connected to other pools.
+- OpenMine's public worker roster is a bounded operator-specific dataset, not a geographic census. The k2lx prefix and model workbook references do not establish Iran or target-district location.
+- Do not retrieve, deanonymize, or map individual worker identities to private people or locations. For NEXRA, use only explicitly public aggregate/region-level disclosures or operator-authorized telemetry.
+
+## Updated conclusion
+The decisive missing asset is not another scanner: it is an authorized observation point or operator-authorized telemetry feed. Public data currently reviewed does not supply source-IP-to-physical-location evidence for Varamin and nearby districts.
