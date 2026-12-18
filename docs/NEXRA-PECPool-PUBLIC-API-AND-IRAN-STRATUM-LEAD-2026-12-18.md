@@ -42,3 +42,29 @@ Source: https://pecpool.com/ (search result captured 2026-12-18).
 ## Critical correction to interpretation
 The provider's Iran-labelled Stratum hostname is a connectivity endpoint recommendation for users in Iran / networks affected by regional connectivity interruptions. It does NOT prove that a connected worker is physically in Iran. The provider's public API exposes aggregate workers and pool hashrate, not worker source IP or regional worker counts. Therefore this remains a pool-side infrastructure lead only.
 Source: https://pecpool.com/articles/96-pool-connection-failed-common-errors-and-solutions/
+
+
+## Follow-up public payout-link observation (2026-12-18, later homepage snapshot)
+A later live homepage view displayed:
+- Pool hashrate (5 min): 1.83 EH/s
+- Active workers: 18,274
+- 1-hour hashrate: 1.81 EH/s
+- 24-hour hashrate: 1.70 EH/s
+- Workers (24 hours): 19,741
+- Connected accounts: 6,552
+- Rejected shares: 0.1%
+- Last available data timestamp displayed: 2026-12-18 16:18 UTC
+
+The same page exposed three complete payout links:
+- `da61cb4e6e1f8a99c6fcf0521b65b34d7b8c1dd39b3336e5d8190241dfa15a92`
+- `e10378d12ca5d890f3dfcbd8d20ed3fead2c8c218b145cd001f3d91cab4ff023`
+- `0c4b9a4f879d45bca8b2cc612969c6904ed32103b1d5a3db2683bcee3022d62c`
+
+Public search indexing surfaced the second TXID in block 980673. Attempts to retrieve transaction-level input/output details through the available web interface did not return readable transaction data. Therefore no receiving wallet, exchange attribution, Iranian nexus, or miner location is established by this check.
+Sources: https://pecpool.com/ ; https://bitcoin.gob.sv/block/0000000000000000000118e64a1aa8e71a3c8cfe988c1e43fd8736935b819942
+
+## Result of payout cross-check
+- Public payout IDs extracted: 3.
+- TXIDs with readable transaction input/output data in this run: 0.
+- TXIDs independently connected to a publicly labelled Iranian exchange or service: 0.
+- New miner source IPs or verified locations in Varamin / target districts: 0.
