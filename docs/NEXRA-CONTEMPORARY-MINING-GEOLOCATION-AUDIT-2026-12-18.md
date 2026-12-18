@@ -76,3 +76,23 @@ Public Cambridge data, public pool APIs, and pool-server DNS do not expose the t
 
 ## Status after this verification
 No new local miner has been identified. Cambridge's downloadable public data is historical and geographically too coarse for Varamin; authenticated pool worker APIs and local ASIC APIs are technically viable only within accounts/devices the operator is authorized to access.
+
+
+## Follow-up fingerprint search (2026-12-18, current run)
+Reviewed current Censys documentation and public search-indexed miner-fingerprint material:
+- Censys continuously scans public IPv4 services and refreshes known service observations; its public documentation confirms that the platform can search host/service fingerprints, but this web-accessible review did not expose a query result set of Antminer/WhatsMiner hosts in the target districts.
+- A targeted public-web search for Antminer/WhatsMiner fingerprints combined with Varamin, Pishva, Qarchak and Pakdasht (including Persian spellings) returned no indexed candidate records.
+- Shodan's public exposure dashboard lists Iran as a country dashboard, but the page surfaced in this run does not expose a miner-specific Iran result or city-level device list.
+- Historical OSINT articles describe miner web-interface fingerprints, but are not current host observations and some include unauthorized brute-force techniques; those techniques are explicitly excluded from this investigation.
+
+Sources:
+- https://docs.censys.com/docs/internet-scanning
+- https://docs.censys.com/docs/censys-query-language
+- https://exposure.shodan.io/
+- https://inca.digital/intelligence/ip/
+
+## Result of this follow-up
+- New current Antminer/WhatsMiner IP candidates in target districts: 0.
+- New verified live miner endpoints: 0.
+- City-level public scan evidence retrieved: none.
+- Censys documentation verifies the existence and cadence of the scan dataset, not the presence of miners in the target geography.
