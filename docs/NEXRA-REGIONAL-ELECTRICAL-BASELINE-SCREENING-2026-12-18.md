@@ -112,3 +112,33 @@ The Tehran paper/thesis improve the provenance map for historical aggregate elec
 - Local detection endpoint remains `awaiting_authorized_telemetry`: registered sources 0, active authorized sources 0, retained flow records 0, miner candidates 0, verified local miners 0.
 - Public infrastructure totals remain 2,040 observations, 12 hostnames, 34 address rows and 720 events; last observation/event `2026-12-17T21:14:00.151Z`. These are pool infrastructure observations, not client or miner location evidence.
 - No newer collector run or local evidence appeared in this recheck. Do not mark the hourly collector as operationally current based on a successful historical run.
+
+
+## Follow-up verification — ASIC dataset schema and CI scheduling (2026-12-18)
+
+### D-Central API schema inspection
+
+- Public API root: https://d-central.tech/wp-json/dc/v1
+- ASIC power profile endpoint: https://d-central.tech/wp-json/dc/v1/power-profiles
+- Current endpoint metadata reports 493 operating-point records across 37 models (modified 2026-12-18). The endpoint explicitly labels these as extraction-verified operating points; bench-measured provenance to date is limited to S19k Pro and S17 Pro. The values are wall-power/hashrate/efficiency reference points, not raw voltage/current waveforms and not a complete independent measurement corpus.
+- Separate first-hand bench dataset JSON: https://d-central.tech/data/bench-measurements.json
+- The bench-measurement JSON currently reports `record_count: 0`, `records: []`, and status `first entries pending bench session`. Thus the advertised raw first-hand measurement series has no published records as of this check.
+- Classification: `asic_operating_point_reference_limited_bench_provenance_no_raw_waveforms` for the 493-profile endpoint; `empty_first_hand_bench_dataset` for the separate bench JSON. Do not use the 493 profiles as raw waveform training data or describe the separate bench dataset as populated.
+
+### GitHub Actions versus production cron
+
+- Workflow file: https://github.com/hsalaki-eng/nexra-human-bridge/blob/research/public-infrastructure-intel/.github/workflows/nexra-public-infra-check.yml
+- The workflow triggers on push and pull_request path filters only; it has no `schedule:` trigger. It validates syntax and runs Node tests, but it is not the production hourly collector.
+- Worker README continues to document the intended Railway cron `0 * * * *`; that alone does not prove the deployed Railway schedule. Railway service-description access remains unavailable under the connected viewer role, so the live cron schedule remains unverified.
+- Recent GitHub workflow runs inspected were pull_request/push validation events, not hourly collector runs. Do not treat GitHub CI success as proof of production data collection.
+
+### Benchmark archive metadata
+
+- Zenodo API metadata confirms CESNET-MINER22 is an open CC BY 4.0 dataset with one 350,444,029-byte archive; the record describes 2,024,903 anonymized design flows (Dec 2021–Feb 2022) and 1,075,576 anonymized evaluation flows (Mar 2022).
+- CESNET-MINER22-TS is also open CC BY 4.0 and exposes four archives: design FTS 560,093,190 bytes; evaluation FTS 329,229,423 bytes; periodicity features 394,583,291 bytes; time_series 350,975,283 bytes. Its time-series records include arrays of packet counts, bytes, start/end times and Miner/Other labels.
+- These archive sizes total well over 1 GB for the TS record alone. No archive was downloaded in this check. A small selective benchmark should be prepared only after confirming the archive's internal layout and a safe, reproducible way to sample without breaking design/evaluation/dependency grouping.
+- These datasets remain external anonymized network benchmarks, not local telemetry or physical location evidence.
+
+## Updated disposition
+
+The D-Central schema inspection closes an ambiguity: 493 ASIC operating points exist, but the separately advertised first-hand bench-session dataset is currently empty. The GitHub CI workflow does not schedule the production collector. No new local miner evidence has been found; local detection remains dependent on authorized, time-aligned telemetry. No production ingestion, private scanning, external outreach, or runtime configuration change was performed.
