@@ -48,7 +48,7 @@ var annualCountyRows = ee.FeatureCollection(years.map(function(y) {
   });
 })).flatten();
 
-print('Annual county-level screening table:', annualCountyRows.limit(20));
+print('Annual Shahrestan-level screening table:', annualCountyRows.limit(20));
 Export.table.toDrive({
   collection: annualCountyRows,
   description: 'NEXRA_VIIRS_ADM2_2012_2024',
