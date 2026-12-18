@@ -142,3 +142,12 @@ The Tehran paper/thesis improve the provenance map for historical aggregate elec
 ## Updated disposition
 
 The D-Central schema inspection closes an ambiguity: 493 ASIC operating points exist, but the separately advertised first-hand bench-session dataset is currently empty. The GitHub CI workflow does not schedule the production collector. No new local miner evidence has been found; local detection remains dependent on authorized, time-aligned telemetry. No production ingestion, private scanning, external outreach, or runtime configuration change was performed.
+
+
+## Live API recheck — 2026-12-18 05:51 UTC
+
+- The public summary now reports collector run ID `87`, started `2026-12-18T05:04:44.990Z`, finished `2026-12-18T05:05:27.886Z`, status success, 11 successful sources and 0 failed sources. This is newer than the previously recorded run 79 and demonstrates a fresh successful cycle.
+- The run's public hardware-listing lead source reports 12 listing observations/upserts and 4 service-signal upserts. These are explicitly classified `public_listing_lead`, with local scoring excluded and miner attribution `not_established`; they are not verified devices or location evidence.
+- The public infrastructure summary reports 2,312 observations, 12 hostnames, 34 address rows and 816 change events, last observed `2026-12-18T05:05:25.219Z`. The 12 hostnames are public pool/API infrastructure. The API labels miner attribution `not_established`.
+- Local-detection summary remains `awaiting_authorized_telemetry`: 0 registered sources, 0 active authorized sources, 0 retained flow records, 0 miner candidates and 0 verified local miners.
+- This verifies a recent successful collector cycle, but not the live Railway cron configuration or indefinite hourly continuity. GitHub Actions CI remains push/PR-only and separate from the collector.
