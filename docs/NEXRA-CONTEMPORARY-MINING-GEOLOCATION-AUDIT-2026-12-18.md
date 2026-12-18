@@ -110,3 +110,16 @@ Source: https://docs.censys.com/docs/platform-quickstart-guide
 
 ## Result
 No local candidate IP or verified target-area miner was produced by this run.
+
+
+## Public mining-router analytics surface reviewed (2026-12-18)
+A public OpenMine Stratum Router dashboard and API documentation were located. Its public analytics endpoints expose bounded worker snapshots and time series for named operator datasets. The documentation explicitly states that source IPs are masked and that public raw-IP predicates are forbidden; selection is limited to worker names or an opaque saved IP-group selection created through authenticated access. Other fleet inventory endpoints are dated snapshots, not live local discovery feeds.
+The dashboard's headline metrics are platform-wide router totals and cannot be interpreted as Iran, Tehran province, or target-district hashrate.
+Sources:
+- https://stratum.openmine.io/api-docs
+- https://stratum.openmine.io/
+- https://stratum.openmine.io/delivery-methodology
+
+## Relevance to NEXRA target
+This is not an independent public locator for Varamin/Pishva/Qarchak/Pakdasht/Pardis/Damavand/Firuzkuh. It provides no public source-IP-to-geography join and deliberately prevents anonymous raw-IP filtering. No worker identity or IP was extracted for targeting.
+Result: zero new target-area candidates; retain only as evidence that some mining-router operators publish privacy-limited operational analytics.
