@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "project": "NEXRA Mining Radar",
+  "recorded_date": "2026-12-18",
+  "purpose": "Document official pool payout cadence and reward-credit rules for interpreting public on-chain pool flows. These are service rules, not observations of any particular miner.",
+  "pools": [
+    {
+      "pool": "EMCD",
+      "asset": "BTC",
+      "reward_method": "FPPS",
+      "custody_model": "non-custodial; accrued rewards are sent to the external wallet designated by the account owner",
+      "reward_credit_window_utc": "Typically 06:00-09:00 UTC",
+      "payout_preparation_utc": "12:00 UTC",
+      "payout_processing_window_utc": "Typically 13:00-14:00 UTC",
+      "minimum_payout_btc": 0.0001,
+      "wallet_change_hold_hours": 24,
+      "stratum_hosts": [
+        "gate.emcd.network",
+        "eu.emcd.network",
+        "kz.emcd.network",
+        "cn.emcd.network",
+        "us.emcd.network"
+      ],
+      "sources": [
+        "https://help.emcd.io/en/articles/16613316-free-mining-payouts-to-wallet",
+        "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin",
+        "https://help.emcd.io/en/articles/16344471-essential-information-about-the-emcd-pool"
+      ]
+    },
+    {
+      "pool": "ViaBTC",
+      "asset": "BTC",
+      "reward_method": "PPS+ default; PPLNS optional",
+      "account_reward_credit_rule": {
+        "PPS_plus": "Block-subsidy component credited every hour based on current difficulty; transaction-fee component uses PPLNS and is calculated when a block reaches six confirmations.",
+        "PPLNS": "Reward is calculated from the user's hashrate share in the last five difficulty rounds when a block reaches six confirmations."
+      },
+      "external_auto_withdrawal_window": "Once daily between 10:00 and 18:00 UTC+8 (02:00-10:00 UTC)",
+      "minimum_auto_withdrawal_btc": 0.0001,
+      "payout_modes": [
+        "account balance",
+        "previous complete-day earnings"
+      ],
+      "sources": [
+        "https://support.viabtc.com/hc/en-us/articles/7207397084047-How-are-profits-calculated",
+        "https://support.viabtc.com/hc/en-us/articles/7207389319567-What-Is-Auto-Withdrawal-How-to-Set-Up-and-Manage-It",
+        "https://support.viabtc.com/hc/en-us/articles/16445070414607-How-to-Choose-an-Auto-Withdrawal-Payout-Mode"
+      ]
+    }
+  ],
+  "interpretation_for_nexra": [
+    "EMCD documents a relatively narrow daily payout processing window; ViaBTC documents a broader daily auto-withdrawal window.",
+    "A future pool-to-wallet transaction study should model EMCD's 13:00-14:00 UTC processing window separately from its 06:00-09:00 UTC reward-credit window.",
+    "ViaBTC hourly PPS+ reward accounting must not be confused with its once-daily external on-chain withdrawal window.",
+    "A pool's public coinbase reward address and the pool's miner payout outputs are different transaction layers.",
+    "A recurring timestamp cluster around a documented payout window is only a candidate pool payout fingerprint. It must be validated against confirmed pool-linked transactions and must not be treated as proof of miner location or exchange identity.",
+    "Account-specific payout settings, thresholds, selected payout mode, and wallet changes can shift or suppress observed payments."
+  ],
+  "limitations": [
+    "These rules may change and are documented service-level behavior, not proof that all users receive payment at the same time.",
+    "No user account, worker list, payout history, or private API was accessed.",
+    "The TRM-reported 10-day Nobitex consolidation period is a downstream consolidation window, not a direct observation of daily pool payout timing."
+  ]
+}

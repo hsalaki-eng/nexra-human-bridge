@@ -1,0 +1,5 @@
+{"type":"SetupConnection","protocol":"MiningProtocol","vendor":"Bitmain","hardware_version":"Antminer S21","firmware":"synthetic-fw","device_id":"SYNTHETIC-001"}
+{"type":"SetupConnection","protocol":"MiningProtocol","vendor":"Bitmain","hardware_version":"S21","firmware":"synthetic-fw","device_id":""}
+{"type":"SetupConnection","protocol":"MiningProtocol","vendor":"MicroBT","hardware_version":"WhatsMiner M60","firmware":"synthetic-fw","device_id":"SYNTHETIC-003","observed_ip":"203.0.113.8","proxy_or_gateway_present":true}
+{"type":"SetupConnection","protocol":"MiningProtocol","vendor":"Bitmain","hardware_version":"AvalonMiner 1246","firmware":"synthetic-fw","device_id":"SYNTHETIC-004"}
+{"type":"SetupConnection","protocol":"MiningProtocol","vendor":"","hardware_version":"","firmware":"","device_id":""}

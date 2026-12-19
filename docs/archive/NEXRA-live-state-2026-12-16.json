@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "1.0",
+  "project": "NEXRA Mining Radar",
+  "capturedAt": "2026-12-16T05:13:25.351Z",
+  "sourceOfTruth": "Railway PostgreSQL",
+  "mirror": "MotherDuck nexra_analytics (secondary; prior verified 13 tables / 1625 rows)",
+  "collector": {
+    "latestRunId": 37,
+    "status": "success",
+    "startedAt": "2026-12-16T04:55:23.952Z",
+    "finishedAt": "2026-12-16T04:56:03.683Z",
+    "successfulSources": 11,
+    "failedSources": 0
+  },
+  "publicInfrastructure": {
+    "evidenceScope": "public_pool_infrastructure",
+    "minerAttribution": "not_established",
+    "observations": 612,
+    "hostnames": 12,
+    "addresses": 34,
+    "events": 216,
+    "lastObservedAt": "2026-12-16T04:55:59.103Z",
+    "addressRoles": {
+      "cdnOrProxyEdge": 108,
+      "poolEndpointAddressUnverified": 504
+    },
+    "locationPolicy": "Pool endpoints, DNS answers, ASN and RDAP do not identify miner clients or physical device locations."
+  },
+  "hardwareLeads": {
+    "evidenceScope": "public_listing_lead",
+    "minerAttribution": "not_established",
+    "localScoring": "excluded",
+    "listingLeads": 12,
+    "farmLiquidationClaims": 1,
+    "multiUnitClaims": 2,
+    "smartControlPanelClaims": 1,
+    "sellerClaimedUnitTotal": 3,
+    "latestObservedAt": "2026-12-16T00:00:00.000Z",
+    "algorithms": [
+      {
+        "name": "SHA-256",
+        "count": 9
+      },
+      {
+        "name": "Equihash",
+        "count": 1
+      },
+      {
+        "name": "Scrypt",
+        "count": 1
+      },
+      {
+        "name": "unknown",
+        "count": 1
+      }
+    ],
+    "models": [
+      {
+        "model": "Whatsminer M30S++",
+        "listingCount": 2
+      },
+      {
+        "model": "Whatsminer M50S",
+        "listingCount": 2
+      },
+      {
+        "model": "Antminer L3+",
+        "listingCount": 1
+      },
+      {
+        "model": "Antminer S19 Hydro",
+        "listingCount": 1
+      },
+      {
+        "model": "Antminer S9j",
+        "listingCount": 1
+      },
+      {
+        "model": "Antminer S9j (title-level claim)",
+        "listingCount": 1
+      },
+      {
+        "model": "Antminer Z15",
+        "listingCount": 1
+      },
+      {
+        "model": "unspecified",
+        "listingCount": 1
+      },
+      {
+        "model": "Whatsminer M50S++",
+        "listingCount": 1
+      },
+      {
+        "model": "Whatsminer M50S (title-level claim)",
+        "listingCount": 1
+      }
+    ],
+    "serviceSignals": 4,
+    "locationSemantics": "ad_area_only_not_verified_device_site"
+  },
+  "localDetection": {
+    "status": "awaiting_authorized_telemetry",
+    "registeredSources": 0,
+    "activeAuthorizedSources": 0,
+    "retainedFlowRecords": 0,
+    "minerCandidates": 0,
+    "verifiedLocalMiners": 0,
+    "evidenceScope": "authorized_network_telemetry"
+  },
+  "geography": {
+    "scope": [
+      "ورامین",
+      "پاکدشت",
+      "پیشوا",
+      "قرچک",
+      "دماوند",
+      "فیروزکوه"
+    ],
+    "mappedSettlements": {
+      "پاکدشت": 52,
+      "پیشوا": 41,
+      "دماوند": 71,
+      "فیروزکوه": 74,
+      "قرچک": 9,
+      "ورامین": 77
+    },
+    "totalMappedSettlements": 324,
+    "settlementDataset": {
+      "publisher": "Humanitarian OpenStreetMap Team",
+      "snapshot": "2026-12-02",
+      "license": "ODbL-1.0",
+      "importedAt": "2026-12-15T06:16:04.962Z"
+    },
+    "note": "Mapped settlement points are not official administrative boundaries or mining detections."
+  },
+  "runtime": {
+    "gatewayHealthUrl": "https://nexra-authorized-telemetry-gateway-production.up.railway.app/health",
+    "readApiSummaryUrl": "https://nexra-radar-read-api-production.up.railway.app/v1/radar/summary",
+    "hardwareLeadsUrl": "https://nexra-authorized-telemetry-gateway-production.up.railway.app/v1/hardware-leads/summary",
+    "localDetectionUrl": "https://nexra-radar-read-api-production.up.railway.app/v1/radar/local-detection/summary"
+  },
+  "code": {
+    "repository": "https://github.com/hsalaki-eng/nexra-human-bridge",
+    "branch": "research/public-infrastructure-intel",
+    "branchHeadBeforeArchive": "35302e7826aa598a6c575fb2a03eb4e17af8bf92",
+    "archiveIndexCommit": "c68f742734edafbe963b0bd3da83598618c65677"
+  },
+  "validation": {
+    "agentTestsPassed": 80,
+    "agentTestsFailed": 0,
+    "agents": [
+      "CGMiner/Antminer read-only agent",
+      "MicroBT WhatsMiner API v3 read-only agent"
+    ],
+    "note": "No owner-authorized miner source enrolled; do not claim agents are operating on miners."
+  },
+  "backup": {
+    "gitVersionHistory": true,
+    "motherduckSecondaryMirrorPreviouslyVerified": true,
+    "verifiedIndependentEncryptedPostgresBackup": false,
+    "requiredNextStep": "Configure encrypted scheduled PostgreSQL backups to storage independent of Railway and test restores."
+  },
+  "privacy": {
+    "secretsStored": false,
+    "rawSubscriberIdentifiersStored": false,
+    "deviceSerialMacStored": false,
+    "exactDeviceLocationsStored": false
+  },
+  "interpretation": "All figures are point-in-time operational snapshots. Public pool/global observations and classified marketplace leads are not local miner detections."
+}

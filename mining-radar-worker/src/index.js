@@ -1,5 +1,12 @@
 import pg from "pg";
+import { syncMotherDuck } from "./motherduck-sync.js";
 import { unzipSync, strFromU8 } from "fflate";
+import {
+  collectPublicInfrastructureIntel,
+  buildInfrastructureSnapshot,
+  diffInfrastructureSnapshots,
+} from "./public-infrastructure-intel.js";
+import { syncPublicHardwareListingLeads } from "./hardware-listing-ingest.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -43,6 +50,131 @@ async function ensureSchema(client) {
       enabled BOOLEAN NOT NULL DEFAULT TRUE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS radar_public_infrastructure_observations (
+      id BIGSERIAL PRIMARY KEY,
+      observed_at TIMESTAMPTZ NOT NULL,
+      hostname TEXT NOT NULL,
+      ip INET,
+      record_type TEXT,
+      dns_ttl INTEGER,
+      provider TEXT,
+      service_role TEXT NOT NULL,
+      routing_prefix TEXT,
+      asns JSONB NOT NULL DEFAULT '[]'::jsonb,
+      rdap_metadata JSONB,
+      evidence_url TEXT,
+      evidence_scope TEXT NOT NULL DEFAULT 'public_pool_infrastructure'
+        CHECK (evidence_scope = 'public_pool_infrastructure'),
+      miner_attribution TEXT NOT NULL DEFAULT 'not_established'
+        CHECK (miner_attribution = 'not_established'),
+      raw_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+      address_role TEXT NOT NULL DEFAULT 'pool_endpoint_address_unverified',
+      bgp_metadata JSONB,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    ALTER TABLE radar_public_infrastructure_observations
+      ADD COLUMN IF NOT EXISTS address_role TEXT NOT NULL DEFAULT 'pool_endpoint_address_unverified';
+    ALTER TABLE radar_public_infrastructure_observations
+      ADD COLUMN IF NOT EXISTS bgp_metadata JSONB;
+    CREATE INDEX IF NOT EXISTS radar_public_infra_observed_idx
+      ON radar_public_infrastructure_observations(observed_at DESC);
+    CREATE INDEX IF NOT EXISTS radar_public_infra_hostname_idx
+      ON radar_public_infrastructure_observations(hostname, observed_at DESC);
+    CREATE TABLE IF NOT EXISTS radar_public_infrastructure_snapshots (
+      hostname TEXT PRIMARY KEY,
+      observed_at TIMESTAMPTZ NOT NULL,
+      snapshot_payload JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS radar_public_infrastructure_events (
+      id BIGSERIAL PRIMARY KEY,
+      observed_at TIMESTAMPTZ NOT NULL,
+      hostname TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      changed_fields JSONB NOT NULL DEFAULT '[]'::jsonb,
+      previous_snapshot JSONB,
+      current_snapshot JSONB NOT NULL,
+      evidence_scope TEXT NOT NULL DEFAULT 'public_pool_infrastructure'
+        CHECK (evidence_scope = 'public_pool_infrastructure'),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS radar_public_infra_events_time_idx
+      ON radar_public_infrastructure_events(observed_at DESC);
+    CREATE INDEX IF NOT EXISTS radar_public_infra_events_host_idx
+      ON radar_public_infrastructure_events(hostname, observed_at DESC);
+    CREATE TABLE IF NOT EXISTS radar_authorized_telemetry_sources (
+      source_id TEXT PRIMARY KEY,
+      source_type TEXT NOT NULL CHECK (source_type IN
+        ('netflow_v5','netflow_v9','ipfix','endpoint_agent','dhcp_radius_nat_mapping')),
+      operator_label TEXT NOT NULL,
+      authorization_reference TEXT NOT NULL,
+      ingest_token_hash TEXT,
+      authorization_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      enabled BOOLEAN NOT NULL DEFAULT FALSE,
+      last_seen_at TIMESTAMPTZ,
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK (length(trim(authorization_reference)) > 0)
+    );
+    ALTER TABLE radar_authorized_telemetry_sources
+      ADD COLUMN IF NOT EXISTS ingest_token_hash TEXT;
+    CREATE TABLE IF NOT EXISTS radar_authorized_locations (
+      location_ref TEXT PRIMARY KEY,
+      county TEXT NOT NULL CHECK (county IN
+        ('ورامین','پاکدشت','پیشوا','قرچک','دماوند','فیروزکوه')),
+      locality TEXT,
+      latitude DOUBLE PRECISION NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+      longitude DOUBLE PRECISION NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+      precision TEXT NOT NULL CHECK (precision IN ('site','building','settlement','county')),
+      authorization_reference TEXT NOT NULL,
+      verified BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK (length(trim(authorization_reference)) > 0)
+    );
+    CREATE INDEX IF NOT EXISTS radar_authorized_locations_county_idx
+      ON radar_authorized_locations(county, verified);
+    CREATE TABLE IF NOT EXISTS radar_authorized_flow_evidence (
+      id BIGSERIAL PRIMARY KEY,
+      source_id TEXT NOT NULL REFERENCES radar_authorized_telemetry_sources(source_id),
+      flow_id TEXT NOT NULL,
+      observed_start_at TIMESTAMPTZ NOT NULL,
+      observed_end_at TIMESTAMPTZ NOT NULL,
+      client_ip INET NOT NULL,
+      destination_ip INET NOT NULL,
+      destination_port INTEGER CHECK (destination_port BETWEEN 1 AND 65535),
+      transport TEXT NOT NULL CHECK (transport IN ('tcp','udp')),
+      protocol_signature TEXT,
+      classifier_confidence NUMERIC(4,3) NOT NULL DEFAULT 0
+        CHECK (classifier_confidence BETWEEN 0 AND 1),
+      repeated_session_count INTEGER NOT NULL DEFAULT 0 CHECK (repeated_session_count >= 0),
+      accepted_share_count INTEGER NOT NULL DEFAULT 0 CHECK (accepted_share_count >= 0),
+      subscriber_ref_hash TEXT,
+      device_ref_hash TEXT,
+      location_ref TEXT,
+      mapping_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      classification TEXT NOT NULL CHECK (classification IN
+        ('not_established','excluded_infrastructure','miner_candidate','verified_local_miner')),
+      score SMALLINT NOT NULL CHECK (score BETWEEN 0 AND 100),
+      score_reasons JSONB NOT NULL DEFAULT '[]'::jsonb,
+      evidence_metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      authorization_reference TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 days'),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (source_id, flow_id),
+      CHECK (observed_end_at >= observed_start_at),
+      CHECK (length(trim(authorization_reference)) > 0),
+      CHECK (classification <> 'verified_local_miner' OR
+        (mapping_verified AND subscriber_ref_hash IS NOT NULL AND
+         device_ref_hash IS NOT NULL AND location_ref IS NOT NULL))
+    );
+    CREATE INDEX IF NOT EXISTS radar_authorized_flow_time_idx
+      ON radar_authorized_flow_evidence(observed_start_at DESC);
+    CREATE INDEX IF NOT EXISTS radar_authorized_flow_class_idx
+      ON radar_authorized_flow_evidence(classification, observed_start_at DESC);
+    CREATE INDEX IF NOT EXISTS radar_authorized_flow_expiry_idx
+      ON radar_authorized_flow_evidence(expires_at);
     CREATE TABLE IF NOT EXISTS radar_collection_runs (
       id BIGSERIAL PRIMARY KEY,
       started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -164,10 +296,16 @@ async function ensureSchema(client) {
   if (adminData.recordCount !== 598 || !Array.isArray(adminData.records) || adminData.records.length !== 598) {
     throw new Error("Administrative dataset failed record-count validation");
   }
+  const validAdminRecords = adminData.records.filter(record =>
+    record && typeof record.name === "string" && record.name.trim().length > 0
+  );
+  if (validAdminRecords.length === 0) {
+    throw new Error("Administrative dataset contains no rows with a valid locality name");
+  }
   await client.query(
     `INSERT INTO radar_admin_divisions
       (source_year, source_id, parent_source_id, province, county, locality, code, division_type, metadata)
-     SELECT 1404, x.id, x."parentId", 'تهران', COALESCE(x.county, x.name), x.name, x.code, x.type,
+     SELECT 1404, x.id, x."parentId", 'تهران', COALESCE(NULLIF(BTRIM(x.county), ''), BTRIM(x.name)), BTRIM(x.name), x.code, x.type,
             jsonb_build_object('dataset','IranCountryDivisions','sourceYear',1404,'license','MIT')
        FROM jsonb_to_recordset($1::jsonb)
          AS x(id BIGINT, "parentId" BIGINT, name TEXT, code TEXT, type INTEGER, county TEXT)
@@ -175,14 +313,14 @@ async function ensureSchema(client) {
        parent_source_id=EXCLUDED.parent_source_id, province=EXCLUDED.province,
        county=EXCLUDED.county, locality=EXCLUDED.locality, code=EXCLUDED.code,
        division_type=EXCLUDED.division_type, metadata=EXCLUDED.metadata, updated_at=NOW()`,
-    [JSON.stringify(adminData.records)]
+    [JSON.stringify(validAdminRecords)]
   );
   const adminCounts = await client.query(
     `SELECT division_type, COUNT(*)::int AS count
        FROM radar_admin_divisions WHERE source_year=1404
        GROUP BY division_type ORDER BY division_type`
   );
-  console.log(JSON.stringify({ geographicScopeRows: scopeCounts.rows, officialAdminDivisionRows: adminCounts.rows, sourceRecordCount: adminData.recordCount }));
+  console.log(JSON.stringify({ geographicScopeRows: scopeCounts.rows, officialAdminDivisionRows: adminCounts.rows, sourceRecordCount: adminData.recordCount, skippedInvalidAdminRows: adminData.records.length - validAdminRecords.length }));
 
 }
 
@@ -388,10 +526,98 @@ async function main() {
   const details = [];
   try {
     await ensureSchema(client);
+    await client.query("DELETE FROM radar_authorized_flow_evidence WHERE expires_at < NOW()");
     const started = await client.query(
       "INSERT INTO radar_collection_runs(status) VALUES ('running') RETURNING id"
     );
     runId = started.rows[0].id;
+
+    try {
+      const hardwareLeads = await syncPublicHardwareListingLeads(client);
+      success += 1;
+      details.push({ source:"public_hardware_listing_leads", status:"ok", ...hardwareLeads });
+      console.log(JSON.stringify({ publicHardwareListingLeads:hardwareLeads }));
+    } catch (error) {
+      failure += 1;
+      details.push({ source:"public_hardware_listing_leads", status:"error", error:String(error.message || error).slice(0,300) });
+      console.error("Public hardware listing lead sync failed:",error);
+    }
+
+    try {
+      const infra = await collectPublicInfrastructureIntel();
+      let infraRows = 0;
+      let infraEvents = 0;
+      for (const observation of infra.observations || []) {
+        await client.query("BEGIN");
+        try {
+        const snapshot = buildInfrastructureSnapshot(observation);
+        const previousResult = await client.query(
+          "SELECT snapshot_payload FROM radar_public_infrastructure_snapshots WHERE hostname=$1",
+          [observation.hostname]
+        );
+        const previousSnapshot = previousResult.rows[0]?.snapshot_payload || null;
+        const detectedEvents = diffInfrastructureSnapshots(previousSnapshot, snapshot);
+        for (const event of detectedEvents) {
+          await client.query(
+            `INSERT INTO radar_public_infrastructure_events
+              (observed_at,hostname,event_type,changed_fields,previous_snapshot,current_snapshot)
+             VALUES ($1,$2,$3,$4::jsonb,$5::jsonb,$6::jsonb)`,
+            [observation.observedAt, observation.hostname, event.eventType,
+             JSON.stringify(event.changedFields), JSON.stringify(previousSnapshot),
+             JSON.stringify(snapshot)]
+          );
+          infraEvents += 1;
+        }
+        await client.query(
+          `INSERT INTO radar_public_infrastructure_snapshots(hostname,observed_at,snapshot_payload,updated_at)
+           VALUES($1,$2,$3::jsonb,NOW())
+           ON CONFLICT(hostname) DO UPDATE SET observed_at=EXCLUDED.observed_at,
+             snapshot_payload=EXCLUDED.snapshot_payload,updated_at=NOW()`,
+          [observation.hostname, observation.observedAt, JSON.stringify(snapshot)]
+        );
+        const addresses = observation.publicAddresses || [];
+        const rows = addresses.length ? addresses : [null];
+        for (const address of rows) {
+          await client.query(
+            `INSERT INTO radar_public_infrastructure_observations
+              (observed_at,hostname,ip,record_type,dns_ttl,provider,service_role,
+               routing_prefix,asns,rdap_metadata,evidence_url,raw_payload,address_role,bgp_metadata)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11,$12::jsonb,$13,$14::jsonb)`,
+            [
+              observation.observedAt, observation.hostname, address?.ip || null,
+              address?.recordType || null, address?.ttl ?? null, observation.provider,
+              observation.role, address?.routing?.prefix || null,
+              JSON.stringify(address?.routing?.asns || []),
+              JSON.stringify(address?.registration || null), observation.evidenceUrl,
+              JSON.stringify({ ...observation, publicAddresses: undefined, address }),
+              address?.addressRole || "no_public_address_answer",
+              JSON.stringify(address?.bgp || null),
+            ]
+          );
+          infraRows += 1;
+        }
+        await client.query("COMMIT");
+        } catch (error) {
+          await client.query("ROLLBACK");
+          throw error;
+        }
+      }
+      details.push({
+        source: "public_infrastructure_intel",
+        status: infra.failures?.length ? "partial" : "ok",
+        observations: infra.observations?.length || 0,
+        addressRows: infraRows,
+        changeEvents: infraEvents,
+        failures: infra.failures || [],
+        requestCache: infra.requestCache || null,
+        evidenceScope: "public_pool_infrastructure",
+        minerAttribution: "not_established",
+      });
+      console.log(JSON.stringify({ publicInfrastructureIntel: { observations: infra.observations?.length || 0, addressRows: infraRows, changeEvents: infraEvents, failures: infra.failures || [], requestCache: infra.requestCache || null } }));
+    } catch (error) {
+      details.push({ source: "public_infrastructure_intel", status: "error", error: String(error.message || error).slice(0, 300) });
+      console.error("Public infrastructure intelligence failed:", error);
+    }
 
     try {
       const settlementSync = await syncHotSettlementPoints(client);
@@ -431,6 +657,12 @@ async function main() {
       "UPDATE radar_collection_runs SET finished_at=NOW(), status=$2, successful_sources=$3, failed_sources=$4, notes=$5::jsonb WHERE id=$1",
       [runId, failure === 0 ? "success" : success > 0 ? "partial" : "failed", success, failure, JSON.stringify({ details, geographic_scope: GEOGRAPHIC_SCOPE, local_detection_count: 0, local_detection_status: "not_established_by_global_or_pool_data" })]
     );
+    if (process.env.MOTHERDUCK_TOKEN) {
+      const mirror = await syncMotherDuck(client);
+      details.push({ source: "motherduck_analytics_mirror", status: mirror.status, rowsCopied: mirror.rowsCopied || 0 });
+    } else {
+      console.log("MotherDuck sync not configured; PostgreSQL remains the source of truth.");
+    }
     console.log(JSON.stringify({ runId, successfulSources: success, failedSources: failure, details }));
     if (success === 0) process.exitCode = 1;
   } catch (error) {

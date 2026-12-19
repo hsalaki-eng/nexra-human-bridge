@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "NEXRA-ASIC-MASTER-CATALOG",
+  "updated_at": "2026-12-18",
+  "purpose": "Reference metadata for interpreting owner-authorized miner telemetry. This catalog is not a remote device detector and does not establish physical location.",
+  "confidence_scale": {
+    "A": "Manufacturer documentation or manufacturer source code for the stated field/model scope",
+    "B": "Multiple consistent technical sources; exact manufacturer provenance may be incomplete",
+    "C": "Open-hardware or community reverse-engineering reference",
+    "D": "Single repair-market or vendor listing; lead only",
+    "U": "Unverified or insufficient evidence"
+  },
+  "models": [
+    {
+      "manufacturer": "Bitmain",
+      "model_family": "Antminer S19 XP",
+      "algorithm": "SHA-256",
+      "asic_chip": "BM1366",
+      "chip_mapping_confidence": "C",
+      "telemetry_fields_documented": ["asic_frequency", "chip_count", "per_hashboard_hashrate", "inlet_temperature", "outlet_temperature", "fan_status", "error_state"],
+      "notes": "Field availability and labels vary by firmware release. Use model/firmware-specific adapter validation.",
+      "source_ids": ["turn534677search121", "turn155140search5", "turn155140search0"]
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model_family": "Antminer S19k Pro",
+      "algorithm": "SHA-256",
+      "asic_chip": "BM1366",
+      "chip_mapping_confidence": "C",
+      "telemetry_fields_documented": [],
+      "notes": "Chip-family association is community-derived; do not treat as a manufacturer-certified BOM.",
+      "source_ids": ["turn155140search0", "turn155140search11"]
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model_family": "Antminer S21",
+      "algorithm": "SHA-256",
+      "asic_chip": "BM1368",
+      "chip_mapping_confidence": "C",
+      "telemetry_fields_documented": [],
+      "notes": "Chip association is community/open-source derived; core geometry remains incomplete in cited references.",
+      "source_ids": ["turn155140search1", "turn155140search14"]
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model_family": "Antminer S21 Pro",
+      "algorithm": "SHA-256",
+      "asic_chip": "BM1370",
+      "chip_mapping_confidence": "C",
+      "telemetry_fields_documented": [],
+      "notes": "Chip-family association is community/open-source derived, not a location signature.",
+      "source_ids": ["turn155140search15", "turn155140search8"]
+    }
+  ],
+  "power_supply_families": [
+    {
+      "manufacturer": "Bitmain",
+      "family": "APW12",
+      "variants": [
+        {"part": "APW121215", "output_voltage_range_v": [12, 15]},
+        {"part": "APW121417", "output_voltage_range_v": [14, 17]},
+        {"part": "APW12A", "notes": "Variant associated with 277 V input use; verify exact model compatibility"}
+      ],
+      "compatibility_policy": "Never infer interchangeability from family name. Resolve exact miner model, PSU variant, cable and connector against the manufacturer compatibility matrix.",
+      "confidence": "A",
+      "source_ids": ["turn530948search2", "turn530948search5", "turn530948search6"]
+    },
+    {
+      "manufacturer": "Bitmain",
+      "part": "APW121417b",
+      "input_voltage_v_ac": [200, 240],
+      "input_frequency_hz": [47, 63],
+      "power_factor_full_load_min": 0.99,
+      "cooling": "forced_air",
+      "confidence": "A",
+      "notes": "Electrical characteristics are reference metadata only; PSU identity is not remotely observable and is not a unique miner fingerprint.",
+      "source_ids": ["turn530948search0"]
+    }
+  ],
+  "component_leads": [
+    {
+      "manufacturer": "MicroBT",
+      "part": "KF1978E",
+      "reported_compatibility": ["selected M50S", "selected M60S", "selected M63S"],
+      "confidence": "D",
+      "evidence_type": "third_party_repair_listing",
+      "notes": "Not a manufacturer BOM; retain as an unverified repair-market lead."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "part": "KF1980E",
+      "reported_compatibility": ["selected M60", "selected M61"],
+      "confidence": "D",
+      "evidence_type": "third_party_repair_listing",
+      "notes": "Not a manufacturer BOM; retain as an unverified repair-market lead."
+    }
+  ],
+  "firmware_interfaces": [
+    {
+      "family": "Bitmain cgminer API",
+      "documented_command_families": ["version", "config", "summary", "pools", "devs", "stats"],
+      "possible_fields": ["asic_count", "chain_count", "frequency", "voltage", "fan_rpm", "temperature", "hardware_error_rate"],
+      "confidence": "A",
+      "access_rule": "Use only on equipment owned by or explicitly administered by the telemetry provider; keep API bound to trusted local management networks.",
+      "source_ids": ["turn530948search3", "turn534677search4", "turn534677search8"]
+    },
+    {
+      "family": "Braiins OS REST/API",
+      "documented_paths": ["/api/v1/miner/details", "/api/v1/miner/stats", "/api/v1/miner/log/{log_type}"],
+      "documented_data_groups": ["model", "firmware", "control_board", "statistics", "power", "pools", "errors", "fans", "temperatures"],
+      "confidence": "A",
+      "source_ids": ["turn534677search1", "turn534677search7"]
+    },
+    {
+      "family": "Canaan miner logs",
+      "documented_data_groups": ["uptime", "firmware", "pool_disconnect_reconnect_events", "active_hashboard_count", "restart_reason", "local_work", "board_error_rate", "hardware_errors"],
+      "privacy_exclusions": ["device_DNA", "serial_number", "MAC_address", "worker_name", "pool_username", "credentials"],
+      "confidence": "A",
+      "source_ids": ["turn530948search128", "turn530948search129"]
+    }
+  ],
+  "privacy_and_location_rules": {
+    "allowed_ingestion": "Owner-consented or explicitly administered telemetry only; aggregate into coarse time buckets and bands before retention.",
+    "strip_fields": ["serial_number", "device_DNA", "MAC_address", "private_or_public_IP", "worker_name", "pool_username", "credentials", "unique_device_identifiers"],
+    "never_treat_as_local_presence_proof": ["ASIC_chip_part_number", "PSU_part_number", "Stratum_endpoint", "pool_hostname", "ASN", "GeoIP", "TLS_certificate", "open_port", "global_pool_statistics"],
+    "location_claim_requirement": "A local candidate requires at least two independent authorized local evidence domains, persistence over time, and explicit testing of alternative explanations. Public network context alone is never sufficient.",
+    "vpn_proxy_caveat": "VPN, proxy, pool proxy and remote management endpoints can separate observed network geography from equipment geography."
+  },
+  "data_quality": {
+    "unknown_values": "Represent as null or an empty array; do not infer missing specifications.",
+    "source_provenance": "Preserve source identifiers, source type, retrieval date, model/firmware scope and confidence for every populated technical claim.",
+    "status": "Research reference catalog; not a verified inventory of devices in Varamin, Pishva, Qarchak, Pakdasht, Damavand, Firuzkuh or Pardis."
+  }
+}

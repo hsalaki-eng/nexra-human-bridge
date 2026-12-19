@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "project": "NEXRA Mining Radar",
+  "recorded_date": "2026-12-18",
+  "lead_id": "TRM-NOBITEX-DORMANT-MINING-RESERVES-2026",
+  "source": {
+    "publisher": "TRM Labs",
+    "title": "Understanding Nobitex: Iran’s Largest Crypto Exchange",
+    "published": "2026-03-03",
+    "url": "https://www.trmlabs.com/es/resources/blog/understanding-nobitex-irans-largest-crypto-exchange",
+    "evidence_lines": [
+      21,
+      44,
+      45,
+      46
+    ]
+  },
+  "reported_observation": {
+    "asset": "BTC",
+    "receiving_entity": "Nobitex",
+    "receiving_wallet_description": "newly created Bitcoin address associated with Nobitex; exact address not disclosed in public article",
+    "amount_usd_approx": 2700000,
+    "upstream_wallet_count": "more than 100",
+    "upstream_wallet_characteristic": "previously dormant mining-linked wallets; rewards accumulated in 2021 and 2022",
+    "consolidation_window_days": 10,
+    "timing": "after the June 2025 breach",
+    "pools_named": [
+      "EMCD",
+      "ViaBTC"
+    ],
+    "pool_attribution": "majority of upstream flows traced by TRM to EMCD and ViaBTC"
+  },
+  "evidence_classification": {
+    "pool_to_exchange_link": "reported by professional blockchain analytics provider",
+    "miner_origin": "mining-linked historical wallet provenance reported; underlying wallet graph not publicly disclosed",
+    "physical_location": "not established",
+    "iranian_county_presence": "not established",
+    "miner_source_ip_or_vpn": "not established",
+    "payout_schedule": "not established"
+  },
+  "nexra_relevance": "This is a high-value historical lead directly connecting mining-reward provenance from two global pools (EMCD and ViaBTC) to an exchange-associated BTC consolidation wallet. It justifies prioritizing EMCD and ViaBTC pool payout architecture and historical pool-to-exchange flows. It does not prove that the originating mining devices were physically located in Iran or any target county.",
+  "follow_up_requirements": [
+    "Obtain a public, independently verifiable transaction identifier or wallet address from a source that lawfully discloses it.",
+    "Do not infer the undisclosed address from article images, transaction shapes, or guesses.",
+    "Separate pool coinbase rewards from pool participant payouts and later exchange consolidation.",
+    "Keep any future geographic inference separate from pool attribution and exchange ownership."
+  ]
+}

@@ -1,0 +1,120 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  isPrivateWhatsminerAddress,
+  parseWhatsminerFrame,
+  encodeWhatsminerRequest,
+  buildWhatsminerObservation,
+  loadWhatsminerConfig,
+  requestWhatsminer,
+} from "../agent/nexra-whatsminer-agent.js";
+
+const frame = (value) => {
+  const payload = Buffer.from(JSON.stringify(value));
+  const header = Buffer.alloc(4);
+  header.writeUInt32LE(payload.length, 0);
+  return Buffer.concat([header, payload]);
+};
+
+test("WhatsMiner agent accepts only private IPv4 endpoints", () => {
+  assert.equal(isPrivateWhatsminerAddress("192.168.1.25"), true);
+  assert.equal(isPrivateWhatsminerAddress("10.0.0.4"), true);
+  assert.equal(isPrivateWhatsminerAddress("172.31.0.1"), true);
+  assert.equal(isPrivateWhatsminerAddress("172.32.0.1"), false);
+  assert.equal(isPrivateWhatsminerAddress("1.1.1.1"), false);
+  assert.equal(isPrivateWhatsminerAddress("miner.local"), false);
+});
+
+test("WhatsMiner framing uses four-byte little-endian lengths", () => {
+  const request = encodeWhatsminerRequest("get.miner.status", "summary");
+  assert.equal(request.readUInt32LE(0), request.length - 4);
+  assert.deepEqual(JSON.parse(request.subarray(4).toString()), { cmd: "get.miner.status", param: "summary" });
+  const response = { code: 0, when: 1, msg: { summary: { "hash-average": 100 } }, desc: "get.miner.status" };
+  assert.deepEqual(parseWhatsminerFrame(frame(response), "get.miner.status"), response);
+  assert.throws(() => parseWhatsminerFrame(frame({ code: -1, msg: {}, desc: "get.miner.status" }), "get.miner.status"), /failed/);
+  assert.throws(() => parseWhatsminerFrame(frame(response), "get.device.info"), /mismatch/);
+  assert.throws(() => encodeWhatsminerRequest("set.miner.power", 3500), /read-only/);
+});
+
+test("WhatsMiner observation preserves ASIC board fingerprints and measured power without serial or network identity", () => {
+  const built = buildWhatsminerObservation({
+    minerInfo: {
+      working: "true", type: "M50S", "hash-board": "H70", "board-num": "3",
+      chipdata0: "H35A07-22020801 BINV01-196803C",
+      chipdata1: "H35A07-22020801 BINV01-196803C",
+      "miner-sn": "PRIVATE-MINER-SERIAL", pcbsn0: "PRIVATE-PCB-SERIAL",
+      ip: "192.168.1.25", mac: "AA:BB:CC:DD:EE:FF",
+    },
+    systemInfo: { fwversion: "20240722.07.51.REL", "control-board-version": "CB6V10" },
+    powerInfo: { pin: 3264, vin: 220.5, iin: 14.8, fanspeed: 6112, temp0: 41.3, sn: "PRIVATE-PSU-SERIAL" },
+    summary: {
+      elapsed: 1074, "hash-average": 101.847, "hash-realtime": 102.072,
+      "power-realtime": 3268, "board-temperature": [69.6,70.1,72.3],
+      "chip-temp-min": 83.2, "chip-temp-avg": 92.9, "chip-temp-max": 100.3,
+      "environment-temperature": 34.8, "fan-speed-in": 4980, "fan-speed-out": 5070,
+      "power-on-stats": { "total-pool-ths": 1832965 },
+    },
+    edevs: [
+      { id: 0, slot: 0, "hash-average": 33.972, "effective-chips": 70, "chip-temp-avg": 92.2 },
+      { id: 1, slot: 1, "hash-average": 33.743, "effective-chips": 70, "chip-temp-avg": 91.1 },
+      { id: 2, slot: 2, "hash-average": 34.356, "effective-chips": 70, "chip-temp-avg": 95.7 },
+    ],
+    config: {
+      assetToken: "asset_token_abcdefghijklmnop",
+      consentReceiptId: "consent-receipt-2026",
+      consentValidFrom: "2026-01-01T00:00:00Z",
+      consentValidUntil: "2027-01-01T00:00:00Z",
+      location: { status: "unknown", method: "none" },
+    },
+    previousCounters: { poolAcceptedWorkThs: 1832960 },
+    now: Date.parse("2026-12-16T04:00:00Z"),
+  });
+  const o = built.observation;
+  assert.equal(o.device.manufacturer, "MicroBT");
+  assert.equal(o.device.model, "M50S");
+  assert.equal(o.device.controllerBoard, "CB6V10");
+  assert.equal(o.device.hashboardCount, 3);
+  assert.equal(o.asic.chipFamily, "other");
+  assert.equal(o.asic.source, "device_api");
+  assert.equal(o.asic.countTotal, 210);
+  assert.equal(o.asic.vendorChipDataCode, "196803C");
+  assert.equal(o.asic.chipCountSemantics, "effective_chips_reported");
+  assert.equal(o.hashboards[0].pcbFamily, "H70");
+  assert.equal(o.metrics.hashrateThS, 101.847);
+  assert.equal(o.metrics.acceptedSharesDelta, 0);
+  assert.equal(o.metrics.poolAcceptedWorkThsDelta, 5);
+  assert.equal(o.metrics.powerWatts, 3268);
+  assert.equal(o.metrics.inputVoltageV, 220.5);
+  assert.equal(o.metrics.inputCurrentA, 14.8);
+  assert.equal(o.metrics.minerWorkingReported, true);
+  const serialized = JSON.stringify(o);
+  for (const secret of ["PRIVATE-MINER-SERIAL","PRIVATE-PCB-SERIAL","PRIVATE-PSU-SERIAL","192.168.1.25","AA:BB:CC:DD:EE:FF"]) {
+    assert.equal(serialized.includes(secret), false);
+  }
+  assert.equal(serialized.includes("miner-sn"), false);
+});
+
+test("WhatsMiner config requires v3 port, HTTPS gateway, valid consent and explicit location evidence", () => {
+  const base = {
+    NEXRA_MINER_HOST: "192.168.1.25",
+    NEXRA_MINER_PORT: "4433",
+    NEXRA_GATEWAY_URL: "https://nexra-authorized-telemetry-gateway-production.up.railway.app",
+    NEXRA_SOURCE_ID: "owner-whatsminer-source",
+    NEXRA_INGEST_TOKEN: "local-secret",
+    NEXRA_ASSET_TOKEN: "asset_token_abcdefghijklmnop",
+    NEXRA_CONSENT_RECEIPT_ID: "consent-receipt-2026",
+    NEXRA_CONSENT_VALID_FROM: "2026-01-01T00:00:00Z",
+    NEXRA_CONSENT_VALID_UNTIL: "2027-01-01T00:00:00Z",
+  };
+  assert.equal(loadWhatsminerConfig(base).location.status, "unknown");
+  assert.throws(() => loadWhatsminerConfig({ ...base, NEXRA_MINER_HOST: "8.8.8.8" }), /private\/local/);
+  assert.throws(() => loadWhatsminerConfig({ ...base, NEXRA_MINER_PORT: "4028" }), /4433/);
+  assert.throws(() => loadWhatsminerConfig({ ...base, NEXRA_GATEWAY_URL: "http://example.test" }), /HTTPS/);
+  assert.throws(() => loadWhatsminerConfig({ ...base, NEXRA_SITE_TOKEN: "site_token_abcdefghijkl" }), /evidence method/);
+  assert.equal(loadWhatsminerConfig({ ...base, NEXRA_SITE_TOKEN: "site_token_abcdefghijkl", NEXRA_LOCATION_EVIDENCE_METHOD: "authorized_site_inventory" }).location.status, "coarse_verified");
+});
+
+test("WhatsMiner agent refuses all write commands before connecting", async () => {
+  await assert.rejects(requestWhatsminer("192.168.1.25", 4433, "set.miner.power", 3500), /read-only/);
+  await assert.rejects(requestWhatsminer("192.168.1.25", 4028, "get.device.info", "miner"), /4433/);
+});
