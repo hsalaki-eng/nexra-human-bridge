@@ -1,0 +1,33 @@
+name: NEXRA WhatsMiner agent regression tests
+
+on:
+  pull_request:
+    paths:
+      - "mining-radar-worker/agent/nexra-whatsminer-agent.js"
+      - "mining-radar-worker/src/asic-telemetry-ingest.js"
+      - "mining-radar-worker/test/whatsminer-agent.test.js"
+      - "mining-radar-worker/test/asic-telemetry-ingest.test.js"
+      - "mining-radar-worker/package.json"
+      - ".github/workflows/nexra-whatsminer-agent-tests.yml"
+  push:
+    branches:
+      - "fix/whatsminer-accepted-share-evidence"
+    paths:
+      - "mining-radar-worker/agent/nexra-whatsminer-agent.js"
+      - "mining-radar-worker/src/asic-telemetry-ingest.js"
+      - "mining-radar-worker/test/whatsminer-agent.test.js"
+      - "mining-radar-worker/test/asic-telemetry-ingest.test.js"
+      - "mining-radar-worker/package.json"
+      - ".github/workflows/nexra-whatsminer-agent-tests.yml"
+
+jobs:
+  whatsminer-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run WhatsMiner and ASIC telemetry tests
+        working-directory: mining-radar-worker
+        run: npm run test:whatsminer
