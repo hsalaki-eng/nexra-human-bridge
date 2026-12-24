@@ -12,7 +12,16 @@ on:
   push:
     branches:
       - "fix/whatsminer-accepted-share-evidence"
+      - "research/public-infrastructure-intel"
     paths:
+      - "mining-radar-worker/agent/nexra-whatsminer-agent.js"
+      - "mining-radar-worker/src/asic-telemetry-ingest.js"
+      - "mining-radar-worker/test/whatsminer-agent.test.js"
+      - "mining-radar-worker/test/asic-telemetry-ingest.test.js"
+      - "mining-radar-worker/package.json"
+      - ".github/workflows/nexra-whatsminer-agent-tests.yml"
+  workflow_dispatch: {}
+  paths:
       - "mining-radar-worker/agent/nexra-whatsminer-agent.js"
       - "mining-radar-worker/src/asic-telemetry-ingest.js"
       - "mining-radar-worker/test/whatsminer-agent.test.js"
