@@ -41,7 +41,9 @@ test("authorization review requires an exact reference and leaves the source dis
   let params;
   const client = { async query(_sql, values) {
     params = values;
-    return { rows: [{ source_id: values[0], authorization_verified: true, enabled: false }] };
+    return { rows: values[1] === input.authorizationReference
+      ? [{ source_id: values[0], authorization_verified: true, enabled: false }]
+      : [] };
   }};
   const result = await verifyTelemetrySourceAuthorization(client, {
     sourceId: input.sourceId, authorizationReference: input.authorizationReference,
