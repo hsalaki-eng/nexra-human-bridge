@@ -7,7 +7,11 @@ import {
   buildWhatsminerObservation,
   loadWhatsminerConfig,
   requestWhatsminer,
+  collectAndSendWhatsminer,
 } from "../agent/nexra-whatsminer-agent.js";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const frame = (value) => {
   const payload = Buffer.from(JSON.stringify(value));
@@ -132,5 +136,102 @@ test("WhatsMiner accepted-share counter reset is handled without negative deltas
     config: { assetToken: "asset_token_abcdefghijklmnop", consentReceiptId: "consent-receipt-2026", consentValidFrom: "2026-01-01T00:00:00Z", consentValidUntil: "2027-01-01T00:00:00Z", location: { status: "unknown", method: "none" } },
     previousCounters: { acceptedSharesByPool: { "1": 900 } }, now: Date.parse("2026-12-16T04:00:00Z"),
   });
-  assert.equal(built.observation.metrics.acceptedSharesDelta, 2);
+  assert.equal(built.observation.metrics.acceptedSharesDelta, 0);
+  assert.equal(built.observation.metrics.acceptedSharesCounterStatus, "counter_reset");
+});
+
+
+function buildCounterObservation({ pools, previousCounters = {}, poolsAvailable = true }) {
+  return buildWhatsminerObservation({
+    minerInfo: { "hash-board": "H70", "board-num": "1" },
+    systemInfo: {}, powerInfo: {}, summary: { "hash-average": 100 },
+    pools, poolsAvailable, edevs: [],
+    config: {
+      assetToken: "asset_token_abcdefghijklmnop",
+      consentReceiptId: "consent-receipt-2026",
+      consentValidFrom: "2026-01-01T00:00:00Z",
+      consentValidUntil: "2027-01-01T00:00:00Z",
+      location: { status: "unknown", method: "none" },
+    },
+    previousCounters,
+    now: Date.parse("2026-12-16T04:00:00Z"),
+  });
+}
+
+test("first accepted-share observation establishes a baseline and is not activity evidence", () => {
+  const built = buildCounterObservation({ pools: [{ id: 1, Accepted: 100 }] });
+  assert.equal(built.observation.metrics.acceptedSharesDelta, 0);
+  assert.equal(built.observation.metrics.acceptedSharesCounterStatus, "baseline");
+  assert.deepEqual(built.nextCounters.acceptedSharesByPool, { "1": 100 });
+});
+
+test("accepted-share increments are measured only against a prior stable pool counter", () => {
+  const built = buildCounterObservation({
+    pools: [{ id: 1, Accepted: 103 }],
+    previousCounters: { acceptedSharesByPool: { "1": 100 } },
+  });
+  assert.equal(built.observation.metrics.acceptedSharesDelta, 3);
+  assert.equal(built.observation.metrics.acceptedSharesCounterStatus, "measured_delta");
+});
+
+test("empty or unavailable pool data preserves prior counters and marks the metric unavailable", () => {
+  const previous = { acceptedSharesByPool: { "1": 900 }, poolAcceptedWorkThs: 123 };
+  const built = buildCounterObservation({ pools: [], poolsAvailable: false, previousCounters: previous });
+  assert.equal(built.observation.metrics.acceptedSharesDelta, 0);
+  assert.equal(built.observation.metrics.acceptedSharesCounterStatus, "unavailable");
+  assert.deepEqual(built.nextCounters.acceptedSharesByPool, { "1": 900 });
+  assert.equal(built.nextCounters.poolAcceptedWorkThs, 123);
+});
+
+test("pool counters without stable IDs are not tracked by array position", () => {
+  const built = buildCounterObservation({ pools: [{ Accepted: 50 }] });
+  assert.equal(built.observation.metrics.acceptedSharesDelta, 0);
+  assert.equal(built.observation.metrics.acceptedSharesCounterStatus, "untrackable_pool_identity");
+  assert.deepEqual(built.nextCounters.acceptedSharesByPool, {});
+});
+
+test("malformed accepted-share strings are rejected instead of partially parsed", () => {
+  const built = buildCounterObservation({ pools: [{ id: 1, Accepted: "12shares" }] });
+  assert.equal(built.observation.metrics.acceptedSharesDelta, 0);
+  assert.equal(built.observation.metrics.acceptedSharesCounterStatus, "unavailable");
+  assert.equal(built.observation.metrics.hashrateThS, 100);
+});
+
+test("unsupported pools API does not block independent device telemetry", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "nexra-whatsminer-"));
+  const statePath = join(dir, "state.json");
+  const prior = { source1: { acceptedSharesByPool: { "1": 900 }, poolAcceptedWorkThs: 456 } };
+  await writeFile(statePath, JSON.stringify(prior));
+  const calls = [];
+  const requestImpl = async (_host, _port, command, param) => {
+    calls.push([command, param]);
+    if (command === "get.miner.status" && param === "pools") throw new Error("unsupported pools API");
+    if (command === "get.device.info" && param === "miner") return { msg: { type: "M50S", "hash-board": "H70", "board-num": "1" } };
+    if (command === "get.device.info" && param === "system") return { msg: { fwversion: "test" } };
+    if (command === "get.device.info" && param === "power") return { msg: {} };
+    if (command === "get.miner.status" && param === "summary") return { msg: { summary: { "hash-average": 100 } } };
+    if (command === "get.miner.status" && param === "edevs") return { msg: { edevs: [] } };
+    throw new Error("unexpected request");
+  };
+  let sentBody;
+  try {
+    await collectAndSendWhatsminer({
+      host: "192.168.1.25", port: 4433, gatewayUrl: "https://gateway.example",
+      ingestToken: "test-token", sourceId: "source1", statePath, intervalSeconds: 300,
+    }, {
+      requestImpl,
+      fetchImpl: async (_url, options) => {
+        sentBody = JSON.parse(options.body);
+        return { ok: true, json: async () => ({ received: 1 }) };
+      },
+      now: Date.parse("2026-12-16T04:00:00Z"),
+    });
+    assert.equal(sentBody.observations[0].metrics.acceptedSharesDelta, 0);
+    assert.equal(sentBody.observations[0].metrics.acceptedSharesCounterStatus, "unavailable");
+    assert.equal(calls.some(([command, param]) => command === "get.miner.status" && param === "edevs"), true);
+    const saved = JSON.parse(await readFile(statePath, "utf8"));
+    assert.deepEqual(saved.source1.acceptedSharesByPool, { "1": 900 });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
