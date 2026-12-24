@@ -122,7 +122,7 @@ async function ensureSchema(client) {
     CREATE TABLE IF NOT EXISTS radar_authorized_locations (
       location_ref TEXT PRIMARY KEY,
       county TEXT NOT NULL CHECK (county IN
-        ('ورامین','پاکدشت','پیشوا','قرچک','دماوند','فیروزکوه')),
+        ('ورامین','پاکدشت','پیشوا','قرچک','دماوند','فیروزکوه','پردیس')),
       locality TEXT,
       latitude DOUBLE PRECISION NOT NULL CHECK (latitude BETWEEN -90 AND 90),
       longitude DOUBLE PRECISION NOT NULL CHECK (longitude BETWEEN -180 AND 180),
@@ -133,6 +133,21 @@ async function ensureSchema(client) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CHECK (length(trim(authorization_reference)) > 0)
     );
+    DO $nexra_scope$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+         WHERE conrelid = 'radar_authorized_locations'::regclass
+           AND conname = 'radar_authorized_locations_county_scope_v2_check'
+      ) THEN
+        ALTER TABLE radar_authorized_locations
+          DROP CONSTRAINT IF EXISTS radar_authorized_locations_county_check;
+        ALTER TABLE radar_authorized_locations
+          ADD CONSTRAINT radar_authorized_locations_county_scope_v2_check
+          CHECK (county IN ('ورامین','پاکدشت','پیشوا','قرچک','دماوند','فیروزکوه','پردیس'));
+      END IF;
+    END
+    $nexra_scope$;
     CREATE INDEX IF NOT EXISTS radar_authorized_locations_county_idx
       ON radar_authorized_locations(county, verified);
     CREATE TABLE IF NOT EXISTS radar_authorized_flow_evidence (
@@ -369,6 +384,7 @@ const GEOGRAPHIC_SCOPE = {
     { name: "قرچک", towns: ["قرچک"] },
     { name: "دماوند", towns: ["دماوند", "کیلان", "آبسرد", "رودهن", "آبعلی"] },
     { name: "فیروزکوه", towns: ["فیروزکوه", "ارجمند"] },
+    { name: "پردیس", towns: ["پردیس", "بومهن"] },
   ],
   includeAllVillagesAndRuralSettlements: true,
   villageBoundaryStatus: "pending_official_boundary_dataset",
@@ -478,8 +494,9 @@ const HOT_COUNTY_ALIASES = new Map([
   ["damavand","دماوند"],["damavandcounty","دماوند"],
   ["firuzkuh","فیروزکوه"],["firuzkuhcounty","فیروزکوه"],
   ["firuzkoh","فیروزکوه"],["firoozkooh","فیروزکوه"],["firoozkuh","فیروزکوه"],
+  ["pardis","پردیس"],["pardiscounty","پردیس"],
   ["فیروزکوه","فیروزکوه"],["ورامین","ورامین"],["پاکدشت","پاکدشت"],
-  ["پیشوا","پیشوا"],["قرچک","قرچک"],["دماوند","دماوند"]
+  ["پیشوا","پیشوا"],["قرچک","قرچک"],["دماوند","دماوند"],["پردیس","پردیس"]
 ]);
 
 async function syncHotSettlementPoints(client) {
@@ -529,7 +546,7 @@ async function syncHotSettlementPoints(client) {
 
   await client.query("BEGIN");
   try {
-    await client.query("DELETE FROM radar_settlement_points WHERE source='HOT/OSM' AND county = ANY($1::text[])",[["ورامین","پاکدشت","پیشوا","قرچک","دماوند","فیروزکوه"]]);
+    await client.query("DELETE FROM radar_settlement_points WHERE source='HOT/OSM' AND county = ANY($1::text[])",[["ورامین","پاکدشت","پیشوا","قرچک","دماوند","فیروزکوه","پردیس"]]);
     const insertSql = "INSERT INTO radar_settlement_points " +
       "(osm_id,name,name_fa,name_en,place_class,longitude,latitude,province,county,adm1_pcode,adm2_pcode,source,source_snapshot,license,metadata) " +
       "SELECT x.osm_id,x.name,x.name_fa,x.name_en,x.place_class,x.longitude,x.latitude,x.province,x.county,x.adm1_pcode,x.adm2_pcode,x.source,NULLIF(x.source_snapshot,'')::date,x.license,x.metadata " +
