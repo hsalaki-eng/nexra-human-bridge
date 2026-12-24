@@ -4,6 +4,7 @@ import pg from "pg";
 import { persistAuthorizedFlowBatch } from "./authorized-telemetry-ingest.js";
 import { ensureAsicTelemetrySchema, persistAsicTelemetryBatch } from "./asic-telemetry-ingest.js";
 import { syncPublicHardwareListingLeads } from "./hardware-listing-ingest.js";
+import { buildLocalDetectionReadiness } from "./local-detection-readiness.js";
 
 const { Pool } = pg;
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -73,6 +74,47 @@ async function handle(request, response) {
       return send(response, 200, { ok: true, service: "nexra-authorized-telemetry-gateway" });
     } catch {
       return send(response, 503, { ok: false });
+    }
+  }
+
+  if (url.pathname === "/v1/radar/local-detection/readiness" && request.method === "GET") {
+    try {
+      return send(response, 200, await buildLocalDetectionReadiness(pool));
+    } catch (error) {
+      console.error("Local detection readiness unavailable:", String(error?.message || error).slice(0, 200));
+      return send(response, 503, { error: "Local detection readiness unavailable" });
+    }
+  }
+
+  if (url.pathname === "/v1/radar/local-detection/summary" && request.method === "GET") {
+    try {
+      const readiness = await buildLocalDetectionReadiness(pool);
+      return send(response, 200, {
+        status: readiness.status,
+        sources: {
+          registered: readiness.sources.registered,
+          activeAuthorized: readiness.sources.activeAuthorized,
+          lastSeenAt: readiness.sources.lastSeenAt,
+        },
+        evidence: {
+          retainedFlowRecords: readiness.evidence.retainedFlowRecords,
+          minerCandidates: readiness.evidence.minerCandidates,
+          verifiedLocalMiners: readiness.evidence.verifiedLocalMiners,
+          lastFlowObservedAt: readiness.evidence.lastFlowObservedAt,
+        },
+        deviceTelemetry: {
+          retainedObservations: readiness.deviceTelemetry.retainedObservations,
+          activeMiningDevices: readiness.deviceTelemetry.activeMiningDevices,
+          siteVerifiedActiveMiningDevices: readiness.deviceTelemetry.siteVerifiedActiveMiningDevices,
+          coarseLocationActiveMiningDevices: readiness.deviceTelemetry.coarseLocationActiveMiningDevices,
+          lastObservedAt: readiness.deviceTelemetry.lastObservedAt,
+        },
+        privacy: readiness.privacy,
+        evidenceScope: readiness.evidenceScope,
+      });
+    } catch (error) {
+      console.error("Local detection summary unavailable:", String(error?.message || error).slice(0, 200));
+      return send(response, 503, { error: "Local detection summary unavailable" });
     }
   }
 
