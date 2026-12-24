@@ -7,7 +7,7 @@ const MAX_FRAME_BYTES = 256 * 1024;
 const DEFAULT_INTERVAL_SECONDS = 300;
 const READ_COMMANDS = new Map([
   ["get.device.info", new Set(["miner", "system", "power"])],
-  ["get.miner.status", new Set(["summary", "edevs"])],
+  ["get.miner.status", new Set(["summary", "pools", "edevs"])],
 ]);
 
 export function isPrivateWhatsminerAddress(host) {
@@ -86,15 +86,30 @@ function chipCodeFromMinerInfo(minerInfo) {
   return [...codes].filter(Boolean).sort().join(",").slice(0, 80) || null;
 }
 
+function readAcceptedShareCounters(pools, previousByPool = {}) {
+  const nextByPool = {};
+  let delta = 0;
+  for (const [index, pool] of (Array.isArray(pools) ? pools : []).entries()) {
+    const current = getNumber(pool, ["Accepted", "accepted"]);
+    if (current == null) continue;
+    const key = String(pool.id ?? pool.POOL ?? index);
+    const previous = numeric(previousByPool[key]);
+    delta += Number.isFinite(previous) && current >= previous ? current - previous : current;
+    nextByPool[key] = Math.floor(current);
+  }
+  return { acceptedSharesDelta: Math.min(1_000_000_000, Math.floor(delta)), acceptedSharesByPool: nextByPool };
+}
+
 function locationFromConfig(config) {
   return config.location || { status: "unknown", method: "none" };
 }
 
-export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, summary, edevs, config, previousCounters = {}, now = Date.now() }) {
+export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, summary, pools = [], edevs, config, previousCounters = {}, now = Date.now() }) {
   const boards = boardReadings(edevs, minerInfo["hash-board"]);
   const hashboardsCount = Math.max(0, Math.min(32, Math.floor(numeric(minerInfo["board-num"]) ?? boards.length)));
   const hashrateThS = getNumber(summary, ["hash-average", "hash-realtime", "hash-15min", "hash-1min"]);
   const poolAcceptedWork = numeric(summary["power-on-stats"]?.["total-pool-ths"]);
+  const shareCounters = readAcceptedShareCounters(pools, previousCounters.acceptedSharesByPool || {});
   const poolAcceptedWorkThsDelta = poolAcceptedWork == null ? null :
     (Number.isFinite(previousCounters.poolAcceptedWorkThs) && poolAcceptedWork >= previousCounters.poolAcceptedWorkThs
       ? poolAcceptedWork - previousCounters.poolAcceptedWorkThs
@@ -140,7 +155,7 @@ export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, s
       hashboards: boards,
       metrics: {
         hashrateThS,
-        acceptedSharesDelta: 0,
+        acceptedSharesDelta: shareCounters.acceptedSharesDelta,
         rejectedSharesDelta: 0,
         uptimeSeconds: getNumber(summary, ["elapsed"]),
         temperaturesC: temps,
@@ -153,7 +168,7 @@ export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, s
       },
       location: locationFromConfig(config),
     },
-    nextCounters: { poolAcceptedWorkThs: poolAcceptedWork },
+    nextCounters: { poolAcceptedWorkThs: poolAcceptedWork, acceptedSharesByPool: shareCounters.acceptedSharesByPool },
   };
 }
 
@@ -251,11 +266,12 @@ export async function collectAndSendWhatsminer(config, { fetchImpl = fetch, now 
   const systemResponse = await requestWhatsminer(config.host, config.port, "get.device.info", "system");
   const powerResponse = await requestWhatsminer(config.host, config.port, "get.device.info", "power");
   const summaryResponse = await requestWhatsminer(config.host, config.port, "get.miner.status", "summary");
+  const poolsResponse = await requestWhatsminer(config.host, config.port, "get.miner.status", "pools");
   const edevsResponse = await requestWhatsminer(config.host, config.port, "get.miner.status", "edevs");
   const state = await readState(config.statePath);
   const built = buildWhatsminerObservation({
     minerInfo: minerResponse.msg, systemInfo: systemResponse.msg, powerInfo: powerResponse.msg,
-    summary: summaryResponse.msg.summary || {}, edevs: edevsResponse.msg.edevs || [],
+    summary: summaryResponse.msg.summary || {}, pools: poolsResponse.msg.pools || [], edevs: edevsResponse.msg.edevs || [],
     config, previousCounters: state[config.sourceId] || {}, now,
   });
   const response = await fetchImpl(config.gatewayUrl + "/v1/telemetry/devices", {
