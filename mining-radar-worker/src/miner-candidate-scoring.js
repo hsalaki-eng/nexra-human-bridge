@@ -49,9 +49,10 @@ export function scoreMinerCandidate(evidence = {}) {
     return { score, classification: "not_established", reasons, exclusions };
   }
 
-  const verifiedLocal = evidence.authorizedSubscriberMapping === true &&
-    evidence.deviceMapping === true &&
-    evidence.independentEndpointEvidence === true;
+  const verifiedLocal = evidence.authorizedLocalNetworkMapping === true ||
+    (evidence.authorizedSubscriberMapping === true &&
+      evidence.deviceMapping === true &&
+      evidence.independentEndpointEvidence === true);
 
   return {
     score,
