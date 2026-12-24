@@ -17,6 +17,7 @@ function fakeDb({ sources = {}, flows = {}, devices = {}, locations = {} } = {})
 test("readiness offers an owner-router path without ISP or CGNAT when no source is registered", async () => {
   const result = await buildLocalDetectionReadiness(fakeDb());
   assert.equal(result.status, "awaiting_owner_authorized_source");
+  assert.equal(result.geographicScope.includes("پردیس"), true);
   assert.equal(result.requiredEvidence[0].status, "missing");
   assert.equal(result.optionalEvidence[0].requiredForOwnerRouter, false);
   assert.match(result.nextOperationalDependency, /ISP access is not required/);
