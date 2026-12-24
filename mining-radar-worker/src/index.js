@@ -199,7 +199,7 @@ async function ensureSchema(client) {
               COALESCE((subscriber_ref_hash IS NOT NULL OR
                evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port')), FALSE));
       END IF;
-    END
+    END;
     $nexra$;
     CREATE INDEX IF NOT EXISTS radar_authorized_flow_time_idx
       ON radar_authorized_flow_evidence(observed_start_at DESC);
