@@ -7,7 +7,7 @@ The Railway production environment runs an hourly collector, a read-only radar A
 - Global Bitcoin network metrics and pool-level aggregate statistics.
 - Public DNS/RDAP/BGP infrastructure observations for known public mining-pool endpoints.
 - Public infrastructure snapshots and change events.
-- Administrative-division and populated-place coverage for ورامین، پاکدشت، پیشوا، قرچک، دماوند، فیروزکوه.
+- Administrative-division and populated-place coverage for ورامین، پاکدشت، پیشوا، قرچک، دماوند، فیروزکوه، پردیس.
 
 Global and pool-level measurements are not local miner detections. Public IP, ASN, RDAP, GeoIP, DNS, and endpoint addresses do not identify a miner or a subscriber. Public pool/proxy infrastructure is explicitly classified as infrastructure, not as a miner.
 
@@ -15,7 +15,7 @@ Global and pool-level measurements are not local miner detections. Public IP, AS
 
 Local miner attribution is disabled until a network operator or device owner explicitly authorizes telemetry collection and provides time-aligned supporting evidence. The gateway accepts approved NetFlow/IPFIX metadata and associated authorized mapping evidence. It does not scan private networks or collect packet payloads.
 
-A local verified classification requires repeated mining-protocol evidence, confidence/score thresholds, time-aligned subscriber and device mappings, independent endpoint corroboration, and a verified in-scope location authorization. Without those conditions, evidence remains unestablished or a non-local candidate.
+A local verified classification requires repeated mining-protocol evidence, confidence/score thresholds, a time-aligned authorized local mapping, and a verified in-scope location authorization. The owner-operated-router path accepts verified DHCP-lease, router-ARP, or switch-port mapping and does not require ISP subscriber or CGNAT records. The separate ISP-boundary path uses time-aligned subscriber and device mappings plus independent endpoint corroboration. Without those conditions, evidence remains unestablished or a non-local candidate.
 
 See [Authorized Telemetry Onboarding](../docs/NEXRA-authorized-telemetry-onboarding.md) for the pilot contract and payload specification. This document is not authorization to collect data.
 
