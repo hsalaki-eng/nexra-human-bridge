@@ -199,7 +199,7 @@ test("owner-operated router DHCP lease can verify local attribution without ISP 
     localNetworkMapping: {
       verified: true,
       method: "dhcp_lease",
-      referenceHash: "lan_lease_hash_01",
+      referenceHash: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       locationRef: "site-varamin-01",
       authorizationReference: "SITE-APPROVAL-01",
       validFrom: "2026-12-15T09:30:00Z",
@@ -210,7 +210,7 @@ test("owner-operated router DHCP lease can verify local attribution without ISP 
   assert.equal(result.mappingVerified, true);
   assert.equal(result.locationRef, "site-varamin-01");
   assert.equal(result.subscriberRefHash, null);
-  assert.equal(result.deviceRefHash, "lan_lease_hash_01");
+  assert.equal(result.deviceRefHash, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
   assert.equal(result.evidenceMetadata.localNetworkMappingMethod, "dhcp_lease");
 });
 
@@ -225,7 +225,7 @@ test("local router mapping alone cannot verify a miner without repeated protocol
     localNetworkMapping: {
       verified: true,
       method: "dhcp_lease",
-      referenceHash: "lan_lease_hash_02",
+      referenceHash: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       locationRef: "site-varamin-01",
       authorizationReference: "SITE-APPROVAL-01",
       validFrom: "2026-12-15T09:30:00Z",
@@ -242,7 +242,7 @@ test("owner-router verified local persistence checks the registered in-scope sit
     localNetworkMapping: {
       verified: true,
       method: "router_arp",
-      referenceHash: "lan_arp_hash_01",
+      referenceHash: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       locationRef: "site-varamin-02",
       authorizationReference: "SITE-APPROVAL-02",
       validFrom: "2026-12-15T09:30:00Z",
