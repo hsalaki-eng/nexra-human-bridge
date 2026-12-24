@@ -33,9 +33,13 @@ export function prepareAsicTelemetryObservation(source,input,now=Date.now()) {
   const m=input.metrics||{}, hashrate=m.hashrateThS==null?null:num(m.hashrateThS,"hashrateThS",0,1000000);
   const accepted=m.acceptedSharesDelta==null?0:int(m.acceptedSharesDelta,"acceptedSharesDelta",0,1e9);
   const rejected=m.rejectedSharesDelta==null?0:int(m.rejectedSharesDelta,"rejectedSharesDelta",0,1e9);
+  const counterStatuses = new Set(["measured_delta","baseline","counter_reset","unavailable","untrackable_pool_identity"]);
+  const acceptedSharesCounterStatus = counterStatuses.has(m.acceptedSharesCounterStatus)
+    ? m.acceptedSharesCounterStatus : "measured_delta";
   const metrics={
     hashrateThS:hashrate,
     acceptedSharesDelta:accepted,
+    acceptedSharesCounterStatus,
     rejectedSharesDelta:rejected,
     uptimeSeconds:m.uptimeSeconds==null?null:int(m.uptimeSeconds,"uptimeSeconds",0,315360000),
     temperaturesC:(m.temperaturesC||[]).map((v)=>num(v,"temperature",-20,150)),
@@ -52,7 +56,7 @@ export function prepareAsicTelemetryObservation(source,input,now=Date.now()) {
   if(!validLoc) throw new Error("Unsupported location evidence");
   const siteToken=loc.status==="unknown"?null:loc.siteToken;
   if(loc.status!=="unknown"&&(typeof siteToken!=="string"||!/^[A-Za-z0-9_-]{16,128}$/.test(siteToken))) throw new Error("Verified location requires pseudonymous siteToken");
-  return {observationId:input.observationId||randomUUID(),observedAt:new Date(observed).toISOString(),consentReceiptId:c.receiptId.trim(),assetToken:d.assetToken,device:{manufacturer:d.manufacturer.trim().slice(0,80),model:d.model.trim().slice(0,100),firmware:d.firmware.trim().slice(0,100),controllerBoard:d.controllerBoard?String(d.controllerBoard).slice(0,100):null,hashboardCount:d.hashboardCount==null?normalizedBoards.length:int(d.hashboardCount,"hashboardCount",0,32)},asic:{chipFamily:family,source:asicSource,countTotal:a.countTotal==null?null:int(a.countTotal,"asicCountTotal",0,10000),vendorChipDataCode:a.vendorChipDataCode==null?null:String(a.vendorChipDataCode).replace(/[^A-Za-z0-9._,-]/g,"").slice(0,80)||null,chipCountSemantics:a.chipCountSemantics==="effective_chips_reported"?"effective_chips_reported":"device_reported"},hashboards:normalizedBoards,metrics,location:{status:loc.status,method:loc.method,siteToken},classification:hashrate>0&&accepted>0?"active_mining_confirmed":hashrate>0?"mining_likely":"not_assessed"};
+  return {observationId:input.observationId||randomUUID(),observedAt:new Date(observed).toISOString(),consentReceiptId:c.receiptId.trim(),assetToken:d.assetToken,device:{manufacturer:d.manufacturer.trim().slice(0,80),model:d.model.trim().slice(0,100),firmware:d.firmware.trim().slice(0,100),controllerBoard:d.controllerBoard?String(d.controllerBoard).slice(0,100):null,hashboardCount:d.hashboardCount==null?normalizedBoards.length:int(d.hashboardCount,"hashboardCount",0,32)},asic:{chipFamily:family,source:asicSource,countTotal:a.countTotal==null?null:int(a.countTotal,"asicCountTotal",0,10000),vendorChipDataCode:a.vendorChipDataCode==null?null:String(a.vendorChipDataCode).replace(/[^A-Za-z0-9._,-]/g,"").slice(0,80)||null,chipCountSemantics:a.chipCountSemantics==="effective_chips_reported"?"effective_chips_reported":"device_reported"},hashboards:normalizedBoards,metrics,location:{status:loc.status,method:loc.method,siteToken},classification:hashrate>0&&accepted>0&&acceptedSharesCounterStatus==="measured_delta"?"active_mining_confirmed":hashrate>0?"mining_likely":"not_assessed"};
 }
 export async function ensureAsicTelemetrySchema(client) {
   await client.query(`

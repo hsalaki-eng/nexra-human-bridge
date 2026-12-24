@@ -13,7 +13,9 @@
     "prestart": "node --check agent/nexra-cgminer-agent.js && node --check agent/nexra-whatsminer-agent.js",
     "prestart:telemetry": "node --check agent/nexra-cgminer-agent.js && node --check agent/nexra-whatsminer-agent.js",
     "agent:whatsminer": "node agent/nexra-whatsminer-agent.js",
-    "test:normalizer": "node --test test/telemetry-normalizer.test.js"
+    "test:normalizer": "node --test test/telemetry-normalizer.test.js",
+    "test:whatsminer": "node --test test/whatsminer-agent.test.js test/asic-telemetry-ingest.test.js",
+    "test:telemetry-evidence": "node --test test/whatsminer-agent.test.js test/asic-telemetry-ingest.test.js test/authorized-telemetry-ingest.test.js test/miner-candidate-scoring.test.js"
   },
   "dependencies": {
     "pg": "^8.13.1",
