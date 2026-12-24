@@ -168,8 +168,8 @@ async function ensureSchema(client) {
       CONSTRAINT radar_authorized_flow_evidence_local_attribution_check
         CHECK (classification <> 'verified_local_miner' OR
           (mapping_verified AND device_ref_hash IS NOT NULL AND location_ref IS NOT NULL AND
-            (subscriber_ref_hash IS NOT NULL OR
-             evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port'))))
+            COALESCE((subscriber_ref_hash IS NOT NULL OR
+             evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port')), FALSE)))
     );
     -- Migrate existing databases: an owner-operated router can prove a local
     -- LAN lease without an ISP subscriber/CGNAT reference.
@@ -196,8 +196,8 @@ async function ensureSchema(client) {
           ADD CONSTRAINT radar_authorized_flow_evidence_local_attribution_check
           CHECK (classification <> 'verified_local_miner' OR
             (mapping_verified AND device_ref_hash IS NOT NULL AND location_ref IS NOT NULL AND
-              (subscriber_ref_hash IS NOT NULL OR
-               evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port')));
+              COALESCE((subscriber_ref_hash IS NOT NULL OR
+               evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port')), FALSE));
       END IF;
     END
     $nexra$;
