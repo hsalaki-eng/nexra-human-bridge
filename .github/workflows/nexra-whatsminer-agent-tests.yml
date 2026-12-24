@@ -5,8 +5,12 @@ on:
     paths:
       - "mining-radar-worker/agent/nexra-whatsminer-agent.js"
       - "mining-radar-worker/src/asic-telemetry-ingest.js"
+      - "mining-radar-worker/src/authorized-telemetry-ingest.js"
+      - "mining-radar-worker/src/miner-candidate-scoring.js"
       - "mining-radar-worker/test/whatsminer-agent.test.js"
       - "mining-radar-worker/test/asic-telemetry-ingest.test.js"
+      - "mining-radar-worker/test/authorized-telemetry-ingest.test.js"
+      - "mining-radar-worker/test/miner-candidate-scoring.test.js"
       - "mining-radar-worker/package.json"
       - ".github/workflows/nexra-whatsminer-agent-tests.yml"
   push:
@@ -16,8 +20,12 @@ on:
     paths:
       - "mining-radar-worker/agent/nexra-whatsminer-agent.js"
       - "mining-radar-worker/src/asic-telemetry-ingest.js"
+      - "mining-radar-worker/src/authorized-telemetry-ingest.js"
+      - "mining-radar-worker/src/miner-candidate-scoring.js"
       - "mining-radar-worker/test/whatsminer-agent.test.js"
       - "mining-radar-worker/test/asic-telemetry-ingest.test.js"
+      - "mining-radar-worker/test/authorized-telemetry-ingest.test.js"
+      - "mining-radar-worker/test/miner-candidate-scoring.test.js"
       - "mining-radar-worker/package.json"
       - ".github/workflows/nexra-whatsminer-agent-tests.yml"
   workflow_dispatch: {}
@@ -32,4 +40,4 @@ jobs:
           node-version: "20"
       - name: Run WhatsMiner and ASIC telemetry tests
         working-directory: mining-radar-worker
-        run: npm run test:whatsminer
+        run: npm run test:telemetry-evidence
