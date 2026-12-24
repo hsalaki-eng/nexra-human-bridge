@@ -202,7 +202,7 @@ export async function persistAuthorizedFlowBatch(client, source, flows = []) {
         `SELECT location_ref FROM radar_authorized_locations
           WHERE location_ref = $1 AND verified = TRUE
             AND county = ANY($2::text[]) AND authorization_reference = $3`,
-        [item.locationRef, ["ورامین", "پاکدشت", "پیشوا", "قرچک", "دماوند", "فیروزکوه"],
+        [item.locationRef, ["ورامین", "پاکدشت", "پیشوا", "قرچک", "دماوند", "فیروزکوه", "پردیس"],
          item.locationAuthorizationReference],
       );
       if (!location.rows?.length) {

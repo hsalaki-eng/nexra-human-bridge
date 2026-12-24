@@ -1,4 +1,4 @@
-const COUNTIES = ["ورامین", "پاکدشت", "پیشوا", "قرچک", "دماوند", "فیروزکوه"];
+const COUNTIES = ["ورامین", "پاکدشت", "پیشوا", "قرچک", "دماوند", "فیروزکوه", "پردیس"];
 const LOCAL_MAPPING_METHODS = ["dhcp_lease", "router_arp", "switch_port"];
 
 function count(value) {

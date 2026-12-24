@@ -290,3 +290,38 @@ test("raw LAN identifiers cannot be used as local mapping references", () => {
   assert.equal(result.locationRef, null);
   assert.equal(result.deviceRefHash, null);
 });
+
+
+test("Pardis is accepted as an authorized local attribution county", async () => {
+  const localFlow = {
+    ...baseFlow,
+    localNetworkMapping: {
+      verified: true,
+      method: "dhcp_lease",
+      referenceHash: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      locationRef: "site-pardis-01",
+      authorizationReference: "SITE-APPROVAL-PARDIS",
+      validFrom: "2026-12-15T09:30:00Z",
+      validTo: "2026-12-15T10:30:00Z",
+    },
+  };
+  let allowedCounties = [];
+  const client = {
+    async query(sql, params) {
+      if (sql.includes("SELECT source_type")) return { rows: [{
+        source_type: "ipfix",
+        authorization_reference: source.authorizationReference,
+        authorization_verified: true,
+        enabled: true,
+      }] };
+      if (sql.includes("SELECT location_ref")) {
+        allowedCounties = params[1];
+        return { rows: [{ location_ref: "site-pardis-01" }] };
+      }
+      return { rowCount: 1, rows: [{ id: 1 }] };
+    },
+  };
+  const result = await persistAuthorizedFlowBatch(client, source, [localFlow]);
+  assert.equal(result.verifiedLocalMiners, 1);
+  assert.equal(allowedCounties.includes("پردیس"), true);
+});
