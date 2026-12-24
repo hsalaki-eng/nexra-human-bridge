@@ -34,6 +34,7 @@ test("repeated protocol evidence and a local lease mapping remain a candidate un
   assert.equal(result.evidence.verifiedLocalMiners, 0);
   assert.equal(result.requiredEvidence[2].status, "available");
   assert.equal(result.requiredEvidence[3].status, "missing");
+  assert.match(result.nextOperationalDependency, /verified in-scope site/);
 });
 
 test("verified router-local flow evidence is reported as a verified local miner", async () => {
