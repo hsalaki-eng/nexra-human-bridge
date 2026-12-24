@@ -1,0 +1,50 @@
+name: NEXRA router-local attribution PostgreSQL migration test
+
+on:
+  pull_request:
+    paths:
+      - "mining-radar-worker/src/index.js"
+      - "mining-radar-worker/test/authorized-flow-schema-migration.integration.test.js"
+      - "mining-radar-worker/package.json"
+      - ".github/workflows/nexra-router-schema-integration.yml"
+  push:
+    branches:
+      - "fix/router-local-attribution-db-constraint"
+      - "research/public-infrastructure-intel"
+    paths:
+      - "mining-radar-worker/src/index.js"
+      - "mining-radar-worker/test/authorized-flow-schema-migration.integration.test.js"
+      - "mining-radar-worker/package.json"
+      - ".github/workflows/nexra-router-schema-integration.yml"
+  workflow_dispatch: {}
+
+jobs:
+  postgres-migration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nexra
+          POSTGRES_PASSWORD: nexra_test
+          POSTGRES_DB: nexra_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nexra -d nexra_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://nexra:nexra_test@localhost:5432/nexra_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install worker dependencies
+        working-directory: mining-radar-worker
+        run: npm install --no-audit --no-fund
+      - name: Run PostgreSQL schema migration integration test
+        working-directory: mining-radar-worker
+        run: npm run test:router-schema
