@@ -90,6 +90,8 @@ export async function buildLocalDetectionReadiness(db) {
   let nextOperationalDependency = "Review current evidence and preserve the distinction between candidates and verified local miners.";
   if (verifiedLocalMiners > 0 || siteVerifiedActiveMiningDevices > 0) {
     nextOperationalDependency = "Review the verified local miner evidence and its site authorization.";
+  } else if (minerCandidates > 0) {
+    nextOperationalDependency = "Resolve time-aligned local device mapping and a verified in-scope site before promoting this candidate to a verified local miner.";
   } else if (activeMiningDevices > 0) {
     nextOperationalDependency = "Map the owner-consented device observation to a verified in-scope site before treating it as a verified local miner.";
   } else if (activeSources === 0) {
