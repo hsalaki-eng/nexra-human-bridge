@@ -84,6 +84,16 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     typeof flow.deviceMapping.locationRef === "string" && flow.deviceMapping.locationRef.trim().length > 0 &&
     typeof flow.deviceMapping.authorizationReference === "string" &&
     flow.deviceMapping.authorizationReference.trim().length > 0;
+  // A site-owned router can map a private LAN client IP to a DHCP/ARP/switch
+  // lease without ISP subscriber records or CGNAT translation logs.
+  const localNetworkMapping = verifiedMapping(flow.localNetworkMapping, startMs, endMs) &&
+    ["dhcp_lease", "router_arp", "switch_port"].includes(flow.localNetworkMapping.method) &&
+    typeof flow.localNetworkMapping.referenceHash === "string" &&
+    flow.localNetworkMapping.referenceHash.trim().length > 0 &&
+    typeof flow.localNetworkMapping.locationRef === "string" &&
+    flow.localNetworkMapping.locationRef.trim().length > 0 &&
+    typeof flow.localNetworkMapping.authorizationReference === "string" &&
+    flow.localNetworkMapping.authorizationReference.trim().length > 0;
   if (flow.destinationPort != null && (!Number.isInteger(flow.destinationPort) || flow.destinationPort < 1 || flow.destinationPort > 65535)) {
     throw new Error("destinationPort must be an integer between 1 and 65535");
   }
@@ -107,6 +117,7 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     endpointTelemetry: endpointVerified,
     authorizedSubscriberMapping: subscriberMapping,
     deviceMapping,
+    authorizedLocalNetworkMapping: localNetworkMapping,
     independentEndpointEvidence: endpointVerified,
   });
 
@@ -126,14 +137,20 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     repeatedSessionCount,
     acceptedShareCount: acceptedShares,
     subscriberRefHash: subscriberMapping ? String(flow.subscriberMapping.referenceHash || "") || null : null,
-    deviceRefHash: deviceMapping ? String(flow.deviceMapping.referenceHash || "") || null : null,
-    locationRef: subscriberMapping && deviceMapping && endpointVerified
-      ? String(flow.deviceMapping.locationRef || "") || null
-      : null,
-    locationAuthorizationReference: subscriberMapping && deviceMapping && endpointVerified
-      ? flow.deviceMapping.authorizationReference.trim()
-      : null,
-    mappingVerified: subscriberMapping && deviceMapping && endpointVerified,
+    deviceRefHash: localNetworkMapping
+      ? String(flow.localNetworkMapping.referenceHash || "") || null
+      : deviceMapping ? String(flow.deviceMapping.referenceHash || "") || null : null,
+    locationRef: localNetworkMapping
+      ? String(flow.localNetworkMapping.locationRef || "") || null
+      : subscriberMapping && deviceMapping && endpointVerified
+        ? String(flow.deviceMapping.locationRef || "") || null
+        : null,
+    locationAuthorizationReference: localNetworkMapping
+      ? flow.localNetworkMapping.authorizationReference.trim()
+      : subscriberMapping && deviceMapping && endpointVerified
+        ? flow.deviceMapping.authorizationReference.trim()
+        : null,
+    mappingVerified: localNetworkMapping || (subscriberMapping && deviceMapping && endpointVerified),
     classification: score.classification,
     score: score.score,
     scoreReasons: score.reasons,
@@ -144,6 +161,7 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
       protocolSequenceVerified: miningProtocolSequence,
       knownPoolDestination: flow.knownPoolDestination === true,
       endpointEvidenceReference: endpointVerified ? flow.endpointEvidence.reference : null,
+      localNetworkMappingMethod: localNetworkMapping ? flow.localNetworkMapping.method : null,
       noPacketPayloadStored: true,
     },
   };
