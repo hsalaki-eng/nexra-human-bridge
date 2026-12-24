@@ -20,6 +20,7 @@ export async function buildLocalDetectionReadiness(db) {
   const [sourcesResult, flowsResult, devicesResult, locationsResult] = await Promise.all([
     db.query(`
       SELECT
+        COUNT(*)::int AS registered_sources,
         COUNT(*) FILTER (WHERE enabled = TRUE AND authorization_verified = TRUE)::int AS active_sources,
         COUNT(*) FILTER (WHERE enabled = TRUE AND authorization_verified = TRUE
           AND source_type IN ('ipfix','netflow_v5','netflow_v9'))::int AS flow_sources,
@@ -45,6 +46,8 @@ export async function buildLocalDetectionReadiness(db) {
       SELECT
         COUNT(*)::int AS device_observations,
         COUNT(*) FILTER (WHERE classification = 'active_mining_confirmed')::int AS active_mining_devices,
+        COUNT(*) FILTER (WHERE classification = 'active_mining_confirmed' AND location_status = 'site_verified')::int AS site_verified_active_mining_devices,
+        COUNT(*) FILTER (WHERE classification = 'active_mining_confirmed' AND location_status = 'coarse_verified')::int AS coarse_location_active_mining_devices,
         MAX(observed_at) AS last_observed_at
       FROM radar_authorized_device_telemetry
       WHERE expires_at > NOW()
@@ -71,19 +74,24 @@ export async function buildLocalDetectionReadiness(db) {
   const localMappedFlows = count(flows.local_mapped_flows);
   const deviceObservations = count(devices.device_observations);
   const activeMiningDevices = count(devices.active_mining_devices);
+  const siteVerifiedActiveMiningDevices = count(devices.site_verified_active_mining_devices);
+  const coarseLocationActiveMiningDevices = count(devices.coarse_location_active_mining_devices);
   const verifiedLocations = count(locations.verified_locations);
 
   let status = "evidence_under_review";
-  if (verifiedLocalMiners > 0 || activeMiningDevices > 0) status = "verified_local_miner_detected";
+  if (verifiedLocalMiners > 0 || siteVerifiedActiveMiningDevices > 0) status = "verified_local_miner_detected";
   else if (minerCandidates > 0) status = "miner_candidate_detected";
   else if (activeSources === 0) status = "awaiting_owner_authorized_source";
   else if (flowRecords === 0 && deviceObservations === 0) status = "awaiting_router_or_device_telemetry";
-  else if (protocolVerifiedFlows === 0 && activeMiningDevices === 0) status = "awaiting_stratum_protocol_evidence";
+  else if (activeMiningDevices > 0) status = "device_mining_activity_observed_site_unverified";
+  else if (protocolVerifiedFlows === 0) status = "awaiting_stratum_protocol_evidence";
   else if (localMappedFlows === 0 && verifiedLocations === 0) status = "awaiting_time_aligned_site_mapping";
 
   let nextOperationalDependency = "Review current evidence and preserve the distinction between candidates and verified local miners.";
-  if (verifiedLocalMiners > 0 || activeMiningDevices > 0) {
+  if (verifiedLocalMiners > 0 || siteVerifiedActiveMiningDevices > 0) {
     nextOperationalDependency = "Review the verified local miner evidence and its site authorization.";
+  } else if (activeMiningDevices > 0) {
+    nextOperationalDependency = "Map the owner-consented device observation to a verified in-scope site before treating it as a verified local miner.";
   } else if (activeSources === 0) {
     nextOperationalDependency = "Register an owner-operated router/IPFIX exporter or an owner-consented ASIC agent. ISP access is not required for the local-router path.";
   } else if (flowRecords === 0 && deviceObservations === 0) {
@@ -98,7 +106,7 @@ export async function buildLocalDetectionReadiness(db) {
     status,
     geographicScope: COUNTIES,
     sources: {
-      registered: count(sourcesResult.rows?.[0]?.registered_sources ?? activeSources),
+      registered: count(sources.registered_sources),
       activeAuthorized: activeSources,
       flowSources,
       endpointSources,
@@ -115,6 +123,8 @@ export async function buildLocalDetectionReadiness(db) {
     deviceTelemetry: {
       retainedObservations: deviceObservations,
       activeMiningDevices,
+      siteVerifiedActiveMiningDevices,
+      coarseLocationActiveMiningDevices,
       lastObservedAt: iso(devices.last_observed_at),
     },
     verifiedLocations,
