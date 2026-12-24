@@ -8,6 +8,8 @@ test("existing flow evidence schema migrates to allow owner-router lease attribu
   const { Pool } = pg;
   const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
   const migration = source.match(/DO \$nexra\$[\s\S]*?\$nexra\$;/)?.[0];
+  const scopeMigration = source.match(/DO \$nexra_scope\$[\s\S]*?\$nexra_scope\$;/)?.[0];
+  assert.ok(scopeMigration, "idempotent geographic-scope migration block must exist");
   assert.ok(migration, "idempotent local-attribution migration block must exist");
 
   const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
@@ -29,6 +31,22 @@ test("existing flow evidence schema migrates to allow owner-router lease attribu
 
     await client.query(migration);
     await client.query(migration);
+
+    await client.query(`
+      CREATE TEMP TABLE radar_authorized_locations (
+        county TEXT NOT NULL CONSTRAINT radar_authorized_locations_county_check
+          CHECK (county IN ('ورامین','پاکدشت','پیشوا','قرچک','دماوند','فیروزکوه'))
+      )
+    `);
+    await client.query(scopeMigration);
+    await client.query(scopeMigration);
+    await client.query(`
+      INSERT INTO radar_authorized_locations(county) VALUES ('پردیس')
+    `);
+    await assert.rejects(
+      () => client.query(`INSERT INTO radar_authorized_locations(county) VALUES ('تهران')`),
+      /check constraint/i,
+    );
 
     const constraints = await client.query(`
       SELECT conname, pg_get_constraintdef(oid) AS definition
