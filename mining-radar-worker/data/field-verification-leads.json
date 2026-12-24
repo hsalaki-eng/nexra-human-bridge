@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-24T00:00:00Z",
+  "purpose": "Public-source historical leads for lawful field verification; not live miner detections.",
+  "scope": [
+    "ورامین",
+    "پاکدشت",
+    "پیشوا",
+    "قرچک",
+    "دماوند",
+    "فیروزکوه",
+    "پردیس"
+  ],
+  "methodology": {
+    "source_class": "public news reports and public map gazetteers",
+    "live_network_scanning": false,
+    "status_rule": "A reported seizure is historical evidence only. It is not evidence that miners remain at the site.",
+    "coordinate_rule": "Coordinates are locality/area centroids, never suspected building or property coordinates.",
+    "field_safety": "Observe only from public places. Do not enter private property, confront occupants, or infer wrongdoing from industrial, agricultural, or residential use."
+  },
+  "leads": [
+    {
+      "id": "pardis-1405-09-28-01",
+      "county": "پردیس",
+      "locality": "شهرستان پردیس؛ محل دقیق منتشر نشده",
+      "reported_date_jalali": "1405-09-28",
+      "report_type": "police_reported_seizure",
+      "reported_devices": 4,
+      "site_type": "محل نگهداری تجهیزات؛ نوع ملک و نشانی دقیق نامشخص",
+      "status": "reported_seized_historical",
+      "field_priority": "high_locality_recheck",
+      "map_point": {
+        "latitude": 35.7417,
+        "longitude": 51.7771,
+        "precision": "county_centroid",
+        "is_site_location": false
+      },
+      "source_url": "https://s4.soumashop.ir/news/7047954/",
+      "coordinate_source_url": "https://mapcarta.com/36272524",
+      "notes": "Recent report from Pardis Police; exact locality not disclosed. County centroid is only a map index, not a visit-to-property coordinate."
+    },
+    {
+      "id": "firuzkuh-1405-09-26-01",
+      "county": "فیروزکوه",
+      "locality": "شهر فیروزکوه؛ محله و نشانی منتشر نشده",
+      "reported_date_jalali": "1405-09-26",
+      "report_type": "electricity_distribution_reported_seizure",
+      "reported_devices": 13,
+      "site_type": "واحد مسکونی",
+      "status": "reported_seized_historical",
+      "field_priority": "high_locality_recheck",
+      "map_point": {
+        "latitude": 35.75567,
+        "longitude": 52.77306,
+        "precision": "city_centroid",
+        "is_site_location": false
+      },
+      "source_url": "https://wona.ir/news/29sshyi9pv/",
+      "coordinate_source_url": "https://mapcarta.com/12614602",
+      "notes": "The report says the 13 devices were collected. City centroid only; no residential address was published."
+    },
+    {
+      "id": "abbasabad-industrial-1405-07-14-01",
+      "county": "پاکدشت",
+      "locality": "شهرک صنعتی عباس‌آباد",
+      "reported_date_jalali": "1405-07-14",
+      "report_type": "electricity_distribution_reported_seizure",
+      "reported_devices": 15,
+      "site_type": "کارخانه تولید مصنوعات فولادی و فلزی؛ نام و نشانی واحد منتشر نشده",
+      "status": "reported_seized_historical",
+      "field_priority": "medium_area_recheck",
+      "map_point": {
+        "latitude": 35.44411,
+        "longitude": 51.82959,
+        "precision": "industrial_area_centroid",
+        "is_site_location": false
+      },
+      "source_url": "https://goftegoyekhabar.ir/fa/content/535959/",
+      "coordinate_source_url": "https://mapcarta.com/W406653490",
+      "notes": "The report says the devices were found among scrap metal and removed. The industrial-estate centroid is not the factory location."
+    },
+    {
+      "id": "bagh-khavas-1405-07-26-01",
+      "county": "ورامین",
+      "locality": "باغ‌خواص",
+      "reported_date_jalali": "1405-07-26",
+      "report_type": "electricity_distribution_reported_seizure",
+      "reported_devices": 7,
+      "site_type": "واحد دامداری",
+      "status": "reported_seized_historical",
+      "field_priority": "medium_area_recheck",
+      "map_point": {
+        "latitude": 35.32867,
+        "longitude": 51.55593,
+        "precision": "village_centroid",
+        "is_site_location": false
+      },
+      "source_url": "https://www.mamlekatonline.ir/",
+      "coordinate_source_url": "https://mapcarta.com/12629918",
+      "notes": "The report says seven devices were seized in a livestock facility. Village centroid only; no farm address was published."
+    },
+    {
+      "id": "bumehen-gardens-1404-05-21-01",
+      "county": "پردیس",
+      "locality": "باغات بومهن؛ محدوده دقیق منتشر نشده",
+      "reported_date_jalali": "1404-05-21",
+      "report_type": "electricity_distribution_reported_seizure",
+      "reported_devices": 22,
+      "site_type": "باغات",
+      "status": "older_reported_seizure",
+      "field_priority": "low_historical_context",
+      "map_point": {
+        "latitude": 35.7285,
+        "longitude": 51.8643,
+        "precision": "city_centroid",
+        "is_site_location": false
+      },
+      "source_url": "https://sarmayenegar.ir/fa/content/511257/",
+      "coordinate_source_url": "https://mapcarta.com/12625436",
+      "notes": "Older report from August 1404; devices were seized. City centroid is not the garden location."
+    },
+    {
+      "id": "pakdasht-1405-07-29-01",
+      "county": "پاکدشت",
+      "locality": "شهرستان پاکدشت؛ محل دقیق منتشر نشده",
+      "reported_date_jalali": "1405-07-29",
+      "report_type": "electricity_distribution_reported_seizure",
+      "reported_devices": 10,
+      "site_type": "کارگاه متروکه",
+      "status": "reported_seized_historical",
+      "field_priority": "medium_locality_recheck",
+      "map_point": null,
+      "source_url": "https://sarmayenegar.ir/fa/content/536134/",
+      "coordinate_source_url": null,
+      "notes": "No locality or coordinates in the report; do not manufacture a map point."
+    },
+    {
+      "id": "damavand-1405-07-29-01",
+      "county": "دماوند",
+      "locality": "شهرستان دماوند؛ نشانی منتشر نشده",
+      "reported_date_jalali": "1405-07-29",
+      "report_type": "police_reported_seizure",
+      "reported_devices": 2,
+      "site_type": "واحد مسکونی",
+      "status": "reported_seized_historical",
+      "field_priority": "low_locality_recheck",
+      "map_point": null,
+      "source_url": "https://sarmayenegar.ir/fa/content/536134/",
+      "coordinate_source_url": null,
+      "notes": "No neighborhood or coordinates in the report."
+    },
+    {
+      "id": "varamin-pishva-1405-06-19-aggregate",
+      "county": "ورامین و پیشوا",
+      "locality": "چهار محل گزارش‌شده؛ نشانی‌ها منتشر نشده",
+      "reported_date_jalali": "1405-06-19",
+      "report_type": "electricity_distribution_reported_seizure",
+      "reported_devices": 80,
+      "site_type": "کارگاه تولیدی (19)، دامداری (12)، گلخانه متروکه در پیشوا (32)، کارگاه متروکه (17)",
+      "status": "reported_seized_historical",
+      "field_priority": "medium_historical_context",
+      "map_point": null,
+      "source_url": "https://newsmedia.tasnimnews.ir/fa/news/1405/06/19/3693084/",
+      "coordinate_source_url": null,
+      "notes": "Aggregate report across four sites; no site coordinates. Devices were removed."
+    }
+  ]
+}
