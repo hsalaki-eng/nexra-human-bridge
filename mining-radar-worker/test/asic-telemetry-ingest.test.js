@@ -28,3 +28,14 @@ test("rejects invalid source and non-pseudonymous asset token",()=>{assert.throw
 test("location cannot be derived from GeoIP or IP address",()=>assert.throws(()=>prepareAsicTelemetryObservation(source,{...base,location:{status:"site_verified",method:"geoip",siteToken:"site_token_0123456789"}},now),/location/i));
 test("persistence requires a registered source and stores normalized values",async()=>{const calls=[];const client={async query(sql){calls.push(sql);if(sql.includes("SELECT source_type"))return{rows:[{source_type:"endpoint_agent",authorization_reference:source.authorizationReference,authorization_verified:true,enabled:true}]};return{rowCount:1};}};const out=await persistAsicTelemetryBatch(client,source,[base],now);assert.equal(out.inserted,1);assert.equal(out.activeMiningConfirmed,1);assert.equal(calls.length,2);});
 test("rejects unregistered sources",async()=>{await assert.rejects(()=>persistAsicTelemetryBatch({async query(){return{rows:[]};}},source,[base],now),/Unregistered/);});
+
+test("baseline, reset and unavailable share counters cannot confirm active mining",()=>{
+ for (const status of ["baseline","counter_reset","unavailable","untrackable_pool_identity"]) {
+  const x=prepareAsicTelemetryObservation(source,{
+   ...base,
+   metrics:{...base.metrics,acceptedSharesDelta:0,acceptedSharesCounterStatus:status}
+  },now);
+  assert.equal(x.classification,"mining_likely",status);
+  assert.equal(x.metrics.acceptedSharesCounterStatus,status);
+ }
+});
