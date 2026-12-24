@@ -49,7 +49,7 @@ function numeric(value) {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string") {
     const normalized = value.replace(/,/g, "").trim();
-    if (!/^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(normalized)) return null;
+    if (!/^(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(normalized)) return null;
     const n = Number(normalized);
     return Number.isFinite(n) ? n : null;
   }
