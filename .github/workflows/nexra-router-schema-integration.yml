@@ -30,11 +30,6 @@ jobs:
           POSTGRES_DB: nexra_test
         ports:
           - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U nexra -d nexra_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
     env:
       TEST_DATABASE_URL: postgres://nexra:nexra_test@localhost:5432/nexra_test
     steps:
@@ -45,6 +40,20 @@ jobs:
       - name: Install worker dependencies
         working-directory: mining-radar-worker
         run: npm install --no-audit --no-fund
+      - name: Wait for PostgreSQL
+        working-directory: mining-radar-worker
+        run: |
+          node --input-type=module -e '
+            import pg from "pg";
+            const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
+            let ready = false;
+            for (let attempt = 0; attempt < 30; attempt += 1) {
+              try { await pool.query("SELECT 1"); ready = true; break; }
+              catch { await new Promise(resolve => setTimeout(resolve, 2000)); }
+            }
+            await pool.end();
+            if (!ready) process.exit(1);
+          '
       - name: Run PostgreSQL schema migration integration test
         working-directory: mining-radar-worker
         run: npm run test:router-schema
