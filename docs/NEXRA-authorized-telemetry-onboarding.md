@@ -6,7 +6,7 @@
 
 NEXRA correlates mining-protocol evidence from an operator-authorized telemetry source. It does not scan subscriber networks, identify customers from public IP/ASN/RDAP data, inspect packet payloads, or treat a pool endpoint as a miner.
 
-A local attribution is possible only when the operator has explicitly authorized the data processing and supplies time-aligned subscriber/NAT and endpoint mappings. Without those independent mappings, evidence remains an unverified candidate or `not_established`.
+A local attribution is possible only when the operator has explicitly authorized the data processing and supplies time-aligned local mapping evidence. NEXRA supports two distinct paths: (1) an owner-operated router can map a private LAN client through a verified DHCP lease, router ARP table, or switch-port record; ISP subscriber and CGNAT translation records are not required for this path; (2) an ISP-boundary source can use time-aligned subscriber/NAT and device mappings, with independent endpoint corroboration. Without the applicable verified mapping and site authorization, evidence remains an unverified candidate or `not_established`.
 
 ## Operator prerequisites
 
@@ -14,7 +14,7 @@ Before enabling a source, NEXRA and the network operator must document:
 
 1. The operator's legal authority and written authorization reference, purpose, scope, retention period, and responsible contact.
 2. Which telemetry exporter is used: `netflow_v5`, `netflow_v9`, `ipfix`, `endpoint_agent`, or `dhcp_radius_nat_mapping`.
-3. The exact pilot network and one of the configured counties: ورامین، پاکدشت، پیشوا، قرچک، دماوند، فیروزکوه.
+3. The exact pilot network and one of the configured counties: ورامین، پاکدشت، پیشوا، قرچک، دماوند، فیروزکوه، پردیس.
 4. Clock synchronization and timezone handling. Flow times and mapping validity intervals must use ISO-8601 timestamps with timezone.
 5. A named operator owner for token rotation, source disablement, incident response, and deletion requests.
 
@@ -55,17 +55,12 @@ The request body has this shape:
       "acceptedShareCount": 2,
       "knownPoolDestination": true,
       "clientRole": "subscriber",
-      "subscriberMapping": {
+      "localNetworkMapping": {
         "verified": true,
+        "method": "dhcp_lease",
         "validFrom": "2026-12-15T09:55:00Z",
         "validTo": "2026-12-15T10:10:00Z",
-        "referenceHash": "operator-pseudonymous-subscriber-reference"
-      },
-      "deviceMapping": {
-        "verified": true,
-        "validFrom": "2026-12-15T09:55:00Z",
-        "validTo": "2026-12-15T10:10:00Z",
-        "referenceHash": "operator-pseudonymous-device-reference",
+        "referenceHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "locationRef": "operator-approved-location-reference",
         "authorizationReference": "operator-approved-location-scope-reference"
       },
@@ -90,9 +85,9 @@ For a `verified_local_miner` outcome, the classifier additionally requires:
 - verified mining-protocol sequence or classifier confidence of at least 0.90;
 - repeated sessions;
 - score of at least 70;
-- time-aligned subscriber mapping and device mapping;
-- independent endpoint evidence;
-- a verified, in-scope location record whose authorization reference matches the device mapping.
+- a verified, time-aligned owner-router local mapping (`dhcp_lease`, `router_arp`, or `switch_port`) linked to a verified in-scope location and matching authorization reference; **or**, for the ISP-boundary path, verified time-aligned subscriber and device mappings plus independent endpoint evidence.
+
+The owner-router mapping is the preferred ISP-independent route. Endpoint evidence can add corroboration, but it is not a mandatory substitute for the owner-router mapping.
 
 A port number, known pool IP, ASN, RDAP record, GeoIP result, or public DNS record alone cannot establish mining activity or local attribution. Pool/proxy edge traffic is explicitly excluded from miner classification.
 
