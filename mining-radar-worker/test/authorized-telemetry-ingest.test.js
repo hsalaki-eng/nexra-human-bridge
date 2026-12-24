@@ -191,3 +191,82 @@ test("persistence refuses unregistered telemetry sources", async () => {
     /not registered with matching verified authorization/,
   );
 });
+
+
+test("owner-operated router DHCP lease can verify local attribution without ISP or CGNAT mapping", () => {
+  const result = prepareAuthorizedFlowEvidence(source, {
+    ...baseFlow,
+    localNetworkMapping: {
+      verified: true,
+      method: "dhcp_lease",
+      referenceHash: "lan_lease_hash_01",
+      locationRef: "site-varamin-01",
+      authorizationReference: "SITE-APPROVAL-01",
+      validFrom: "2026-12-15T09:30:00Z",
+      validTo: "2026-12-15T10:30:00Z",
+    },
+  });
+  assert.equal(result.classification, "verified_local_miner");
+  assert.equal(result.mappingVerified, true);
+  assert.equal(result.locationRef, "site-varamin-01");
+  assert.equal(result.subscriberRefHash, null);
+  assert.equal(result.deviceRefHash, "lan_lease_hash_01");
+  assert.equal(result.evidenceMetadata.localNetworkMappingMethod, "dhcp_lease");
+});
+
+test("local router mapping alone cannot verify a miner without repeated protocol and accepted-share evidence", () => {
+  const result = prepareAuthorizedFlowEvidence(source, {
+    ...baseFlow,
+    acceptedShareCount: 0,
+    protocolSignature: null,
+    protocolSequenceVerified: false,
+    classifierConfidence: 0.4,
+    repeatedSessionCount: 1,
+    localNetworkMapping: {
+      verified: true,
+      method: "dhcp_lease",
+      referenceHash: "lan_lease_hash_02",
+      locationRef: "site-varamin-01",
+      authorizationReference: "SITE-APPROVAL-01",
+      validFrom: "2026-12-15T09:30:00Z",
+      validTo: "2026-12-15T10:30:00Z",
+    },
+  });
+  assert.equal(result.classification, "not_established");
+  assert.equal(result.locationRef, null);
+});
+
+test("owner-router verified local persistence checks the registered in-scope site", async () => {
+  const localFlow = {
+    ...baseFlow,
+    localNetworkMapping: {
+      verified: true,
+      method: "router_arp",
+      referenceHash: "lan_arp_hash_01",
+      locationRef: "site-varamin-02",
+      authorizationReference: "SITE-APPROVAL-02",
+      validFrom: "2026-12-15T09:30:00Z",
+      validTo: "2026-12-15T10:30:00Z",
+    },
+  };
+  const makeClient = (locationRows) => ({
+    async query(sql) {
+      if (sql.includes("SELECT source_type")) return { rows: [{
+        source_type: "ipfix",
+        authorization_reference: source.authorizationReference,
+        authorization_verified: true,
+        enabled: true,
+      }] };
+      if (sql.includes("SELECT location_ref")) return { rows: locationRows };
+      return { rowCount: 1, rows: [{ id: 1 }] };
+    },
+  });
+  const result = await persistAuthorizedFlowBatch(
+    makeClient([{ location_ref: "site-varamin-02" }]), source, [localFlow],
+  );
+  assert.equal(result.verifiedLocalMiners, 1);
+  await assert.rejects(
+    () => persistAuthorizedFlowBatch(makeClient([]), source, [localFlow]),
+    /registered, authorized in-scope location/,
+  );
+});
