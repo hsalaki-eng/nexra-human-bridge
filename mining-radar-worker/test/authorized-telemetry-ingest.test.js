@@ -270,3 +270,23 @@ test("owner-router verified local persistence checks the registered in-scope sit
     /registered, authorized in-scope location/,
   );
 });
+
+
+test("raw LAN identifiers cannot be used as local mapping references", () => {
+  const result = prepareAuthorizedFlowEvidence(source, {
+    ...baseFlow,
+    localNetworkMapping: {
+      verified: true,
+      method: "dhcp_lease",
+      referenceHash: "raw-mac-address-not-a-hash",
+      locationRef: "site-varamin-01",
+      authorizationReference: "SITE-APPROVAL-01",
+      validFrom: "2026-12-15T09:30:00Z",
+      validTo: "2026-12-15T10:30:00Z",
+    },
+  });
+  assert.equal(result.classification, "miner_candidate");
+  assert.equal(result.mappingVerified, false);
+  assert.equal(result.locationRef, null);
+  assert.equal(result.deviceRefHash, null);
+});
