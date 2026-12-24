@@ -120,6 +120,7 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     authorizedLocalNetworkMapping: localNetworkMapping,
     independentEndpointEvidence: endpointVerified,
   });
+  const localAttributionVerified = score.classification === "verified_local_miner";
 
   return {
     sourceId: source.sourceId,
@@ -140,17 +141,17 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
     deviceRefHash: localNetworkMapping
       ? String(flow.localNetworkMapping.referenceHash || "") || null
       : deviceMapping ? String(flow.deviceMapping.referenceHash || "") || null : null,
-    locationRef: localNetworkMapping
-      ? String(flow.localNetworkMapping.locationRef || "") || null
-      : subscriberMapping && deviceMapping && endpointVerified
-        ? String(flow.deviceMapping.locationRef || "") || null
-        : null,
-    locationAuthorizationReference: localNetworkMapping
-      ? flow.localNetworkMapping.authorizationReference.trim()
-      : subscriberMapping && deviceMapping && endpointVerified
-        ? flow.deviceMapping.authorizationReference.trim()
-        : null,
-    mappingVerified: localNetworkMapping || (subscriberMapping && deviceMapping && endpointVerified),
+    locationRef: localAttributionVerified
+      ? localNetworkMapping
+        ? String(flow.localNetworkMapping.locationRef || "") || null
+        : String(flow.deviceMapping.locationRef || "") || null
+      : null,
+    locationAuthorizationReference: localAttributionVerified
+      ? localNetworkMapping
+        ? flow.localNetworkMapping.authorizationReference.trim()
+        : flow.deviceMapping.authorizationReference.trim()
+      : null,
+    mappingVerified: localAttributionVerified,
     classification: score.classification,
     score: score.score,
     scoreReasons: score.reasons,
