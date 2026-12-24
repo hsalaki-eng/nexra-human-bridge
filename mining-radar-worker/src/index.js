@@ -165,10 +165,42 @@ async function ensureSchema(client) {
       UNIQUE (source_id, flow_id),
       CHECK (observed_end_at >= observed_start_at),
       CHECK (length(trim(authorization_reference)) > 0),
-      CHECK (classification <> 'verified_local_miner' OR
-        (mapping_verified AND subscriber_ref_hash IS NOT NULL AND
-         device_ref_hash IS NOT NULL AND location_ref IS NOT NULL))
+      CONSTRAINT radar_authorized_flow_evidence_local_attribution_check
+        CHECK (classification <> 'verified_local_miner' OR
+          (mapping_verified AND device_ref_hash IS NOT NULL AND location_ref IS NOT NULL AND
+            COALESCE((subscriber_ref_hash IS NOT NULL OR
+             evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port')), FALSE)))
     );
+    -- Migrate existing databases: an owner-operated router can prove a local
+    -- LAN lease without an ISP subscriber/CGNAT reference.
+    DO $nexra$
+    DECLARE constraint_row RECORD;
+    BEGIN
+      FOR constraint_row IN
+        SELECT conname
+          FROM pg_constraint
+         WHERE conrelid = 'radar_authorized_flow_evidence'::regclass
+           AND contype = 'c'
+           AND conname <> 'radar_authorized_flow_evidence_local_attribution_check'
+           AND pg_get_constraintdef(oid) LIKE '%subscriber_ref_hash IS NOT NULL%'
+      LOOP
+        EXECUTE format('ALTER TABLE radar_authorized_flow_evidence DROP CONSTRAINT %I', constraint_row.conname);
+      END LOOP;
+
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+         WHERE conrelid = 'radar_authorized_flow_evidence'::regclass
+           AND conname = 'radar_authorized_flow_evidence_local_attribution_check'
+      ) THEN
+        ALTER TABLE radar_authorized_flow_evidence
+          ADD CONSTRAINT radar_authorized_flow_evidence_local_attribution_check
+          CHECK (classification <> 'verified_local_miner' OR
+            (mapping_verified AND device_ref_hash IS NOT NULL AND location_ref IS NOT NULL AND
+              COALESCE((subscriber_ref_hash IS NOT NULL OR
+               evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port')), FALSE)));
+      END IF;
+    END;
+    $nexra$;
     CREATE INDEX IF NOT EXISTS radar_authorized_flow_time_idx
       ON radar_authorized_flow_evidence(observed_start_at DESC);
     CREATE INDEX IF NOT EXISTS radar_authorized_flow_class_idx
