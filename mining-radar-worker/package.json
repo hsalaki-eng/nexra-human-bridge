@@ -16,7 +16,8 @@
     "test:normalizer": "node --test test/telemetry-normalizer.test.js",
     "test:whatsminer": "node --test test/whatsminer-agent.test.js test/asic-telemetry-ingest.test.js",
     "test:telemetry-evidence": "node --test test/whatsminer-agent.test.js test/asic-telemetry-ingest.test.js test/authorized-telemetry-ingest.test.js test/miner-candidate-scoring.test.js test/local-detection-readiness.test.js",
-    "test:router-schema": "node --test test/authorized-flow-schema-migration.integration.test.js"
+    "test:router-schema": "node --test test/authorized-flow-schema-migration.integration.test.js",
+    "test:netflow-screen": "node --test test/netflow-behavioral-screen.test.js"
   },
   "dependencies": {
     "pg": "^8.13.1",
