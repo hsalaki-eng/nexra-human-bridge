@@ -89,7 +89,7 @@ export function prepareAuthorizedFlowEvidence(source, flow = {}) {
   const localNetworkMapping = verifiedMapping(flow.localNetworkMapping, startMs, endMs) &&
     ["dhcp_lease", "router_arp", "switch_port"].includes(flow.localNetworkMapping.method) &&
     typeof flow.localNetworkMapping.referenceHash === "string" &&
-    flow.localNetworkMapping.referenceHash.trim().length > 0 &&
+    /^[a-f0-9]{64}$/i.test(flow.localNetworkMapping.referenceHash.trim()) &&
     typeof flow.localNetworkMapping.locationRef === "string" &&
     flow.localNetworkMapping.locationRef.trim().length > 0 &&
     typeof flow.localNetworkMapping.authorizationReference === "string" &&
