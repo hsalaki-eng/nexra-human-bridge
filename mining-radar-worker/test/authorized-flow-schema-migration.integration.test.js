@@ -9,7 +9,7 @@ test("existing flow evidence schema migrates to allow owner-router lease attribu
   skip: !process.env.TEST_DATABASE_URL,
 }, async () => {
   const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
-  const migration = source.match(/DO \\$nexra\\$[\\s\\S]*?\\$nexra\\$;/)?.[0];
+  const migration = source.match(/DO \$nexra\$[\s\S]*?\$nexra\$;/)?.[0];
   assert.ok(migration, "idempotent local-attribution migration block must exist");
 
   const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
