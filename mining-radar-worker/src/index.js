@@ -197,7 +197,7 @@ async function ensureSchema(client) {
           CHECK (classification <> 'verified_local_miner' OR
             (mapping_verified AND device_ref_hash IS NOT NULL AND location_ref IS NOT NULL AND
               COALESCE((subscriber_ref_hash IS NOT NULL OR
-               evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port')), FALSE));
+               evidence_metadata->>'localNetworkMappingMethod' IN ('dhcp_lease','router_arp','switch_port')), FALSE)));
       END IF;
     END;
     $nexra$;
