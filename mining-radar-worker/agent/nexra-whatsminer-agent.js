@@ -48,7 +48,9 @@ export function encodeWhatsminerRequest(command, param) {
 function numeric(value) {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string") {
-    const n = Number.parseFloat(value.replace(/,/g, ""));
+    const normalized = value.replace(/,/g, "").trim();
+    if (!/^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(normalized)) return null;
+    const n = Number(normalized);
     return Number.isFinite(n) ? n : null;
   }
   return null;
@@ -86,30 +88,69 @@ function chipCodeFromMinerInfo(minerInfo) {
   return [...codes].filter(Boolean).sort().join(",").slice(0, 80) || null;
 }
 
-function readAcceptedShareCounters(pools, previousByPool = {}) {
-  const nextByPool = {};
-  let delta = 0;
-  for (const [index, pool] of (Array.isArray(pools) ? pools : []).entries()) {
-    const current = getNumber(pool, ["Accepted", "accepted"]);
-    if (current == null) continue;
-    const key = String(pool.id ?? pool.POOL ?? index);
-    const previous = numeric(previousByPool[key]);
-    delta += Number.isFinite(previous) && current >= previous ? current - previous : current;
-    nextByPool[key] = Math.floor(current);
+function readAcceptedShareCounters(pools, previousByPool = {}, available = true) {
+  const nextByPool = { ...previousByPool };
+  if (!available || !Array.isArray(pools) || pools.length === 0) {
+    return { acceptedSharesDelta: 0, acceptedSharesByPool: nextByPool, status: "unavailable" };
   }
-  return { acceptedSharesDelta: Math.min(1_000_000_000, Math.floor(delta)), acceptedSharesByPool: nextByPool };
+
+  let delta = 0;
+  let measuredPools = 0;
+  let baselinePools = 0;
+  let resetPools = 0;
+  let untrackablePools = 0;
+
+  for (const pool of pools) {
+    if (!pool || typeof pool !== "object") continue;
+    const rawKey = pool.id ?? pool.POOL;
+    if (rawKey == null || String(rawKey).trim() === "") {
+      untrackablePools += 1;
+      continue;
+    }
+    const current = getNumber(pool, ["Accepted", "accepted"]);
+    if (current == null || !Number.isInteger(current)) continue;
+    const key = String(rawKey);
+    const previous = numeric(previousByPool[key]);
+
+    if (!Number.isFinite(previous)) {
+      nextByPool[key] = Math.floor(current);
+      baselinePools += 1;
+      continue;
+    }
+    if (current < previous) {
+      nextByPool[key] = Math.floor(current);
+      resetPools += 1;
+      continue;
+    }
+
+    delta += current - previous;
+    nextByPool[key] = Math.floor(current);
+    measuredPools += 1;
+  }
+
+  const status = measuredPools > 0 ? "measured_delta"
+    : resetPools > 0 ? "counter_reset"
+    : baselinePools > 0 ? "baseline"
+    : untrackablePools > 0 ? "untrackable_pool_identity"
+    : "unavailable";
+
+  return {
+    acceptedSharesDelta: Math.min(1_000_000_000, Math.floor(delta)),
+    acceptedSharesByPool: nextByPool,
+    status,
+  };
 }
 
 function locationFromConfig(config) {
   return config.location || { status: "unknown", method: "none" };
 }
 
-export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, summary, pools = [], edevs, config, previousCounters = {}, now = Date.now() }) {
+export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, summary, pools = [], poolsAvailable = true, edevs, config, previousCounters = {}, now = Date.now() }) {
   const boards = boardReadings(edevs, minerInfo["hash-board"]);
   const hashboardsCount = Math.max(0, Math.min(32, Math.floor(numeric(minerInfo["board-num"]) ?? boards.length)));
   const hashrateThS = getNumber(summary, ["hash-average", "hash-realtime", "hash-15min", "hash-1min"]);
   const poolAcceptedWork = numeric(summary["power-on-stats"]?.["total-pool-ths"]);
-  const shareCounters = readAcceptedShareCounters(pools, previousCounters.acceptedSharesByPool || {});
+  const shareCounters = readAcceptedShareCounters(pools, previousCounters.acceptedSharesByPool || {}, poolsAvailable);
   const poolAcceptedWorkThsDelta = poolAcceptedWork == null ? null :
     (Number.isFinite(previousCounters.poolAcceptedWorkThs) && poolAcceptedWork >= previousCounters.poolAcceptedWorkThs
       ? poolAcceptedWork - previousCounters.poolAcceptedWorkThs
@@ -156,6 +197,7 @@ export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, s
       metrics: {
         hashrateThS,
         acceptedSharesDelta: shareCounters.acceptedSharesDelta,
+        acceptedSharesCounterStatus: shareCounters.status,
         rejectedSharesDelta: 0,
         uptimeSeconds: getNumber(summary, ["elapsed"]),
         temperaturesC: temps,
@@ -168,7 +210,10 @@ export function buildWhatsminerObservation({ minerInfo, systemInfo, powerInfo, s
       },
       location: locationFromConfig(config),
     },
-    nextCounters: { poolAcceptedWorkThs: poolAcceptedWork, acceptedSharesByPool: shareCounters.acceptedSharesByPool },
+    nextCounters: {
+      poolAcceptedWorkThs: poolAcceptedWork == null ? (previousCounters.poolAcceptedWorkThs ?? null) : poolAcceptedWork,
+      acceptedSharesByPool: shareCounters.acceptedSharesByPool,
+    },
   };
 }
 
@@ -261,17 +306,28 @@ async function writeState(path, state) {
   await writeFile(path, JSON.stringify(state), { mode: 0o600 });
 }
 
-export async function collectAndSendWhatsminer(config, { fetchImpl = fetch, now = Date.now() } = {}) {
-  const minerResponse = await requestWhatsminer(config.host, config.port, "get.device.info", "miner");
-  const systemResponse = await requestWhatsminer(config.host, config.port, "get.device.info", "system");
-  const powerResponse = await requestWhatsminer(config.host, config.port, "get.device.info", "power");
-  const summaryResponse = await requestWhatsminer(config.host, config.port, "get.miner.status", "summary");
-  const poolsResponse = await requestWhatsminer(config.host, config.port, "get.miner.status", "pools");
-  const edevsResponse = await requestWhatsminer(config.host, config.port, "get.miner.status", "edevs");
+export async function collectAndSendWhatsminer(config, { fetchImpl = fetch, requestImpl = requestWhatsminer, now = Date.now() } = {}) {
+  const minerResponse = await requestImpl(config.host, config.port, "get.device.info", "miner");
+  const systemResponse = await requestImpl(config.host, config.port, "get.device.info", "system");
+  const powerResponse = await requestImpl(config.host, config.port, "get.device.info", "power");
+  const summaryResponse = await requestImpl(config.host, config.port, "get.miner.status", "summary");
+  let pools = [];
+  let poolsAvailable = false;
+  try {
+    const poolsResponse = await requestImpl(config.host, config.port, "get.miner.status", "pools");
+    if (Array.isArray(poolsResponse.msg?.pools) && poolsResponse.msg.pools.length > 0) {
+      pools = poolsResponse.msg.pools;
+      poolsAvailable = true;
+    }
+  } catch {
+    // Pool counters are optional evidence; preserve the last baseline and continue
+    // sending independent device telemetry when this firmware/API call is unavailable.
+  }
+  const edevsResponse = await requestImpl(config.host, config.port, "get.miner.status", "edevs");
   const state = await readState(config.statePath);
   const built = buildWhatsminerObservation({
     minerInfo: minerResponse.msg, systemInfo: systemResponse.msg, powerInfo: powerResponse.msg,
-    summary: summaryResponse.msg.summary || {}, pools: poolsResponse.msg.pools || [], edevs: edevsResponse.msg.edevs || [],
+    summary: summaryResponse.msg.summary || {}, pools, poolsAvailable, edevs: edevsResponse.msg.edevs || [],
     config, previousCounters: state[config.sourceId] || {}, now,
   });
   const response = await fetchImpl(config.gatewayUrl + "/v1/telemetry/devices", {
