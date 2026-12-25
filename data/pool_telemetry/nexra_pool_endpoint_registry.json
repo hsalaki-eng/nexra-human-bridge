@@ -1,0 +1,459 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-18",
+  "scope": "publicly documented mining pool connection endpoints only",
+  "warning": "Pool endpoint IPs identify pool infrastructure, not miner source IPs or miner locations. DNS answers are time-sensitive and may resolve to CDN, load balancer, anycast, or regional infrastructure.",
+  "pools": [
+    {
+      "pool": "ViaBTC",
+      "coin": "BTC",
+      "endpoints": [
+        {
+          "host": "btc.viabtc.io",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "global",
+          "source": "https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information"
+        },
+        {
+          "host": "btc.viabtc.cc",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "global",
+          "source": "https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information"
+        },
+        {
+          "host": "btc.viabtc.top",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "global",
+          "source": "https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information"
+        },
+        {
+          "host": "btc.powhashing.com",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "Europe",
+          "source": "https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information"
+        }
+      ]
+    },
+    {
+      "pool": "Braiins Pool",
+      "coin": "BTC",
+      "endpoints": [
+        {
+          "host": "stratum.braiins.com",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "automatic/global",
+          "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"
+        },
+        {
+          "host": "stratum.braiins.com",
+          "port": 3443,
+          "transport": "stratum+ssl",
+          "region": "automatic/global",
+          "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"
+        },
+        {
+          "host": "stratum.braiins.com",
+          "port": 3333,
+          "transport": "stratum2+tcp",
+          "region": "automatic/global",
+          "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"
+        },
+        {
+          "host": "stratum.braiins.com",
+          "port": 3336,
+          "transport": "stratum2+tcp",
+          "region": "automatic/global",
+          "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"
+        },
+        {
+          "host": "stratum.braiins.com",
+          "port": 443,
+          "transport": "stratum2+tcp",
+          "region": "automatic/global",
+          "source": "https://academy.braiins.com/braiins-pool/btc-mining-setup"
+        }
+      ]
+    },
+    {
+      "pool": "AntPool",
+      "coin": "BTC",
+      "endpoints": [
+        {
+          "host": "ss.antpool.com",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "published",
+          "source": "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial"
+        },
+        {
+          "host": "ss.antpool.com",
+          "port": 443,
+          "transport": "stratum+tcp",
+          "region": "published",
+          "source": "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial"
+        },
+        {
+          "host": "ss.antpool.com",
+          "port": 25,
+          "transport": "stratum+tcp",
+          "region": "published",
+          "source": "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial"
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "coin": "BTC",
+      "endpoints": [
+        {
+          "host": "gate.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "Russia",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        },
+        {
+          "host": "eu.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "Europe",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        },
+        {
+          "host": "kz.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "Kazakhstan",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        },
+        {
+          "host": "cn.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "China",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        },
+        {
+          "host": "us.emcd.network",
+          "port": 3333,
+          "transport": "stratum+tcp",
+          "region": "America",
+          "source": "https://help.emcd.io/en/articles/16613290-how-to-connect-to-the-emcd-pool-and-start-mining-btc-bitcoin"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    "No port scanning or probing",
+    "No attempts to enumerate miner clients or source IPs",
+    "No MAC address collection from third-party networks",
+    "No geolocation inference from pool server IPs"
+  ],
+  "dns_observation_method": "Google Public DNS-over-HTTPS JSON API; read-only A-record queries",
+  "dns_observations_date": "2026-12-18",
+  "dns_observations": [
+    {
+      "pool": "ViaBTC",
+      "host": "btc.viabtc.io",
+      "cname": [
+        "2cddb48050f840aba73f826849829d84.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.24.253",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "ViaBTC",
+      "host": "btc.viabtc.cc",
+      "cname": [
+        "a366954b37baf89f1.awsglobalaccelerator.com."
+      ],
+      "A": [
+        {
+          "ip": "75.2.34.137",
+          "ttl": 52
+        },
+        {
+          "ip": "166.117.236.161",
+          "ttl": 52
+        }
+      ]
+    },
+    {
+      "pool": "ViaBTC",
+      "host": "btc.viabtc.top",
+      "cname": [
+        "a366954b37baf89f1.awsglobalaccelerator.com."
+      ],
+      "A": [
+        {
+          "ip": "75.2.34.137",
+          "ttl": 300
+        },
+        {
+          "ip": "166.117.236.161",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "ViaBTC",
+      "host": "btc.powhashing.com",
+      "cname": [],
+      "A": [
+        {
+          "ip": "51.250.126.82",
+          "ttl": 300
+        },
+        {
+          "ip": "170.33.216.28",
+          "ttl": 300
+        },
+        {
+          "ip": "166.117.236.161",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "Braiins Pool",
+      "host": "stratum.braiins.com",
+      "cname": [],
+      "A": [
+        {
+          "ip": "172.65.65.63",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "AntPool",
+      "host": "ss.antpool.com",
+      "cname": [
+        "ap-na.apvipabc.com.cdn.cloudflare.net.",
+        "0d779f83dc90422b916eb4f5dfca36d5.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.195.40",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "AntPool",
+      "host": "stratum.antpool.com",
+      "cname": [
+        "ss-global.antpool.com.cdn.cloudflare.net.",
+        "4b9cb01e85e24ef09272bcebe1dec03f.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.222.236",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "F2Pool",
+      "host": "btc.f2pool.com",
+      "cname": [
+        "btc.sr.f2pool.com.",
+        "btc.geo.f2pool.com.cdn.cloudflare.net.",
+        "b9f58144b38a4ee09de5962d311a2988.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.196.131",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "F2Pool",
+      "host": "btcssl.f2pool.com",
+      "cname": [
+        "btcssl.f2pool.com.cdn.cloudflare.net.",
+        "84e6d61ff54540baa91d9111b05d5c69.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.194.186",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "gate.emcd.network",
+      "cname": [
+        "gate.emcd.io."
+      ],
+      "A": [
+        {
+          "ip": "79.141.78.18",
+          "ttl": 120
+        },
+        {
+          "ip": "185.161.64.44",
+          "ttl": 120
+        },
+        {
+          "ip": "91.210.170.31",
+          "ttl": 120
+        },
+        {
+          "ip": "185.161.64.42",
+          "ttl": 120
+        },
+        {
+          "ip": "79.141.78.19",
+          "ttl": 120
+        },
+        {
+          "ip": "161.104.58.162",
+          "ttl": 120
+        },
+        {
+          "ip": "130.193.56.79",
+          "ttl": 120
+        },
+        {
+          "ip": "147.45.185.147",
+          "ttl": 120
+        },
+        {
+          "ip": "2.59.81.70",
+          "ttl": 120
+        },
+        {
+          "ip": "81.17.154.237",
+          "ttl": 120
+        },
+        {
+          "ip": "92.255.77.246",
+          "ttl": 120
+        },
+        {
+          "ip": "46.229.213.33",
+          "ttl": 120
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "eu.emcd.network",
+      "cname": [
+        "eu.emcd.io.",
+        "96056273e4294cc285680f6dbfc06ac1.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.193.243",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "kz.emcd.network",
+      "cname": [
+        "kz.emcd.io.",
+        "gate.emcd.io."
+      ],
+      "A": [
+        {
+          "ip": "46.229.213.33",
+          "ttl": 120
+        },
+        {
+          "ip": "92.255.77.246",
+          "ttl": 120
+        },
+        {
+          "ip": "161.104.58.162",
+          "ttl": 120
+        },
+        {
+          "ip": "147.45.185.147",
+          "ttl": 120
+        },
+        {
+          "ip": "2.59.81.70",
+          "ttl": 120
+        },
+        {
+          "ip": "185.161.64.44",
+          "ttl": 120
+        },
+        {
+          "ip": "79.141.78.18",
+          "ttl": 120
+        },
+        {
+          "ip": "130.193.56.79",
+          "ttl": 120
+        },
+        {
+          "ip": "79.141.78.19",
+          "ttl": 120
+        },
+        {
+          "ip": "91.210.170.31",
+          "ttl": 120
+        },
+        {
+          "ip": "81.17.154.237",
+          "ttl": 120
+        },
+        {
+          "ip": "185.161.64.42",
+          "ttl": 120
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "cn.emcd.network",
+      "cname": [
+        "cn.emcd.io.",
+        "5244406701584bfeba10aeb75c381a94.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.181.26",
+          "ttl": 300
+        }
+      ]
+    },
+    {
+      "pool": "EMCD",
+      "host": "us.emcd.network",
+      "cname": [
+        "us.emcd.io.",
+        "63ba582eb8d1426687fddca143baff6c.pacloudflare.com."
+      ],
+      "A": [
+        {
+          "ip": "172.65.170.54",
+          "ttl": 300
+        }
+      ]
+    }
+  ],
+  "interpretation": [
+    "These DNS A records are observed answers on 2026-12-18 and are time-sensitive.",
+    "Several pool hostnames resolve through Cloudflare or AWS Global Accelerator; returned IPs may be shared edge or load-balancer addresses, not pool-owned mining servers.",
+    "The Europe-labelled ViaBTC hostname resolved to three A records in this observation; DNS alone does not establish physical server locations.",
+    "No miner source IPs or client connections were observed.",
+    "EMCD gate/kz endpoints returned a multi-address A-record set with 120-second TTL; the regional names share overlapping DNS answers. These are endpoint destinations, not miner IPs, and must not be used as evidence of mining device location."
+  ]
+}

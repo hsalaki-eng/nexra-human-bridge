@@ -1,0 +1,691 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16",
+  "purpose": "Public hardware-model fingerprint reference. Listing claims and manufacturer/reference specifications are stored separately. This catalog is not evidence that a device is installed or operating at the listing location.",
+  "privacy": {
+    "seller_identity": "not_collected",
+    "seller_contact": "not_collected",
+    "exact_listing_coordinates": "not_collected",
+    "location_semantics": "ad_display_area_only_not_device_site"
+  },
+  "model_reference": [
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer S19",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC",
+        "BCH"
+      ],
+      "hashrate_th_s": [
+        82,
+        86,
+        90,
+        95
+      ],
+      "power_w": [
+        2829,
+        2967,
+        3105,
+        3250
+      ],
+      "efficiency_j_th": [
+        34.5,
+        34.5,
+        34.5,
+        34.2
+      ],
+      "cooling": "air",
+      "network": "RJ45 Ethernet 10/100M",
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/900000253583-S19-Specifications",
+      "source_note": "Manufacturer table includes several hardware variants; ranges are variant-specific, not one single unit."
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer S21",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC",
+        "BCH",
+        "BSV"
+      ],
+      "hashrate_th_s": [
+        200
+      ],
+      "power_w": [
+        3500
+      ],
+      "efficiency_j_th": [
+        17.5
+      ],
+      "cooling": "air",
+      "network": "RJ45 Ethernet 10/100M",
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/23794895251609-S21-Specification",
+      "source_note": "Manufacturer specification for base S21; do not apply to S21 Pro/XP/Hydro variants."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model": "Whatsminer M50",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC"
+      ],
+      "hashrate_th_s": [
+        110,
+        112,
+        114,
+        118,
+        120,
+        122
+      ],
+      "power_w": [
+        3190,
+        3380,
+        3480,
+        3306,
+        3480,
+        3550
+      ],
+      "efficiency_j_th": [
+        29,
+        30.2,
+        30.5,
+        28,
+        29,
+        29.1
+      ],
+      "cooling": "air",
+      "reference_type": "Braiins supported-model catalog",
+      "source_url": "https://academy.braiins.com/braiins-manager/supported-models",
+      "source_note": "Variant rows from supported-model reference; verify exact suffix before matching."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model": "Whatsminer M50S",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC"
+      ],
+      "hashrate_th_s": [
+        126,
+        128
+      ],
+      "power_w": [
+        3276,
+        3328
+      ],
+      "efficiency_j_th": [
+        26,
+        26
+      ],
+      "cooling": "air",
+      "reference_type": "Braiins supported-model catalog",
+      "source_url": "https://academy.braiins.com/braiins-manager/supported-models",
+      "source_note": "Reference variants; advertised 130 TH/s is not an exact match to these rows."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model": "Whatsminer M50S+",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC"
+      ],
+      "hashrate_th_s": [
+        138
+      ],
+      "power_w": [
+        3312
+      ],
+      "efficiency_j_th": [
+        24
+      ],
+      "cooling": "air",
+      "reference_type": "Braiins supported-model catalog",
+      "source_url": "https://academy.braiins.com/braiins-manager/supported-models",
+      "source_note": "Do not merge with M50S or M50S++."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model": "Whatsminer M50S++",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC"
+      ],
+      "hashrate_th_s": [
+        156,
+        158,
+        160
+      ],
+      "power_w": [
+        3432,
+        3476,
+        3520
+      ],
+      "efficiency_j_th": [
+        22,
+        22,
+        22
+      ],
+      "cooling": "air",
+      "reference_type": "Braiins supported-model catalog",
+      "source_url": "https://academy.braiins.com/braiins-manager/supported-models",
+      "source_note": "Variant-specific values."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model": "Whatsminer M30S++",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC"
+      ],
+      "hashrate_th_s": [
+        100,
+        104,
+        108,
+        110,
+        112
+      ],
+      "power_w": [
+        3100,
+        3224,
+        3472,
+        3472,
+        null
+      ],
+      "efficiency_j_th": [
+        31,
+        31,
+        32.2,
+        31.6,
+        null
+      ],
+      "cooling": "air",
+      "reference_type": "Braiins supported-model catalog",
+      "source_url": "https://academy.braiins.com/braiins-manager/supported-models",
+      "source_note": "Reference table includes variants; do not infer a single fixed spec from model family."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model": "Whatsminer M61",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC"
+      ],
+      "hashrate_th_s": [
+        202,
+        204,
+        206
+      ],
+      "power_w": [
+        4020,
+        4060,
+        4100
+      ],
+      "efficiency_j_th": [
+        19.9,
+        19.9,
+        19.9
+      ],
+      "cooling": "air",
+      "reference_type": "Braiins supported-model catalog",
+      "source_url": "https://academy.braiins.com/braiins-manager/supported-models",
+      "source_note": "Listing claim of 182 TH/s does not match these listed variants; retain as an unverified claim."
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer L3+",
+      "algorithm": "Scrypt",
+      "coin_scope": [
+        "LTC",
+        "DOGE"
+      ],
+      "hashrate_th_s": null,
+      "power_w": null,
+      "efficiency_j_th": null,
+      "cooling": "air",
+      "reference_type": "model-family identification",
+      "source_url": null,
+      "source_note": "Non-SHA256 family. Exact reference values intentionally omitted in this initial catalog."
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer Z15",
+      "algorithm": "Equihash",
+      "coin_scope": [
+        "ZEC"
+      ],
+      "hashrate_th_s": null,
+      "power_w": [
+        1510
+      ],
+      "efficiency_j_th": null,
+      "cooling": "air",
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/900001323646-Z15-Series-Specifications",
+      "source_note": "Manufacturer specifies Equihash/Zcash, 420 KSol/s and 1,510 W. Do not mix with SHA-256 TH/s models.",
+      "hashrate_ksol_s": [
+        420
+      ]
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer S9j",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC",
+        "BCH"
+      ],
+      "hashrate_th_s": [
+        14,
+        14.5
+      ],
+      "power_w": [
+        1320,
+        1350
+      ],
+      "efficiency_j_th": [
+        94,
+        93
+      ],
+      "cooling": "air",
+      "hashboard_count": 3,
+      "asic_chip_count": 189,
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/360020079754-S9j-Specifications",
+      "source_note": "Manufacturer lists 14T/14.5T variants, 3 hashboards and 189 chips total. A seller's 16 TH/s claim is overclocked and not the nominal factory rating."
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer S19 Hydro",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC",
+        "BCH"
+      ],
+      "hashrate_th_s": [
+        132,
+        138.5,
+        145,
+        151.3,
+        158
+      ],
+      "power_w": [
+        4554,
+        4778,
+        5003,
+        5227,
+        5451
+      ],
+      "efficiency_j_th": [
+        34.5,
+        34.5,
+        34.5,
+        34.5,
+        34.5
+      ],
+      "cooling": "hydro",
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/8240690910233-S19-Hydro-Specifications",
+      "source_note": "Base S19 Hydro variants; three-phase AC input 342–418 V and water cooling. Do not conflate with Pro+ Hydro."
+    },
+    {
+      "manufacturer": "Bitmain",
+      "model": "Antminer S19 Pro+ Hydro",
+      "algorithm": "SHA-256",
+      "coin_scope": [
+        "BTC",
+        "BCH"
+      ],
+      "hashrate_th_s": [
+        170,
+        177,
+        184,
+        191,
+        198
+      ],
+      "power_w": [
+        4675,
+        4868,
+        5060,
+        5253,
+        5445
+      ],
+      "efficiency_j_th": [
+        27.5,
+        27.5,
+        27.5,
+        27.5,
+        27.5
+      ],
+      "cooling": "hydro",
+      "reference_type": "manufacturer_specification",
+      "source_url": "https://support.bitmain.com/hc/en-us/articles/8240119889305-S19-Pro-Hyd-Specifications",
+      "source_note": "The 184–198 TH/s values in a Divar title align with Pro+ Hydro variants, not the base S19 Hydro table."
+    }
+  ],
+  "public_listing_observations": [
+    {
+      "source": "Divar",
+      "ad_title": "ماینر 92 100 108 تراهش",
+      "ad_area": "قرچک / مهدیه (as displayed)",
+      "ad_condition": "در حد نو",
+      "seller_claim_hashrate_th_s": [
+        92,
+        100,
+        108
+      ],
+      "seller_claim_model": null,
+      "asking_price_toman": 55000000,
+      "observed_at": "2026-12-16",
+      "relative_age_label": "پریروز",
+      "listing_url": "https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-92-100-108-%D8%AA%D8%B1%D8%A7%D9%87%D8%B4/wae0LROd",
+      "claim_status": "underspecified",
+      "location_confidence": "ad_area_only",
+      "notes": "Full ad says multiple miners are being sold due to farm liquidation and mentions three 10-unit cooling boxes with full electrical panels. This suggests an advertised cooling capacity of up to 30 units, not proof that 30 miners are present or operating. Seller claims most units are locally modified/iranized and legal; unverified.",
+      "farm_liquidation_claim": true,
+      "seller_claim_multiple_units": true,
+      "cooling_box_count": 3,
+      "cooling_box_capacity_each": 10,
+      "seller_claim_localized_or_iranized_units": true,
+      "unit_count_unknown": true,
+      "price_basis": "unknown_per_unit_or_lot"
+    },
+    {
+      "source": "Divar",
+      "ad_title": "Miner m50s",
+      "ad_area": "ورامین",
+      "ad_condition": "نزدیک نو",
+      "seller_claim_hashrate_th_s": null,
+      "seller_claim_model": "Whatsminer M50S (title-level claim)",
+      "asking_price_toman": 500000,
+      "observed_at": "2026-12-16",
+      "relative_age_label": "نیم ساعت پیش",
+      "listing_url": "https://divar.ir/s/varamin?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
+      "claim_status": "anomalous_price_and_unverified",
+      "location_confidence": "ad_area_only",
+      "notes": "Price appears anomalously low/placeholder-like; do not use for market pricing or device presence."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "ماینر s9j",
+      "ad_area": "پاکدشت / مامازند",
+      "ad_condition": "نزدیک نو",
+      "seller_claim_hashrate_th_s": null,
+      "seller_claim_model": "Antminer S9j (title-level claim)",
+      "asking_price_toman": 3300000,
+      "observed_at": "2026-12-16",
+      "relative_age_label": null,
+      "listing_url": "https://divar.ir/s/pakdasht?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
+      "claim_status": "unverified",
+      "location_confidence": "ad_area_only",
+      "notes": "No model-specific serial or operational evidence."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "یک دستگاه ماینر L3+580مگاهش",
+      "ad_area": "پاکدشت / مامازند",
+      "ad_condition": "کارکرده",
+      "seller_claim_hashrate_th_s": null,
+      "seller_claim_hashrate_mh_s": 560,
+      "seller_claim_model": "Antminer L3+",
+      "asking_price_toman": 8000000,
+      "observed_at": "2026-12-16",
+      "relative_age_label": "یک هفته پیش",
+      "listing_url": "https://divar.ir/v/%DB%8C%DA%A9-%D8%AF%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-%D9%85%D8%A7%DB%8C%D9%86%D8%B1-l3-580%D9%85%DA%AF%D8%A7%D9%87%D8%B4/waTswQ7K",
+      "claim_status": "unverified_non_sha256",
+      "location_confidence": "ad_area_only",
+      "notes": "Full ad states 560 MH/s normal and 600–700 MH/s overclocked; original listing title says 580 MH/s. Seller claims only, not verified.",
+      "publication_date": "2026-12-04",
+      "seller_claim_overclock_mh_s": [
+        600,
+        700
+      ]
+    },
+    {
+      "source": "Divar",
+      "ad_title": "ماینر Z15 420 سند دار قانونی",
+      "ad_area": "دماوند / گیلاوند",
+      "ad_condition": "نزدیک نو",
+      "seller_claim_hashrate_th_s": null,
+      "seller_claim_model": "Antminer Z15",
+      "asking_price_toman": 1950000000,
+      "observed_at": "2026-12-16",
+      "relative_age_label": "دو هفته پیش",
+      "listing_url": "https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-z15-420-%D8%B3%D9%86%D8%AF-%D8%AF%D8%A7%D8%B1-%D9%82%D8%A7%D9%86%D9%88%D9%86%DB%8C/waOgKOQ6",
+      "claim_status": "unverified_non_sha256",
+      "location_confidence": "ad_area_only",
+      "notes": "Full ad confirms a Z15 420 model claim and mentions a silent box, immediate power cut-off and a 1,800 W Bitmain PSU. The ad does not state the hashrate unit; manufacturer Z15 specification is 420 KSol/s Equihash and 1,510 W. The PSU rating is not the miner's measured consumption.",
+      "seller_claim_hashrate_ksol_s": null,
+      "seller_claim_psu_rating_w": 1800,
+      "silent_box_included": true,
+      "breaker_included": true,
+      "seller_claim_variant_token": "420"
+    },
+    {
+      "source": "Divar",
+      "ad_title": "Whatsminer M50s++ 160 TH/s",
+      "ad_area": "تهران / جنت‌آباد جنوبی",
+      "ad_condition": "نزدیک نو",
+      "seller_claim_hashrate_th_s": [
+        160
+      ],
+      "seller_claim_model": "Whatsminer M50S++",
+      "asking_price_toman": 216000000,
+      "observed_at": "2026-12-16",
+      "relative_age_label": null,
+      "listing_url": "https://divar.ir/s/tehran?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
+      "claim_status": "model_and_rate_consistent_with_reference",
+      "location_confidence": "ad_area_only",
+      "notes": "Claim aligns with one catalog variant; listing still does not prove device operation or installation."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "Whatsminer M50s 130 TH/s",
+      "ad_area": "تهران / شیخ هادی",
+      "ad_condition": "نو",
+      "seller_claim_hashrate_th_s": [
+        130
+      ],
+      "seller_claim_model": "Whatsminer M50S",
+      "asking_price_toman": 195000000,
+      "observed_at": "2026-12-16",
+      "relative_age_label": "دو روز پیش",
+      "listing_url": "https://divar.ir/s/tehran?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
+      "claim_status": "rate_mismatch_to_reference_variants",
+      "location_confidence": "ad_area_only",
+      "notes": "Braiins reference lists 126/128 TH/s for M50S; 130 TH/s could be overclock/variant/claim error and needs verification."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "Whatsminer M30s++ 108 TH/s",
+      "ad_area": "تهران / جنت‌آباد جنوبی",
+      "ad_condition": "نزدیک نو",
+      "seller_claim_hashrate_th_s": [
+        108
+      ],
+      "seller_claim_model": "Whatsminer M30S++",
+      "asking_price_toman": 88000000,
+      "observed_at": "2026-12-16",
+      "relative_age_label": null,
+      "listing_url": "https://divar.ir/s/tehran?q=%D9%85%D8%A7%DB%8C%D9%86%D8%B1",
+      "claim_status": "model_and_rate_consistent_with_reference",
+      "location_confidence": "ad_area_only",
+      "notes": "One reference variant lists 108 TH/s; seller claim remains unverified."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "ماینر s9j",
+      "ad_area": "پاکدشت",
+      "ad_condition": "در حد نو",
+      "seller_claim_model": "Antminer S9j",
+      "seller_claim_hashrate_th_s": null,
+      "seller_claim_overclock_th_s": 16,
+      "seller_claim_power_current_a": 6,
+      "asking_price_toman": 3300000,
+      "observed_at": "2026-12-16",
+      "publication_date": null,
+      "listing_url": "https://divar.ir/v/%D9%85%D8%A7%DB%8C%D9%86%D8%B1-s9j/gaC3qLyt",
+      "claim_status": "overclock_claim_unverified",
+      "location_confidence": "ad_area_only",
+      "notes": "Full ad says overclocked up to 16 TH/s and 6 A, plus two 48-port switches. Current cannot be converted to watts without voltage/power-factor details. BITMAIN nominal reference is 14–14.5 TH/s and 1.32–1.35 kW."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "دستگاه S19 hydro (184 th198 th)",
+      "ad_area": "تهران",
+      "ad_condition": "نو",
+      "seller_claim_model": "Antminer S19 Hydro",
+      "seller_claim_hashrate_th_s": [
+        184,
+        198
+      ],
+      "asking_price_toman": 1000000,
+      "observed_at": "2026-12-16",
+      "publication_date": "2026-11-07",
+      "listing_url": "https://divar.ir/v/%D8%AF%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-s19-hydro-184-th198-th/gavvjnxC",
+      "claim_status": "possible_variant_name_mismatch",
+      "location_confidence": "ad_area_only",
+      "notes": "Full ad claims 184–198 TH/s, hydro cooling and three-phase power. Those rates match S19 Pro+ Hydro variants; base S19 Hydro official variants are 132–158 TH/s. Price appears placeholder-like."
+    },
+    {
+      "source": "Divar",
+      "ad_title": "دستگاه ماینر M30s++100th استوک تمیز",
+      "ad_area": "تهران",
+      "ad_condition": "در حد نو",
+      "seller_claim_model": "Whatsminer M30S++",
+      "seller_claim_hashrate_th_s": [
+        100,
+        106
+      ],
+      "asking_price_toman": 79000000,
+      "observed_at": "2026-12-16",
+      "publication_date": "2026-11-18",
+      "listing_url": "https://divar.ir/v/%D8%AF%D8%B3%D8%AA%DA%AF%D8%A7%D9%87-%D9%85%D8%A7%DB%8C%D9%86%D8%B1-m30s-100th-%D8%A7%D8%B3%D8%AA%D9%88%DA%A9-%D8%AA%D9%85%DB%8C%D8%B2/ga9TsGjo",
+      "claim_status": "mixed_variant_claim",
+      "location_confidence": "ad_area_only",
+      "notes": "Full description says M30S++ 100 TH/s and 106 TH/s variants are available. Manufacturer online shop page for M30S++ lists 108 TH/s and 3224 W; other variants require exact SKU verification."
+    }
+  ],
+  "detection_use": {
+    "positive_use": [
+      "model_family_candidate",
+      "algorithm_family_filter",
+      "claimed_hashrate_vs_reference_comparison",
+      "power_and_cooling_load_estimation"
+    ],
+    "prohibited_inference": [
+      "miner_present_at_ad_location",
+      "miner_operating_now",
+      "exact_site_coordinates",
+      "seller_identity_or_private_contact",
+      "ASIC_die_identity_from_public_IP"
+    ],
+    "confidence_rule": "A listing contributes only a low-confidence model-family lead. Upgrade confidence only with independent authorized endpoint/device telemetry or other independently verified evidence."
+  },
+  "service_market_signals": [
+    {
+      "source": "Divar",
+      "signal_type": "miner_installation_repair_silent_box_service",
+      "ad_area": "ورامین",
+      "ad_title": "خدمات تخصصی ماینر و ساخت سایلنت باکس",
+      "observed_at": "2026-12-16",
+      "relative_age_label": "۴ روز پیش",
+      "listing_url": "https://divar.ir/v/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%AA%D8%AE%D8%B5%D8%B5%DB%8C-%D9%85%D8%A7%DB%8C%D9%86%D8%B1-%D9%88-%D8%B3%D8%A7%D8%AE%D8%AA-%D8%B3%D8%A7%DB%8C%D9%84%D9%86%D8%AA-%D8%A8%D8%A7%DA%A9%D8%B3/wacoSxpj",
+      "claim_status": "service_offer_only",
+      "notes": "Full ad lists installation, farm preparation, dedicated electrical wiring, silent boxes, hot-air exhaust and cooling systems. This is a local service-market signal, not proof of any installed miner."
+    },
+    {
+      "source": "Divar",
+      "signal_type": "miner_buy_sell_repair_service",
+      "ad_area": "ورامین",
+      "ad_title": "خرید و فروش ماینر در ورامین",
+      "observed_at": "2026-12-16",
+      "relative_age_label": "۲ دسامبر ۲۰۲۶",
+      "listing_url": "https://divar.ir/v/%D8%AE%D8%B1%DB%8C%D8%AF-%D9%88-%D9%81%D8%B1%D9%88%D8%B4-%D9%85%D8%A7%DB%8C%D9%86%D8%B1/waQwyXIp",
+      "claim_status": "service_offer_only",
+      "notes": "Full ad describes buying/selling, installation, silent boxes and hashboard/PSU repair; no actual unit or operating site disclosed."
+    }
+  ],
+  "component_fingerprints": [
+    {
+      "manufacturer": "Bitmain",
+      "model_family": "Antminer S9j",
+      "component": "ASIC hash chip",
+      "reported_chip_family": "BM1387",
+      "process_nm": 16,
+      "chips_per_hashboard": 63,
+      "hashboard_count": 3,
+      "total_chip_count": 189,
+      "confidence": "medium_high",
+      "evidence_type": "secondary_repair_reference_plus_manufacturer_chip_count",
+      "sources": [
+        "https://support.bitmain.com/hc/en-us/articles/360020079754-S9j-Specifications",
+        "https://d-central.tech/antminer-s9j-specifications/"
+      ],
+      "limitations": "BITMAIN confirms 189 total chips and 3 hashboards; BM1387 and 63-per-board are corroborated by secondary repair references. BM1387 is a chip family code, not a unique chip serial."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model_family": "Whatsminer M30S++",
+      "component": "ASIC hash chip",
+      "reported_chip_family": [
+        "KF1950",
+        "KF1968",
+        "KF1968E"
+      ],
+      "process_nm": null,
+      "chips_per_hashboard": null,
+      "hashboard_count": 3,
+      "total_chip_count": null,
+      "confidence": "medium",
+      "evidence_type": "secondary_repair_reference",
+      "sources": [
+        "https://lys-sz.com/blogs/news/whatsminer-m30s-common-failures-repair-guide"
+      ],
+      "limitations": "Repair reference says chip type depends on hashboard revision and instructs checking physical chip marking; exact part must not be inferred from model name alone."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model_family": "Whatsminer M30S++",
+      "component": "control board",
+      "reported_board_family": "CB6_V10",
+      "reported_board_revision": "V1.3",
+      "confidence": "high",
+      "evidence_type": "manufacturer_support_kb",
+      "sources": [
+        "https://support.whatsminer.com/en-US/article/676"
+      ],
+      "limitations": "Manufacturer support article cites CB6_V10 V1.3 as original board for one M30S++ case and describes air-cooled CB6_V10, hydro CB6_V5, immersion CB6_V7. Revisions may vary."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model_family": "Whatsminer M50S",
+      "component": "ASIC hash chip",
+      "reported_chip_family": "MicroBT proprietary ASIC",
+      "process_nm": null,
+      "chips_per_hashboard": null,
+      "hashboard_count": 3,
+      "total_chip_count": 280,
+      "confidence": "low_medium",
+      "evidence_type": "secondary_repair_reference",
+      "sources": [
+        "https://d-central.tech/whatsminer-m50s-specs"
+      ],
+      "limitations": "Approximate chip count and proprietary ASIC description are secondary-source claims, not a manufacturer datasheet. Not a unique identifier."
+    },
+    {
+      "manufacturer": "MicroBT",
+      "model_family": "Whatsminer M50S",
+      "component": "control board",
+      "reported_board_family": "CB6_V10",
+      "confidence": "medium",
+      "evidence_type": "secondary_compatibility_reference",
+      "sources": [
+        "https://lys-sz.com/blogs/news/whatsminer-control-board-identification-replacement-guide"
+      ],
+      "limitations": "Compatibility lists are revision-sensitive; do not assume every M50S revision has the same control board without label/firmware telemetry."
+    }
+  ]
+}

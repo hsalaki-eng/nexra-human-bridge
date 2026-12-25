@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-15",
+  "country": "IR",
+  "purpose": "Authorized telemetry source onboarding and provider-level evidence classification; not a miner IP list.",
+  "guardrails": {
+    "asnOrPrefixIsNotMinerEvidence": true,
+    "geoipIsNotSubscriberLocation": true,
+    "publicIpMayBeSharedByCgnat": true,
+    "noThirdPartyScanning": true,
+    "verifiedLocalMinerRequiresAuthorizedTimeAlignedSubscriberAndDeviceMapping": true
+  },
+  "networks": [
+    {
+      "operator": "Mobile Communication Company of Iran (MCI / Hamrah-e Aval)",
+      "asn": 197207,
+      "networkRole": "mobile_access_operator",
+      "mcc": "432",
+      "mnc": "11",
+      "evidenceConfidence": "high_for_operator_identity",
+      "regionalServiceArea": "national; local service presence not inferred from ASN",
+      "telemetryPriority": 1,
+      "notes": "Public BGP origin ASN. Prefix ownership does not identify a subscriber, cell, or device."
+    },
+    {
+      "operator": "Iran Cell Service and Communication Company (Irancell)",
+      "asn": 44244,
+      "networkRole": "mobile_access_operator",
+      "mcc": "432",
+      "mnc": "35",
+      "evidenceConfidence": "high_for_operator_identity",
+      "regionalServiceArea": "national; local service presence not inferred from ASN",
+      "telemetryPriority": 1,
+      "notes": "Public BGP origin ASN. Prefix ownership does not identify a subscriber, cell, or device."
+    },
+    {
+      "operator": "Telecommunication Company of Iran (TCI / Mokhaberat)",
+      "asn": 58224,
+      "networkRole": "fixed_access_operator",
+      "mcc": "432",
+      "mnc": "32",
+      "evidenceConfidence": "high_for_operator_identity",
+      "regionalServiceArea": "national; local service presence not inferred from ASN",
+      "telemetryPriority": 1,
+      "notes": "A previously identified IRR descriptor Varamin-Pishva on 78.39.178.0/23 is a registry lead only; verify current route and service assignment with the network owner."
+    },
+    {
+      "operator": "Telecommunication Company of Iran (TCI / Mokhaberat)",
+      "asn": 48159,
+      "networkRole": "fixed_access_or_regional_network",
+      "mcc": "432",
+      "mnc": "32",
+      "evidenceConfidence": "medium_for_operator_relationship",
+      "regionalServiceArea": "not established",
+      "telemetryPriority": 2,
+      "notes": "Additional ASN associated in public network references; validate current holder and routing before use."
+    },
+    {
+      "operator": "Iran Information Technology Company / DCI",
+      "asn": 12880,
+      "networkRole": "backbone_or_access_related",
+      "mcc": null,
+      "mnc": null,
+      "evidenceConfidence": "medium_for_network_relationship",
+      "regionalServiceArea": "not established",
+      "telemetryPriority": 3,
+      "notes": "Do not conflate DCI with an end-user access circuit without operator confirmation."
+    },
+    {
+      "operator": "RighTel",
+      "asn": 57218,
+      "networkRole": "mobile_access_operator",
+      "mcc": "432",
+      "mnc": "20",
+      "evidenceConfidence": "high_for_operator_identity",
+      "regionalServiceArea": "national; local service presence not inferred from ASN",
+      "telemetryPriority": 3,
+      "notes": "Secondary mobile operator to include in completeness checks, not a user-asserted primary carrier."
+    },
+    {
+      "operator": "Mobinnet",
+      "asn": 50810,
+      "networkRole": "wireless_broadband_operator",
+      "mcc": "432",
+      "mnc": "44",
+      "evidenceConfidence": "high_for_operator_identity",
+      "regionalServiceArea": "national; local service presence not inferred from ASN",
+      "telemetryPriority": 3,
+      "notes": "Wireless broadband provider; include as an adjacent access network, not as evidence of mining."
+    }
+  ],
+  "requiredAuthorizedEvidence": [
+    "NetFlow/IPFIX metadata with stable flow identifiers and timestamps",
+    "NAT/CGNAT translation logs with timestamp and source-port mapping",
+    "DHCP/RADIUS session mapping or equivalent operator-controlled subscriber-session mapping",
+    "Pseudonymous device mapping and independent endpoint or pool-side corroboration",
+    "Documented authorization from the network owner for the exact data scope"
+  ],
+  "sources": [
+    {
+      "name": "ITU Operational Bulletin 1260, Iran MCC/MNC assignments",
+      "url": "https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1260-2023-OAS-PDF-E.pdf",
+      "supports": "MCI 432-11, TCI 432-32, Irancell 432-35, Mobinnet 432-44, RighTel 432-20"
+    },
+    {
+      "name": "ASNBase Iran routing snapshot",
+      "url": "https://asnbase.com/countries/ir",
+      "supports": "Current public ASN identities and route-space context"
+    },
+    {
+      "name": "BGP.he.net AS197207",
+      "url": "https://bgp.he.net/AS197207",
+      "supports": "MCI public ASN identity and observed BGP routes"
+    },
+    {
+      "name": "HTTPS Monitor Iran ASN directory",
+      "url": "https://httpsmonitor.com/asn/country/ir",
+      "supports": "Public routing directory for TCI, MCI, Irancell, DCI, RighTel and other networks"
+    },
+    {
+      "name": "NEXRA regional network footprints",
+      "url": "https://github.com/hsalaki-eng/nexra-human-bridge/blob/research/public-infrastructure-intel/mining-radar-worker/REGIONAL-NETWORK-FOOTPRINTS.md",
+      "supports": "Prior Varamin-Pishva and Damavand registry leads with limitations"
+    }
+  ]
+}
