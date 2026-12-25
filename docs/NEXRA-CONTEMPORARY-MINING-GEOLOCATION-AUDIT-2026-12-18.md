@@ -146,3 +146,16 @@ Source: https://stratum.openmine.io/api-docs
 
 ## Updated conclusion
 The decisive missing asset is not another scanner: it is an authorized observation point or operator-authorized telemetry feed. Public data currently reviewed does not supply source-IP-to-physical-location evidence for Varamin and nearby districts.
+
+
+## Scheduled public-index check (2026-12-25)
+Fresh public-web queries were run for Antminer/antMiner Configuration with Varamin, Pishva, Qarchak and Pakdasht (including Persian place names), plus Iran-focused Censys/Shodan/Netlas and WhatsMiner/Avalon fingerprint searches.
+
+Result: no public search result in this run exposed an actual target-area host record, IP, service banner, observation timestamp, active Stratum session, or worker telemetry. Therefore no candidate was promoted.
+
+Current technical references checked:
+- Netlas cookbook (crawled 2026-12-25) documents the http.headers.www_authenticate:antminer product clue and states that API extraction requires a NETLAS_API_KEY; its example CIDR is documentation-only, not a result: https://netlas.io/resources/cookbook/
+- Shodan current data-timeframe documentation says ordinary host search presents the most recent banner collected in the past 30 days, while historical IP lookups cover up to 90 days; this describes freshness semantics, not a miner observation: https://help.shodan.io/mastery/data_timeline
+- Shodan API documentation describes host search/count query mechanics, but this run did not retrieve a miner-specific host result set: https://developer.shodan.io/api
+
+Assessment: zero new target-area candidates; zero verified live miner endpoints; geographic confidence remains none. This is a negative search result, not evidence that mining is absent. No third-party host probing was performed.
